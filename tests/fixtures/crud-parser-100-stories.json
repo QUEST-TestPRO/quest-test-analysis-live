@@ -1,0 +1,514 @@
+{
+  "title": "CRUD Parser Regression Corpus",
+  "version": "v7.3.46",
+  "story_count": 100,
+  "distribution": {
+    "telecommunications": 20,
+    "banking": 20,
+    "healthcare": 20,
+    "ecommerce": 20,
+    "cross_domain": 20
+  },
+  "stories": [
+    {
+      "id": "TELECOMMUNICATIONS-01",
+      "domain": "telecommunications",
+      "story": "As a user, I want to link my mobile number to telecom account so I can manage my telecommunications services."
+    },
+    {
+      "id": "TELECOMMUNICATIONS-02",
+      "domain": "telecommunications",
+      "story": "As a user, I want to view current data balance and remaining minutes so I can manage my telecommunications services."
+    },
+    {
+      "id": "TELECOMMUNICATIONS-03",
+      "domain": "telecommunications",
+      "story": "As a user, I want to recharge prepaid mobile account using bank card so I can manage my telecommunications services."
+    },
+    {
+      "id": "TELECOMMUNICATIONS-04",
+      "domain": "telecommunications",
+      "story": "As a user, I want to change mobile plan before next billing cycle so I can manage my telecommunications services."
+    },
+    {
+      "id": "TELECOMMUNICATIONS-05",
+      "domain": "telecommunications",
+      "story": "As a user, I want to activate international roaming package so I can manage my telecommunications services."
+    },
+    {
+      "id": "TELECOMMUNICATIONS-06",
+      "domain": "telecommunications",
+      "story": "As a user, I want to deactivate add-on data package so I can manage my telecommunications services."
+    },
+    {
+      "id": "TELECOMMUNICATIONS-07",
+      "domain": "telecommunications",
+      "story": "As a user, I want to pay monthly telecom bill so I can manage my telecommunications services."
+    },
+    {
+      "id": "TELECOMMUNICATIONS-08",
+      "domain": "telecommunications",
+      "story": "As a user, I want to download itemized call history so I can manage my telecommunications services."
+    },
+    {
+      "id": "TELECOMMUNICATIONS-09",
+      "domain": "telecommunications",
+      "story": "As a user, I want to update billing address so I can manage my telecommunications services."
+    },
+    {
+      "id": "TELECOMMUNICATIONS-10",
+      "domain": "telecommunications",
+      "story": "As a user, I want to register new SIM card so I can manage my telecommunications services."
+    },
+    {
+      "id": "TELECOMMUNICATIONS-11",
+      "domain": "telecommunications",
+      "story": "As a user, I want to replace lost SIM card so I can manage my telecommunications services."
+    },
+    {
+      "id": "TELECOMMUNICATIONS-12",
+      "domain": "telecommunications",
+      "story": "As a user, I want to transfer mobile number to another network so I can manage my telecommunications services."
+    },
+    {
+      "id": "TELECOMMUNICATIONS-13",
+      "domain": "telecommunications",
+      "story": "As a user, I want to check network coverage at home address so I can manage my telecommunications services."
+    },
+    {
+      "id": "TELECOMMUNICATIONS-14",
+      "domain": "telecommunications",
+      "story": "As a user, I want to report network outage in my area so I can manage my telecommunications services."
+    },
+    {
+      "id": "TELECOMMUNICATIONS-15",
+      "domain": "telecommunications",
+      "story": "As a user, I want to track service request status so I can manage my telecommunications services."
+    },
+    {
+      "id": "TELECOMMUNICATIONS-16",
+      "domain": "telecommunications",
+      "story": "As a user, I want to add family member to shared plan so I can manage my telecommunications services."
+    },
+    {
+      "id": "TELECOMMUNICATIONS-17",
+      "domain": "telecommunications",
+      "story": "As a user, I want to remove unused add-on from account so I can manage my telecommunications services."
+    },
+    {
+      "id": "TELECOMMUNICATIONS-18",
+      "domain": "telecommunications",
+      "story": "As a user, I want to view monthly data usage by application so I can manage my telecommunications services."
+    },
+    {
+      "id": "TELECOMMUNICATIONS-19",
+      "domain": "telecommunications",
+      "story": "As a user, I want to schedule technician visit for broadband installation so I can manage my telecommunications services."
+    },
+    {
+      "id": "TELECOMMUNICATIONS-20",
+      "domain": "telecommunications",
+      "story": "As a user, I want to cancel scheduled technician appointment so I can manage my telecommunications services."
+    },
+    {
+      "id": "BANKING-01",
+      "domain": "banking",
+      "story": "As a user, I want to link bank account to digital banking application so I can manage my banking services."
+    },
+    {
+      "id": "BANKING-02",
+      "domain": "banking",
+      "story": "As a user, I want to view account balance and recent transactions so I can manage my banking services."
+    },
+    {
+      "id": "BANKING-03",
+      "domain": "banking",
+      "story": "As a user, I want to transfer money to another bank account so I can manage my banking services."
+    },
+    {
+      "id": "BANKING-04",
+      "domain": "banking",
+      "story": "As a user, I want to add beneficiary to beneficiary list so I can manage my banking services."
+    },
+    {
+      "id": "BANKING-05",
+      "domain": "banking",
+      "story": "As a user, I want to edit beneficiary bank details before saving so I can manage my banking services."
+    },
+    {
+      "id": "BANKING-06",
+      "domain": "banking",
+      "story": "As a user, I want to delete inactive beneficiary so I can manage my banking services."
+    },
+    {
+      "id": "BANKING-07",
+      "domain": "banking",
+      "story": "As a user, I want to pay credit card bill so I can manage my banking services."
+    },
+    {
+      "id": "BANKING-08",
+      "domain": "banking",
+      "story": "As a user, I want to download monthly account statement so I can manage my banking services."
+    },
+    {
+      "id": "BANKING-09",
+      "domain": "banking",
+      "story": "As a user, I want to open fixed deposit account so I can manage my banking services."
+    },
+    {
+      "id": "BANKING-10",
+      "domain": "banking",
+      "story": "As a user, I want to renew fixed deposit at maturity so I can manage my banking services."
+    },
+    {
+      "id": "BANKING-11",
+      "domain": "banking",
+      "story": "As a user, I want to change daily transfer limit so I can manage my banking services."
+    },
+    {
+      "id": "BANKING-12",
+      "domain": "banking",
+      "story": "As a user, I want to freeze debit card if it is lost so I can manage my banking services."
+    },
+    {
+      "id": "BANKING-13",
+      "domain": "banking",
+      "story": "As a user, I want to unfreeze debit card after finding it so I can manage my banking services."
+    },
+    {
+      "id": "BANKING-14",
+      "domain": "banking",
+      "story": "As a user, I want to dispute card transaction so I can manage my banking services."
+    },
+    {
+      "id": "BANKING-15",
+      "domain": "banking",
+      "story": "As a user, I want to schedule recurring payment for loan installment so I can manage my banking services."
+    },
+    {
+      "id": "BANKING-16",
+      "domain": "banking",
+      "story": "As a user, I want to view loan repayment schedule so I can manage my banking services."
+    },
+    {
+      "id": "BANKING-17",
+      "domain": "banking",
+      "story": "As a user, I want to update registered mobile number so I can manage my banking services."
+    },
+    {
+      "id": "BANKING-18",
+      "domain": "banking",
+      "story": "As a user, I want to register new standing order so I can manage my banking services."
+    },
+    {
+      "id": "BANKING-19",
+      "domain": "banking",
+      "story": "As a user, I want to cancel pending fund transfer so I can manage my banking services."
+    },
+    {
+      "id": "BANKING-20",
+      "domain": "banking",
+      "story": "As a user, I want to receive receipt after completing cash withdrawal so I can manage my banking services."
+    },
+    {
+      "id": "HEALTHCARE-01",
+      "domain": "healthcare",
+      "story": "As a user, I want to book doctor appointment at selected clinic so I can manage my healthcare services."
+    },
+    {
+      "id": "HEALTHCARE-02",
+      "domain": "healthcare",
+      "story": "As a user, I want to view upcoming appointments and visit history so I can manage my healthcare services."
+    },
+    {
+      "id": "HEALTHCARE-03",
+      "domain": "healthcare",
+      "story": "As a user, I want to reschedule doctor appointment so I can manage my healthcare services."
+    },
+    {
+      "id": "HEALTHCARE-04",
+      "domain": "healthcare",
+      "story": "As a user, I want to cancel appointment before visit so I can manage my healthcare services."
+    },
+    {
+      "id": "HEALTHCARE-05",
+      "domain": "healthcare",
+      "story": "As a user, I want to review patient medical history so I can manage my healthcare services."
+    },
+    {
+      "id": "HEALTHCARE-06",
+      "domain": "healthcare",
+      "story": "As a user, I want to update patient diagnosis record so I can manage my healthcare services."
+    },
+    {
+      "id": "HEALTHCARE-07",
+      "domain": "healthcare",
+      "story": "As a user, I want to record patient vital signs so I can manage my healthcare services."
+    },
+    {
+      "id": "HEALTHCARE-08",
+      "domain": "healthcare",
+      "story": "As a user, I want to view laboratory test results so I can manage my healthcare services."
+    },
+    {
+      "id": "HEALTHCARE-09",
+      "domain": "healthcare",
+      "story": "As a user, I want to download prescription so I can manage my healthcare services."
+    },
+    {
+      "id": "HEALTHCARE-10",
+      "domain": "healthcare",
+      "story": "As a user, I want to create electronic prescription for patient so I can manage my healthcare services."
+    },
+    {
+      "id": "HEALTHCARE-11",
+      "domain": "healthcare",
+      "story": "As a user, I want to request repeat prescription so I can manage my healthcare services."
+    },
+    {
+      "id": "HEALTHCARE-12",
+      "domain": "healthcare",
+      "story": "As a user, I want to register laboratory test request so I can manage my healthcare services."
+    },
+    {
+      "id": "HEALTHCARE-13",
+      "domain": "healthcare",
+      "story": "As a user, I want to pay hospital bill online so I can manage my healthcare services."
+    },
+    {
+      "id": "HEALTHCARE-14",
+      "domain": "healthcare",
+      "story": "As a user, I want to update clinic opening hours so I can manage my healthcare services."
+    },
+    {
+      "id": "HEALTHCARE-15",
+      "domain": "healthcare",
+      "story": "As a user, I want to update emergency contact details so I can manage my healthcare services."
+    },
+    {
+      "id": "HEALTHCARE-16",
+      "domain": "healthcare",
+      "story": "As a user, I want to refer patient to specialist so I can manage my healthcare services."
+    },
+    {
+      "id": "HEALTHCARE-17",
+      "domain": "healthcare",
+      "story": "As a user, I want to track insurance claim status so I can manage my healthcare services."
+    },
+    {
+      "id": "HEALTHCARE-18",
+      "domain": "healthcare",
+      "story": "As a user, I want to approve or reject medical claim so I can manage my healthcare services."
+    },
+    {
+      "id": "HEALTHCARE-19",
+      "domain": "healthcare",
+      "story": "As a user, I want to dispense prescribed medication so I can manage my healthcare services."
+    },
+    {
+      "id": "HEALTHCARE-20",
+      "domain": "healthcare",
+      "story": "As a user, I want to share medical records with new doctor so I can manage my healthcare services."
+    },
+    {
+      "id": "ECOMMERCE-01",
+      "domain": "ecommerce",
+      "story": "As a user, I want to search products by name and category so I can manage my ecommerce services."
+    },
+    {
+      "id": "ECOMMERCE-02",
+      "domain": "ecommerce",
+      "story": "As a user, I want to view product details, images, and customer reviews so I can manage my ecommerce services."
+    },
+    {
+      "id": "ECOMMERCE-03",
+      "domain": "ecommerce",
+      "story": "As a user, I want to add product to shopping cart so I can manage my ecommerce services."
+    },
+    {
+      "id": "ECOMMERCE-04",
+      "domain": "ecommerce",
+      "story": "As a user, I want to change quantity of cart item so I can manage my ecommerce services."
+    },
+    {
+      "id": "ECOMMERCE-05",
+      "domain": "ecommerce",
+      "story": "As a user, I want to remove product from shopping cart so I can manage my ecommerce services."
+    },
+    {
+      "id": "ECOMMERCE-06",
+      "domain": "ecommerce",
+      "story": "As a user, I want to save product to wish list so I can manage my ecommerce services."
+    },
+    {
+      "id": "ECOMMERCE-07",
+      "domain": "ecommerce",
+      "story": "As a user, I want to move product from wish list to cart so I can manage my ecommerce services."
+    },
+    {
+      "id": "ECOMMERCE-08",
+      "domain": "ecommerce",
+      "story": "As a user, I want to apply discount coupon at checkout so I can manage my ecommerce services."
+    },
+    {
+      "id": "ECOMMERCE-09",
+      "domain": "ecommerce",
+      "story": "As a user, I want to add new delivery address so I can manage my ecommerce services."
+    },
+    {
+      "id": "ECOMMERCE-10",
+      "domain": "ecommerce",
+      "story": "As a user, I want to edit saved delivery address so I can manage my ecommerce services."
+    },
+    {
+      "id": "ECOMMERCE-11",
+      "domain": "ecommerce",
+      "story": "As a user, I want to select payment method and confirm order so I can manage my ecommerce services."
+    },
+    {
+      "id": "ECOMMERCE-12",
+      "domain": "ecommerce",
+      "story": "As a user, I want to track order delivery status so I can manage my ecommerce services."
+    },
+    {
+      "id": "ECOMMERCE-13",
+      "domain": "ecommerce",
+      "story": "As a user, I want to cancel order before dispatch so I can manage my ecommerce services."
+    },
+    {
+      "id": "ECOMMERCE-14",
+      "domain": "ecommerce",
+      "story": "As a user, I want to request refund for returned item so I can manage my ecommerce services."
+    },
+    {
+      "id": "ECOMMERCE-15",
+      "domain": "ecommerce",
+      "story": "As a user, I want to create new product listing so I can manage my ecommerce services."
+    },
+    {
+      "id": "ECOMMERCE-16",
+      "domain": "ecommerce",
+      "story": "As a user, I want to update product price and inventory quantity so I can manage my ecommerce services."
+    },
+    {
+      "id": "ECOMMERCE-17",
+      "domain": "ecommerce",
+      "story": "As a user, I want to deactivate unavailable product listing so I can manage my ecommerce services."
+    },
+    {
+      "id": "ECOMMERCE-18",
+      "domain": "ecommerce",
+      "story": "As a user, I want to compare products from different brands so I can manage my ecommerce services."
+    },
+    {
+      "id": "ECOMMERCE-19",
+      "domain": "ecommerce",
+      "story": "As a user, I want to review product after receiving order so I can manage my ecommerce services."
+    },
+    {
+      "id": "ECOMMERCE-20",
+      "domain": "ecommerce",
+      "story": "As a user, I want to download order invoice so I can manage my ecommerce services."
+    },
+    {
+      "id": "CROSS-DOMAIN-01",
+      "domain": "cross_domain",
+      "story": "As a user, I want to register account using email address so I can manage my cross domain services."
+    },
+    {
+      "id": "CROSS-DOMAIN-02",
+      "domain": "cross_domain",
+      "story": "As a user, I want to verify email address using one-time code so I can manage my cross domain services."
+    },
+    {
+      "id": "CROSS-DOMAIN-03",
+      "domain": "cross_domain",
+      "story": "As a user, I want to reset password if forgotten so I can manage my cross domain services."
+    },
+    {
+      "id": "CROSS-DOMAIN-04",
+      "domain": "cross_domain",
+      "story": "As a user, I want to update profile name and contact details so I can manage my cross domain services."
+    },
+    {
+      "id": "CROSS-DOMAIN-05",
+      "domain": "cross_domain",
+      "story": "As a user, I want to delete account permanently so I can manage my cross domain services."
+    },
+    {
+      "id": "CROSS-DOMAIN-06",
+      "domain": "cross_domain",
+      "story": "As a user, I want to approve pending access request so I can manage my cross domain services."
+    },
+    {
+      "id": "CROSS-DOMAIN-07",
+      "domain": "cross_domain",
+      "story": "As a user, I want to reject access request with reason so I can manage my cross domain services."
+    },
+    {
+      "id": "CROSS-DOMAIN-08",
+      "domain": "cross_domain",
+      "story": "As a user, I want to assign role to registered user so I can manage my cross domain services."
+    },
+    {
+      "id": "CROSS-DOMAIN-09",
+      "domain": "cross_domain",
+      "story": "As a user, I want to view notification preferences so I can manage my cross domain services."
+    },
+    {
+      "id": "CROSS-DOMAIN-10",
+      "domain": "cross_domain",
+      "story": "As a user, I want to enable SMS notifications so I can manage my cross domain services."
+    },
+    {
+      "id": "CROSS-DOMAIN-11",
+      "domain": "cross_domain",
+      "story": "As a user, I want to upload supporting document to request so I can manage my cross domain services."
+    },
+    {
+      "id": "CROSS-DOMAIN-12",
+      "domain": "cross_domain",
+      "story": "As a user, I want to replace uploaded document before submission so I can manage my cross domain services."
+    },
+    {
+      "id": "CROSS-DOMAIN-13",
+      "domain": "cross_domain",
+      "story": "As a user, I want to submit service request and receive reference number so I can manage my cross domain services."
+    },
+    {
+      "id": "CROSS-DOMAIN-14",
+      "domain": "cross_domain",
+      "story": "As a user, I want to view status and history of service requests so I can manage my cross domain services."
+    },
+    {
+      "id": "CROSS-DOMAIN-15",
+      "domain": "cross_domain",
+      "story": "As a user, I want to add comment to existing service request so I can manage my cross domain services."
+    },
+    {
+      "id": "CROSS-DOMAIN-16",
+      "domain": "cross_domain",
+      "story": "As a user, I want to withdraw pending service request so I can manage my cross domain services."
+    },
+    {
+      "id": "CROSS-DOMAIN-17",
+      "domain": "cross_domain",
+      "story": "As a user, I want to reconcile payment against invoice so I can manage my cross domain services."
+    },
+    {
+      "id": "CROSS-DOMAIN-18",
+      "domain": "cross_domain",
+      "story": "As a user, I want to review change history of customer record so I can manage my cross domain services."
+    },
+    {
+      "id": "CROSS-DOMAIN-19",
+      "domain": "cross_domain",
+      "story": "As a user, I want to export activity history to CSV file so I can manage my cross domain services."
+    },
+    {
+      "id": "CROSS-DOMAIN-20",
+      "domain": "cross_domain",
+      "story": "As a user, I want to archive inactive customer record so I can manage my cross domain services."
+    }
+  ]
+}
