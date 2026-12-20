@@ -948,11 +948,11 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
         let text=String(value||'').trim()
           .replace(/\b(?:so that|because|in order to|which allows|so i|so we)\b[\s\S]*$/i,'')
           .replace(/\b(?:through|using|via|before|after|while|during|when|if|where)\b[\s\S]*$/i,'')
-          .replace(/^\s*(?:my|our|their|your|a|an|the|another|current|recent|available|selected|new|existing|prepaid|recurring)\s+/i,'').trim();
+          .replace(/^\s*(?:my|our|their|your|a|an|the|another|current|available|selected|new|existing|prepaid|recurring)\s+/i,'').trim();
         if(!text)return [];
         if(/\butility\s+and\s+mobile\s+bills?\b/i.test(text))return ['Utility Bill','Mobile Bill'];
         return text.split(/\s+(?:and|or)\s+/i).map(part=>part
-          .replace(/^\s*(?:my|our|their|your|a|an|the|another|current|recent|available|selected|new|existing)\s+/i,'').trim()).filter(Boolean);
+          .replace(/^\s*(?:my|our|their|your|a|an|the|another|current|available|selected|new|existing)\s+/i,'').trim()).filter(Boolean);
       }
 
       function extractActionTargets(text,action,nextActionIndex) {
