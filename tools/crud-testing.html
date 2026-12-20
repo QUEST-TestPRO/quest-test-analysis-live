@@ -930,7 +930,7 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
         return matches.sort((a, b) => a.index - b.index);
       }
 
-      function extractActionTarget(text, action, nextActionIndex) {
+      function extractActionTargets(text, action, nextActionIndex) {
         let tail = text.slice(action.end, nextActionIndex == null ? text.length : nextActionIndex);
         tail = tail.split(/\b(?:so\s+that|because|in\s+order\s+to|which\s+allows|so\s+i|so\s+we)\b/i)[0];
         tail = tail.split(/[.;!?]/)[0];
@@ -943,11 +943,12 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
         } else {
           tail = tail.split(/\b(?:with|from|by|to|for|between|before|after|while|during|when|if|where|that)\b/i)[0];
         }
-        const phrase = normalizeEntityPhrase(tail);
-        if (!phrase) return '';
-        const tokens = phrase.split(/\s+/);
-        if (tokens.length === 1 && ROLE_WORDS.has(tokens[0].toLowerCase())) return '';
-        return phrase;
+        const candidates = tail.split(/\b(?:and|or)\b/i).map(part => normalizeEntityPhrase(part)).filter(Boolean);
+        const unique = [...new Set(candidates)].filter(phrase => {
+          const tokens = phrase.split(/\s+/);
+          return !(tokens.length === 1 && ROLE_WORDS.has(tokens[0].toLowerCase()));
+        });
+        return unique;
       }
 
       function extractFromStories() {
@@ -1001,14 +1002,13 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
 
           actions.forEach((action, actionIndex) => {
             const next = actions[actionIndex + 1];
-            let entity = extractActionTarget(clause, action, next ? next.index : null);
+            let targets = extractActionTargets(clause, action, next ? next.index : null);
             // In coordinated actions such as 'review and approve an application', share the following object.
-            if (!entity && next) {
+            if (!targets.length && next) {
               const following = actions[actionIndex + 2];
-              entity = extractActionTarget(clause, next, following ? following.index : null);
+              targets = extractActionTargets(clause, next, following ? following.index : null);
             }
-            if (!entity) return;
-            addFunction(storyId, action.verb, entity, action.op);
+            targets.forEach(entity => addFunction(storyId, action.verb, entity, action.op));
           });
         });
 
