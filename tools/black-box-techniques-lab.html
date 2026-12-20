@@ -3038,11 +3038,11 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
  const label=document.createElement('div');label.className='tp-toolbar-title';label.textContent=title;
  const actions=document.createElement('div');actions.className='tp-toolbar-actions';
  bar.append(label,actions);
- const versionTag=document.createElement('span');versionTag.className='tp-version-tag';versionTag.textContent='TA v7.3.41';actions.appendChild(versionTag);
- if(header){header.insertAdjacentElement('afterend',bar);header.style.position='sticky';header.style.top='0';header.style.zIndex='991';header.style.background=header.style.background||'#fff';}
+ const versionTag=document.createElement('span');versionTag.className='tp-version-tag';versionTag.textContent='TA v7.3.43';actions.appendChild(versionTag);
+ if(header){header.insertAdjacentElement('afterend',bar);header.style.position='static';header.style.top='auto';header.style.zIndex='auto';header.style.background=header.style.background||'#fff';}
  else document.body.insertBefore(bar,document.body.firstChild);
- function updateOffset(){bar.style.setProperty('--tp-sticky-offset',(header?Math.ceil(header.getBoundingClientRect().height):0)+'px');}
- updateOffset();window.addEventListener('resize',updateOffset);
+ /* The parent QUEST suite header remains fixed above the iframe. Keep this tool action strip sticky at the iframe top, directly beneath it; do not reserve a second header-height offset. */
+ bar.style.setProperty('--tp-sticky-offset','0px');
  function sourceButton(id){return document.getElementById(id);}
  function addAction(text,ids,cls){const available=ids.filter(id=>sourceButton(id));if(!available.length)return;const b=document.createElement('button');b.type='button';b.textContent=text;b.className=cls||'';b.addEventListener('click',()=>available.forEach(id=>sourceButton(id)?.click()));actions.appendChild(b);}
  const presetSources=[...document.querySelectorAll('button')].filter(b=>!b.closest('#testpro-sticky-toolbar')&&(/preset\s*$/i.test((b.textContent||'').trim())||b.hasAttribute('data-preset')));
