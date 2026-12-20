@@ -5,7 +5,7 @@
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TestPRO | Test Analysis Suite</title>
+  <title>QUEST - TestPRO TA v7.3.44 | Test Analysis Suite</title>
   <style>
     :root {
       --tp-navy-950: #07111f;
@@ -653,7 +653,7 @@
       </div>
 
       <div class="header-actions">
-        <span class="quest-version">TA v7.3.43</span>
+        <span class="quest-version">QUEST - TestPRO TA v7.3.44</span>
         <button class="btn btn-outline-disabled" id="returnToToolsButton" type="button" style="color:#fff;border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.08)">← QUEST Home</button>
         </div>
     </div>
@@ -1011,6 +1011,9 @@
         if (!tool || !tool.path) return;
 
         activeToolId = tool.id;
+        // Clear any prior srcdoc document before navigating to a tool URL.
+        // srcdoc takes precedence over src and otherwise can leave the iframe blank.
+        toolFrame.removeAttribute('srcdoc');
         toolFrame.src = tool.path;
 
         landingView.style.display = 'none';
@@ -1026,7 +1029,9 @@
         workspaceView.classList.remove('active');
         landingView.style.display = 'block';
         suiteFooter.style.display = 'block';
-        toolFrame.srcdoc = '';
+        // Remove both iframe navigation sources so the next tool launch starts cleanly.
+        toolFrame.removeAttribute('srcdoc');
+        toolFrame.removeAttribute('src');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
