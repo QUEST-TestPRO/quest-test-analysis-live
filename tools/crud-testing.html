@@ -938,7 +938,7 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
         const detailOf = tail.match(/\b(?:details?|information|history|records?)\s+of\s+(.+)$/i);
         if (detailOf) tail = detailOf[1];
         if (action.verb === 'transfer') {
-          const transferTarget = tail.match(/\b(?:between|to|from)\s+(?:a|an|the|another)?\s*([a-z][a-z0-9-]*(?:\s+[a-z][a-z0-9-]*)?)/i);
+          const transferTarget = tail.match(/\b(?:between|to|from)\s+(?:(?:a|an|the|another)\s+)?([a-z][a-z0-9-]*(?:\s+[a-z][a-z0-9-]*)?)/i);
           if (transferTarget) tail = transferTarget[1];
         } else {
           tail = tail.split(/\b(?:with|from|by|to|for|between|before|after|while|during|when|if|where|that)\b/i)[0];
