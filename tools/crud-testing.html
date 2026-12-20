@@ -883,7 +883,7 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
         { re: /\b(create|add(?=\s)|register|submit|book|reserve|request|pay|generate|link|connect|upload|recharge|open|apply)\b/ig, op: 'C' },
         { re: /\b(modify|update|edit|change|cancel|manage|approve|reject|assign|activate|deactivate|suspend|renew|close|lock|unlock|archive|replace|freeze|unfreeze|report|schedule|reschedule|share|refer|enable|disable|select|confirm|withdraw|restore|reconcile|dispense|dispute)\b/ig, op: 'U' },
         { re: /\b(delete|remove|purge)\b/ig, op: 'D' },
-        { re: /\b(transfer|calculate|compute|estimate|compare|notify|send|dispatch|authenticate|authorize|receive)\b/ig, op: null }
+        { re: /\b(transfer(?!\s+(?:amount|details|fee|limit))|calculate|compute|estimate|compare|notify|send|dispatch|authenticate|authorize|receive)\b/ig, op: null }
       ];
 
       const ROLE_WORDS = new Set([
@@ -942,34 +942,36 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
         tail = tail.split(/[.;!?]/)[0].trim();
         tail = tail.replace(/^\s*(?:for|of|about|on|in|into|to)\s+/i, '');
 
-        const cleanPhrase = (value) => normalizeEntityPhrase(
-          String(value || '')
-            .replace(/\b(?:using|via|by|before|after|while|during|when|if|where|that|so\s+that|to|for|from|with|at)\b[\s\S]*$/i, '')
-            .replace(/\b(?:my|our|their|your|a|an|the|another)\b/ig, ' ')
-        );
+        const cleanTarget = (value) => String(value || '')
+          .toLowerCase()
+          .replace(/['’]s\b/g, '')
+          .replace(/[^a-z0-9\s-]/g, ' ')
+          .replace(/\b(?:my|our|their|your|a|an|the|another|current|remaining|recent|monthly|itemized|scheduled|pending|unused|lost|upcoming|saved|available|selected|new|existing|prepaid|recurring)\b/ig, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .split(/\s+/)
+          .map(toTitleCase)
+          .join(' ');
+
+        const splitTargets = (value) => value.split(/\b(?:and|or)\b/i).map(cleanTarget)
+          .filter(x => x && !/^(Instapay|Application|System|Platform)$/i.test(x));
 
         let candidates = [];
         if (['link', 'connect', 'transfer', 'refer', 'move'].includes(action.verb)) {
           const relation = tail.match(/^(.+?)\s+\b(?:to|with|into|from|between)\b\s+(.+)$/i);
           if (relation) {
-            const left = cleanPhrase(relation[1]);
-            const right = cleanPhrase(relation[2]);
-            if (left && !/^(money|funds?|number|data)$/i.test(left)) candidates.push(left);
-            if (right) candidates.push(right);
+            const left = splitTargets(relation[1]);
+            const right = splitTargets(relation[2]);
+            left.filter(x => !/^(Money|Funds?|Number|Data)$/i.test(x)).forEach(x => candidates.push(x));
+            right.forEach(x => candidates.push(x));
           } else {
-            const one = cleanPhrase(tail);
-            if (one) candidates.push(one);
+            candidates = splitTargets(tail);
           }
         } else {
-          tail = tail.replace(/\b(?:using|via|by|at|from|before|after|while|during|when|if|where|to|for|with)\b[\s\S]*$/i, '');
-          const parts = tail.split(/\b(?:and|or)\b/i);
-          candidates = parts.map(cleanPhrase).filter(Boolean);
+          tail = tail.replace(/\b(?:using|via|by|at|from|before|after|while|during|when|if|where|to|for|with|through)\b[\s\S]*$/i, '');
+          candidates = splitTargets(tail);
         }
-
-        return [...new Set(candidates)].filter(phrase => {
-          const tokens = phrase.split(/\s+/);
-          return !(tokens.length === 1 && (ROLE_WORDS.has(tokens[0].toLowerCase()) || GENERIC_NOUNS.has(tokens[0].toLowerCase())));
-        });
+        return [...new Set(candidates)];
       }
 
       function extractFromStories() {
@@ -992,8 +994,9 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
         const seenEntities = new Set();
         const seenFunctions = new Set();
 
-        function addFunction(storyId, verb, entity, op, originalStory) {
-          const fnLabel = toTitleCase(verb) + ' ' + entity;
+        function addFunction(storyId, verb, functionTarget, op, originalStory) {
+          const fnLabel = toTitleCase(verb) + ' ' + functionTarget;
+          const entity = normalizeEntityPhrase(functionTarget) || functionTarget;
           if (!suggestions[fnLabel]) {
             seenFunctions.add(fnLabel);
             foundFunctions.push(fnLabel);
