@@ -935,7 +935,7 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
         tail = tail.replace(/^\s*(?:for|of|about|on|in|into|to)\s+/i, '');
         const detailOf = tail.match(/\b(?:details?|information|history|records?)\s+of\s+(.+)$/i);
         if (detailOf) tail = detailOf[1];
-        tail = tail.split(/\b(?:with|from|by|before|after|while|during|when|if|where|that)\b/i)[0];
+        tail = tail.split(/\b(?:with|from|by|to|for|between|before|after|while|during|when|if|where|that)\b/i)[0];
         const phrase = normalizeEntityPhrase(tail);
         if (!phrase) return '';
         const tokens = phrase.split(/\s+/);
@@ -994,7 +994,12 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
 
           actions.forEach((action, actionIndex) => {
             const next = actions[actionIndex + 1];
-            const entity = extractActionTarget(clause, action, next ? next.index : null);
+            let entity = extractActionTarget(clause, action, next ? next.index : null);
+            // In coordinated actions such as 'review and approve an application', share the following object.
+            if (!entity && next) {
+              const following = actions[actionIndex + 2];
+              entity = extractActionTarget(clause, next, following ? following.index : null);
+            }
             if (!entity) return;
             addFunction(storyId, action.verb, entity, action.op);
           });
@@ -1105,6 +1110,9 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
       document.getElementById('btnExtractStories').addEventListener('click', extractFromStories);
 
       document.getElementById('btnPushToMatrix').addEventListener('click', () => {
+        if (entities.length > 0 || functions.length > 0) {
+          if (!confirm('Sending these suggestions will replace the current CRUD matrix and execution marks. Continue?')) return;
+        }
         if (extractedEntities.length === 0 || extractedFunctions.length === 0) {
           showToast('Extract or add at least 1 Entity and 1 Function first.');
           return;
