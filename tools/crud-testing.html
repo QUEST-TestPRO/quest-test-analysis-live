@@ -900,7 +900,7 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
         'valid','invalid','recent','full','partial','specific','all','my','our','their','your',
         'a','an','the','this','that','these','those'
       ]);
-      const ENTITY_ATTRIBUTES = new Set(['status','state','name','description','destination','quantity','price','amount','selection','type','date','time','address']);
+      const ENTITY_ATTRIBUTES = new Set(['status','state','name','description','destination','quantity','price','amount','selection','type','date','time']);
       const ACTION_STOP = new Set([
         'to','for','of','in','on','at','from','into','with','by','before','after','while','during',
         'when','if','so','that','and','or','but','as','i','we','they','it','he','she'
@@ -938,22 +938,37 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
       function extractActionTargets(text, action, nextActionIndex) {
         let tail = text.slice(action.end, nextActionIndex == null ? text.length : nextActionIndex);
         tail = tail.split(/\b(?:so\s+that|because|in\s+order\s+to|which\s+allows|so\s+i|so\s+we)\b/i)[0];
-        tail = tail.split(/[.;!?]/)[0];
+        tail = tail.split(/[.;!?]/)[0].trim();
         tail = tail.replace(/^\s*(?:for|of|about|on|in|into|to)\s+/i, '');
-        const detailOf = tail.match(/\b(?:details?|information|history|records?)\s+of\s+(.+)$/i);
-        if (detailOf) tail = detailOf[1];
-        if (action.verb === 'transfer') {
-          const transferTarget = tail.match(/\b(?:between|to|from)\s+(?:(?:a|an|the|another)\s+)?([a-z][a-z0-9-]*(?:\s+[a-z][a-z0-9-]*)?)/i);
-          if (transferTarget) tail = transferTarget[1];
+
+        const cleanPhrase = (value) => normalizeEntityPhrase(
+          String(value || '')
+            .replace(/\b(?:using|via|by|before|after|while|during|when|if|where|that|so\s+that)\b[\s\S]*$/i, '')
+            .replace(/\b(?:my|our|their|your|a|an|the|another)\b/ig, ' ')
+        );
+
+        let candidates = [];
+        if (['link', 'connect', 'transfer', 'refer', 'move'].includes(action.verb)) {
+          const relation = tail.match(/^(.+?)\s+\b(?:to|with|into|from|between)\b\s+(.+)$/i);
+          if (relation) {
+            const left = cleanPhrase(relation[1]);
+            const right = cleanPhrase(relation[2]);
+            if (left && !/^(money|funds?|number|data)$/i.test(left)) candidates.push(left);
+            if (right) candidates.push(right);
+          } else {
+            const one = cleanPhrase(tail);
+            if (one) candidates.push(one);
+          }
         } else {
-          tail = tail.split(/\b(?:with|from|by|to|for|between|before|after|while|during|when|if|where|that)\b/i)[0];
+          tail = tail.replace(/\b(?:using|via|by|at|from|before|after|while|during|when|if|where)\b[\s\S]*$/i, '');
+          const parts = tail.split(/\b(?:and|or)\b/i);
+          candidates = parts.map(cleanPhrase).filter(Boolean);
         }
-        const candidates = tail.split(/\b(?:and|or)\b/i).map(part => normalizeEntityPhrase(part)).filter(Boolean);
-        const unique = [...new Set(candidates)].filter(phrase => {
+
+        return [...new Set(candidates)].filter(phrase => {
           const tokens = phrase.split(/\s+/);
-          return !(tokens.length === 1 && ROLE_WORDS.has(tokens[0].toLowerCase()));
+          return !(tokens.length === 1 && (ROLE_WORDS.has(tokens[0].toLowerCase()) || GENERIC_NOUNS.has(tokens[0].toLowerCase())));
         });
-        return unique;
       }
 
       function extractFromStories() {
