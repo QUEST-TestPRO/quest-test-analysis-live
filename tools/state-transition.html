@@ -12,9 +12,13 @@
 .trace-link:focus-visible{outline:2px solid #1769aa;outline-offset:2px}
 .trace-target{animation:tracePulse 1.8s ease-out;border-radius:5px}
 @keyframes tracePulse{0%,35%{background:#fff1bf;box-shadow:inset 0 0 0 2px #e5a000}100%{background:transparent;box-shadow:none}}
+
+.quest-home-logo-link{display:block;flex:0 0 auto;width:210px;max-width:32vw}
+.quest-home-logo-link img{display:block;width:100%;height:auto}
+@media(max-width:760px){.quest-home-logo-link{width:125px;max-width:30vw}}
 </style><script src="../shared/testpro-export.js" defer></script>
 </head><body>
-<header><img src="../assets/quest-logo-v1.webp" alt="QUEST — Powered by TestPRO"><div class="headcopy"><h1>State Transition Testing Workbench</h1><p>Model states, events, guards and actions — then measure coverage and generate test paths.</p></div></header>
+<header><a class="quest-home-logo-link" href="../index.html" aria-label="Go to QUEST home" style="display:block;flex:0 0 auto;width:210px;max-width:32vw"><img src="../assets/quest-logo-v1.webp" alt="QUEST — Powered by TestPRO" style="display:block;width:100%;height:auto"/></a><div class="headcopy"><h1>State Transition Testing Workbench</h1><p>Model states, events, guards and actions — then measure coverage and generate test paths.</p></div></header>
 <main>
 <section class="intro"><strong>How to use:</strong> Define the system states and its transitions. Select the initial state, validate the model, then generate paths for state coverage, 0-switch coverage (transitions) or 1-switch coverage (consecutive transition pairs). A transition is defined by <b>source state + event + guard → destination state + action</b>.</section>
 <div class="layout"><div>
