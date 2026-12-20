@@ -875,7 +875,7 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
       const ACTION_RULES = [
         { re: /\b(search|browse|view|check|track|retrieve|find|list|inspect|review|verify)\b/ig, op: 'R' },
         { re: /\b(create|add|register|submit|book|reserve|request|pay|generate)\b/ig, op: 'C' },
-        { re: /\b(modify|update|edit|cancel|manage|approve|reject|transfer|assign|activate|deactivate|suspend|renew|close|lock|unlock|archive)\b/ig, op: 'U' },
+        { re: /\b(modify|update|edit|cancel|manage|approve|reject|assign|activate|deactivate|suspend|renew|close|lock|unlock|archive)\b/ig, op: 'U' },
         { re: /\b(delete|remove|purge)\b/ig, op: 'D' },
         { re: /\b(calculate|compute|estimate|compare|notify|send|dispatch|authenticate|authorize)\b/ig, op: null }
       ];
@@ -894,6 +894,7 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
         'valid','invalid','recent','full','partial','specific','all','my','our','their','your',
         'a','an','the','this','that','these','those'
       ]);
+      const ENTITY_ATTRIBUTES = new Set(['status','state','name','description','destination','quantity','price','amount','selection','type','date','time','address']);
       const ACTION_STOP = new Set([
         'to','for','of','in','on','at','from','into','with','by','before','after','while','during',
         'when','if','so','that','and','or','but','as','i','we','they','it','he','she'
@@ -906,7 +907,7 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
           .replace(/-/g, ' ')
           .split(/\s+/).filter(Boolean);
         while (words.length && (DESCRIPTORS.has(words[0]) || ACTION_STOP.has(words[0]))) words.shift();
-        while (words.length && (GENERIC_NOUNS.has(words[words.length - 1]) || ACTION_STOP.has(words[words.length - 1]))) words.pop();
+        while (words.length && (GENERIC_NOUNS.has(words[words.length - 1]) || ENTITY_ATTRIBUTES.has(words[words.length - 1]) || ACTION_STOP.has(words[words.length - 1]))) words.pop();
         words = words.filter(w => !DESCRIPTORS.has(w) && w !== 'and' && w !== 'or');
         if (!words.length) return '';
         const last = words[words.length - 1];
@@ -935,7 +936,12 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
         tail = tail.replace(/^\s*(?:for|of|about|on|in|into|to)\s+/i, '');
         const detailOf = tail.match(/\b(?:details?|information|history|records?)\s+of\s+(.+)$/i);
         if (detailOf) tail = detailOf[1];
-        tail = tail.split(/\b(?:with|from|by|to|for|between|before|after|while|during|when|if|where|that)\b/i)[0];
+        if (action.verb === 'transfer') {
+          const transferTarget = tail.match(/\b(?:between|to|from)\s+(?:a|an|the|another)?\s*([a-z][a-z0-9-]*(?:\s+[a-z][a-z0-9-]*)?)/i);
+          if (transferTarget) tail = transferTarget[1];
+        } else {
+          tail = tail.split(/\b(?:with|from|by|to|for|between|before|after|while|during|when|if|where|that)\b/i)[0];
+        }
         const phrase = normalizeEntityPhrase(tail);
         if (!phrase) return '';
         const tokens = phrase.split(/\s+/);
