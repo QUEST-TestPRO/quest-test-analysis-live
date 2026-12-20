@@ -6,7 +6,7 @@
 <link href="../assets/favicon-64.png" rel="icon" sizes="64x64" type="image/png"/>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>QUEST - TestPRO TA v7.3.46 | CRUD Testing Matrix &amp; Lifecycle Analyzer v3.5</title>
+<title>QUEST - TestPRO TA v7.3.47 | CRUD Testing Matrix &amp; Lifecycle Analyzer v3.5</title>
 <style>
     :root {
       --tp-navy-950: #07111f;
@@ -761,6 +761,7 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
       let extractedEntities = [];
       let extractedFunctions = [];
       let extractedSuggestions = {};
+      let extractedSuggestionMeta = {};
       let extractedStoryMap = {};
 
       let toastTimer = null;
@@ -907,20 +908,25 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
       ]);
 
       function normalizeEntityPhrase(value) {
-        let words = String(value || '').toLowerCase()
-          .replace(/['’]s\b/g, '')
-          .replace(/[^a-z0-9\s-]/g, ' ')
-          .replace(/\badd[\s-]?on\b/g, 'addon')
-          .replace(/-/g, ' ')
-          .split(/\s+/).filter(Boolean);
-        while (words.length && (DESCRIPTORS.has(words[0]) || ACTION_STOP.has(words[0]))) words.shift();
-        while (words.length && (GENERIC_NOUNS.has(words[words.length - 1]) || ENTITY_ATTRIBUTES.has(words[words.length - 1]) || ACTION_STOP.has(words[words.length - 1]))) words.pop();
-        words = words.filter(w => !DESCRIPTORS.has(w) && w !== 'and' && w !== 'or');
+        const raw = String(value || '').toLowerCase().replace(/['’]s\b/g,'').replace(/[^a-z0-9\s-]/g,' ').replace(/-/g,' ')
+          .replace(/\b(?:another|the|a|an|my|our|their|your|recent|current|available|selected|new|existing|prepaid|recurring|itemized|monthly)\b/g,' ')
+          .replace(/\s+/g,' ').trim();
+        if (!raw) return '';
+        if (/\bbank accounts?\b/.test(raw)) return 'Bank Account';
+        if (/\bmobile wallets?\b/.test(raw)) return 'Mobile Wallet';
+        if (/\btransactions?\b/.test(raw)) return 'Transaction';
+        if (/\brecipients?\b/.test(raw)) return 'Recipient';
+        if (/\butility bills?\b/.test(raw)) return 'Utility Bill';
+        if (/\bmobile bills?\b/.test(raw)) return 'Mobile Bill';
+        if (/\btransfer amount\b/.test(raw)) return 'Transaction';
+        if (/\brecipient details?\b/.test(raw)) return 'Recipient';
+        if (/\bbalance\b/.test(raw) && /\bbank account\b/.test(raw)) return 'Bank Account';
+        const ignored = new Set(['money','fund','funds','link','transfer','review','details','detail','amount','bill','bills','instapay','application','system','platform']);
+        let words = raw.split(' ').filter(w => w && !ignored.has(w));
         if (!words.length) return '';
-        const last = words[words.length - 1];
-        if (last.endsWith('ies') && last.length > 4) words[words.length - 1] = last.slice(0, -3) + 'y';
-        else if (/(ches|shes|xes|zes)$/.test(last) && last.length > 4) words[words.length - 1] = last.slice(0, -2);
-        else if (last.endsWith('s') && !/(ss|us|is)$/.test(last) && last.length > 3) words[words.length - 1] = last.slice(0, -1);
+        const last = words[words.length-1];
+        if (last.endsWith('ies') && last.length>4) words[words.length-1]=last.slice(0,-3)+'y';
+        else if (last.endsWith('s') && !/(ss|us|is)$/.test(last) && last.length>3) words[words.length-1]=last.slice(0,-1);
         return words.map(toTitleCase).join(' ');
       }
 
@@ -938,117 +944,118 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
         return matches.sort((a, b) => a.index - b.index);
       }
 
-      function extractActionTargets(text, action, nextActionIndex) {
-        let tail = text.slice(action.end, nextActionIndex == null ? text.length : nextActionIndex);
-        tail = tail.split(/\b(?:so\s+that|because|in\s+order\s+to|which\s+allows|so\s+i|so\s+we)\b/i)[0];
-        tail = tail.split(/[.;!?]/)[0].trim();
-        tail = tail.replace(/^\s*(?:for|of|about|on|in|into|to)\s+/i, '');
+      function splitBusinessTargets(value) {
+        let text=String(value||'').trim()
+          .replace(/\b(?:so that|because|in order to|which allows|so i|so we)\b[\s\S]*$/i,'')
+          .replace(/\b(?:through|using|via|before|after|while|during|when|if|where)\b[\s\S]*$/i,'')
+          .replace(/^\s*(?:my|our|their|your|a|an|the|another|current|recent|available|selected|new|existing|prepaid|recurring)\s+/i,'').trim();
+        if(!text)return [];
+        if(/\butility\s+and\s+mobile\s+bills?\b/i.test(text))return ['Utility Bill','Mobile Bill'];
+        return text.split(/\s+(?:and|or)\s+/i).map(part=>part
+          .replace(/^\s*(?:my|our|their|your|a|an|the|another|current|recent|available|selected|new|existing)\s+/i,'').trim()).filter(Boolean);
+      }
 
-        const cleanTarget = (value) => String(value || '')
-          .toLowerCase()
-          .replace(/['’]s\b/g, '')
-          .replace(/[^a-z0-9\s-]/g, ' ')
-          .replace(/\b(?:my|our|their|your|a|an|the|another|current|remaining|recent|monthly|itemized|scheduled|pending|unused|lost|upcoming|saved|available|selected|new|existing|prepaid|recurring)\b/ig, ' ')
-          .replace(/\s+/g, ' ')
-          .trim()
-          .split(/\s+/)
-          .map(toTitleCase)
-          .join(' ');
-
-        const splitTargets = (value) => value.split(/\b(?:and|or)\b/i).map(cleanTarget)
-          .filter(x => x && !/^(Instapay|Application|System|Platform)$/i.test(x));
-
-        let candidates = [];
-        if (['link', 'connect', 'transfer', 'refer', 'move'].includes(action.verb)) {
-          const relation = tail.match(/^(.+?)\s+\b(?:to|with|into|from|between)\b\s+(.+)$/i);
-          if (relation) {
-            const left = splitTargets(relation[1]);
-            const right = splitTargets(relation[2]);
-            left.filter(x => !/^(Money|Funds?|Number|Data)$/i.test(x)).forEach(x => candidates.push(x));
-            right.forEach(x => candidates.push(x));
-          } else {
-            candidates = splitTargets(tail);
-          }
-        } else {
-          tail = tail.replace(/\b(?:using|via|by|at|from|before|after|while|during|when|if|where|to|for|with|through)\b[\s\S]*$/i, '');
-          candidates = splitTargets(tail);
+      function extractActionTargets(text,action,nextActionIndex) {
+        let tail=text.slice(action.end,nextActionIndex==null?text.length:nextActionIndex).replace(/^\s*(?:and|then)\s+/i,'').trim();
+        tail=tail.split(/[.;!?]/)[0].trim();
+        if(!tail&&nextActionIndex!=null)return [];
+        if(action.verb==='transfer'){
+          const toMatch=tail.match(/\bto\s+(.+)$/i);
+          if(toMatch)return splitBusinessTargets(toMatch[1]);
         }
-        return [...new Set(candidates)];
+        if(action.verb==='link'||action.verb==='connect'){
+          const relation=tail.match(/^(.+?)\s+to\s+(.+)$/i);
+          if(relation)return splitBusinessTargets(relation[1]);
+        }
+        if(action.verb==='pay')return splitBusinessTargets(tail);
+        return splitBusinessTargets(tail.replace(/^\s*(?:for|of|about|on|in|into|to|with)\s+/i,''));
+      }
+
+      function coreEntityForAction(verb,target) {
+        const p=String(target||'').toLowerCase();
+        if(/\bbank accounts?\b/.test(p))return 'Bank Account';
+        if(/\bmobile wallets?\b/.test(p))return 'Mobile Wallet';
+        if(/\btransactions?\b/.test(p)||/\btransfer amount\b/.test(p))return 'Transaction';
+        if(/\brecipient details?\b|\brecipients?\b/.test(p))return 'Recipient';
+        if(/\butility bills?\b/.test(p))return 'Utility Bill';
+        if(/\bmobile bills?\b/.test(p))return 'Mobile Bill';
+        if(/\bbalance\b/.test(p)&&/\bbank account\b/.test(p))return 'Bank Account';
+        return normalizeEntityPhrase(p);
+      }
+
+      function functionLabelFor(verb,target) {
+        const clean=String(target||'').replace(/\s+/g,' ').trim();
+        if(verb==='transfer')return 'Transfer to '+clean;
+        if(verb==='link'||verb==='connect')return 'Link '+clean;
+        return toTitleCase(verb)+' '+clean;
       }
 
       function extractFromStories() {
-        const raw = document.getElementById('txtUserStories').value.trim();
-        if (!raw) {
-          extractedEntities = [];
-          extractedFunctions = [];
-          extractedSuggestions = {};
-          extractedStoryMap = {};
-          renderExtractorTags();
-          showToast('No User Stories to extract.');
-          return;
+        const raw=document.getElementById('txtUserStories').value.trim();
+        if(!raw){extractedEntities=[];extractedFunctions=[];extractedSuggestions={};extractedSuggestionMeta={};extractedStoryMap={};renderExtractorTags();showToast('No User Stories to extract.');return;}
+        extractedStoryMap={};
+        const lines=raw.split(/\n+/).map(l=>l.trim()).filter(Boolean);
+        const foundEntities=[],foundFunctions=[],suggestions={},suggestionMeta={},seenEntities=new Set(),seenFunctions=new Set();
+        function addEntity(entity){if(entity&&!seenEntities.has(entity)){seenEntities.add(entity);foundEntities.push(entity);}}
+        function suggest(fn,entity,op,confidence,reason){
+          if(!entity||!op)return;
+          if(!suggestions[fn])suggestions[fn]={};
+          if(!suggestions[fn][entity])suggestions[fn][entity]=[];
+          if(!suggestions[fn][entity].includes(op))suggestions[fn][entity].push(op);
+          if(!suggestionMeta[fn])suggestionMeta[fn]={};
+          suggestionMeta[fn][entity]={confidence,reason,operation:op};
         }
-
-        extractedStoryMap = {};
-        const lines = raw.split(/\n+/).map(l => l.trim()).filter(Boolean);
-        const foundEntities = [];
-        const foundFunctions = [];
-        const suggestions = {};
-        const seenEntities = new Set();
-        const seenFunctions = new Set();
-
-        function addFunction(storyId, verb, functionTarget, op, originalStory) {
-          const fnLabel = toTitleCase(verb) + ' ' + functionTarget;
-          const entity = normalizeEntityPhrase(functionTarget) || functionTarget;
-          if (!suggestions[fnLabel]) {
-            seenFunctions.add(fnLabel);
-            foundFunctions.push(fnLabel);
-            suggestions[fnLabel] = {};
-            extractedStoryMap[fnLabel] = [];
-          }
-          if (originalStory && !extractedStoryMap[fnLabel].some(item => item.id === storyId)) {
-            extractedStoryMap[fnLabel].push({ id: storyId, text: originalStory });
-          }
-          if (op) suggestions[fnLabel][entity] = [op];
-          if (!seenEntities.has(entity)) {
-            seenEntities.add(entity);
-            foundEntities.push(entity);
+        function addFunction(storyId,verb,target,originalStory){
+          const fnLabel=functionLabelFor(verb,target);
+          if(!seenFunctions.has(fnLabel)){seenFunctions.add(fnLabel);foundFunctions.push(fnLabel);suggestions[fnLabel]={};suggestionMeta[fnLabel]={};extractedStoryMap[fnLabel]=[];}
+          if(originalStory&&!extractedStoryMap[fnLabel].some(item=>item.id===storyId))extractedStoryMap[fnLabel].push({id:storyId,text:originalStory});
+          const core=coreEntityForAction(verb,target);
+          if(core)addEntity(core);
+          if(verb==='link'||verb==='connect'){
+            addEntity('Account Link');
+            suggest(fnLabel,'Bank Account','R','medium','The existing account is identified or verified before linking.');
+            suggest(fnLabel,'Account Link','C','medium','Linking creates an account-to-application relationship, not a new bank account.');
+          }else if(['view','search','browse','check','review','track'].includes(verb)){
+            if(core)suggest(fnLabel,core,'R','high','The story explicitly requests viewing, reviewing or retrieving this data.');
+          }else if(['modify','update','edit','change'].includes(verb)){
+            if(core)suggest(fnLabel,core,'U','high','The story explicitly requests changing existing data.');
+          }else if(verb==='transfer'){
+            addEntity('Transaction');
+            if(core)suggest(fnLabel,core,'R','medium','The destination account or wallet must be identified; confirm source and destination handling in the data model.');
+            suggest(fnLabel,'Transaction','C','medium','A transfer normally creates a transaction record; confirm the transaction lifecycle.');
+          }else if(verb==='confirm'){
+            addEntity('Transaction');
+            suggest(fnLabel,'Transaction','U','medium','Confirmation commonly changes transaction status; verify the actual state model.');
+          }else if(verb==='pay'){
+            addEntity('Transaction');
+            if(core)suggest(fnLabel,core,'R','medium','The bill is identified before payment; its payment-status update is not assumed.');
+            suggest(fnLabel,'Transaction','C','medium','Payment normally creates a transaction record; verify the payment data model.');
+          }else if(['create','add','register','submit','book','reserve','request'].includes(verb)){
+            if(core)suggest(fnLabel,core,'C','medium','The action may create a record; verify whether it creates an entity or a relationship.');
+          }else if(['delete','remove'].includes(verb)){
+            if(core)suggest(fnLabel,core,'D','medium','Confirm hard-delete versus soft-delete behavior.');
           }
         }
-
-        lines.forEach((line, idx) => {
-          const idMatch = line.match(/^([A-Z][A-Z0-9_-]*\d+|#\d+|\d+[.)])\s*[:.-]?/i);
-          const storyId = idMatch ? idMatch[1].replace(/\s+/g, '') : 'Story ' + (idx + 1);
-          let clause = line.replace(/^([A-Z][A-Z0-9_-]*\d+|#\d+|\d+[.)])\s*[:.-]?\s*/i, '');
-          clause = clause.replace(/^as\s+(?:a|an|the)\s+[^,]+,\s*i\s+(?:want|would\s+like|need)\s+to\s+/i, '');
-          clause = clause.split(/\bso\s+(?:that|i|we|a|an|the)\b/i)[0].trim();
-          const actions = collectActionMatches(clause);
-          if (!actions.length) {
-            // Preserve an unclassified action as a review candidate without assigning CRUD.
-            const generic = clause.match(/\b([a-z]+)\s+(.+)$/i);
-            if (generic) {
-              const entity = normalizeEntityPhrase(generic[2]);
-              if (entity) addFunction(storyId, generic[1], entity, null, line);
-            }
-            return;
-          }
-
-          actions.forEach((action, actionIndex) => {
-            const next = actions[actionIndex + 1];
-            let targets = extractActionTargets(clause, action, next ? next.index : null);
-            // In coordinated actions such as 'review and approve an application', share the following object.
-            if (!targets.length && next) {
-              const following = actions[actionIndex + 2];
-              targets = extractActionTargets(clause, next, following ? following.index : null);
-            }
-            targets.forEach(entity => addFunction(storyId, action.verb, entity, action.op, line));
+        lines.forEach((line,idx)=>{
+          const idMatch=line.match(/^([A-Z][A-Z0-9_-]*\d+|#\d+|\d+[.)])\s*[:.-]?/i);
+          const storyId=idMatch?idMatch[1].replace(/\s+/g,''):'Story '+(idx+1);
+          let clause=line.replace(/^([A-Z][A-Z0-9_-]*\d+|#\d+|\d+[.)])\s*[:.-]?\s*/i,'');
+          clause=clause.replace(/^as\s+(?:a|an|the)\s+[^,]+,\s*i\s+(?:want|would\s+like|need)\s+to\s+/i,'');
+          clause=clause.split(/\bso\s+(?:that|i|we|a|an|the)\b/i)[0].trim();
+          const actions=collectActionMatches(clause);
+          actions.forEach((action,index)=>{
+            const next=actions[index+1];
+            let targets=extractActionTargets(clause,action,next?next.index:null);
+            if(!targets.length&&next){const following=actions[index+2];targets=extractActionTargets(clause,next,following?following.index:null);}
+            targets.forEach(target=>addFunction(storyId,action.verb,target,line));
           });
         });
-
-        extractedEntities = foundEntities;
-        extractedFunctions = foundFunctions;
-        extractedSuggestions = suggestions;
+        extractedEntities=foundEntities;
+        extractedFunctions=foundFunctions;
+        extractedSuggestions=suggestions;
+        extractedSuggestionMeta=suggestionMeta;
         renderExtractorTags();
-        showToast('Identified ' + extractedEntities.length + ' candidate entities and ' + extractedFunctions.length + ' business functions. Review before sending to matrix.');
+        showToast('Identified '+extractedEntities.length+' data entities and '+extractedFunctions.length+' business functions. Review CRUD suggestions and evidence before sending to matrix.');
       }
 
       function renderExtractorTags() {
@@ -1069,11 +1076,13 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
         fnBox.innerHTML = extractedFunctions.length
           ? extractedFunctions.map((f, i) => {
               const suggestedOps = extractedSuggestions[f] ? Object.values(extractedSuggestions[f]).flat() : [];
-              const reviewText = suggestedOps.length ? 'Suggested CRUD: ' + suggestedOps.join(', ') : 'CRUD classification requires analyst review';
+              const meta = extractedSuggestionMeta[f] ? Object.entries(extractedSuggestionMeta[f]) : [];
+              const reviewText = meta.length ? meta.map(([entity,item]) => entity + ': ' + item.operation + ' (' + item.confidence + ') — ' + item.reason).join(' | ') : 'CRUD classification requires analyst review';
+              const needsReview = meta.some(([,item]) => item.confidence !== 'high');
               return `
                 <span class="candidate-pill func" title="${esc(reviewText)}">
                   <button type="button" class="function-story-link" data-open-story="${i}" title="Return to the original user story" style="background:transparent;border:0;color:inherit;font:inherit;font-weight:700;cursor:pointer;text-align:left;">${esc(f)}</button>
-                  ${suggestedOps.length ? '' : '<small style="font-size:0.64rem;font-weight:800;">REVIEW CRUD</small>'}
+                  ${needsReview ? '<small style="font-size:0.64rem;font-weight:800;">REVIEW</small>' : (suggestedOps.length ? '' : '<small style="font-size:0.64rem;font-weight:800;">REVIEW CRUD</small>')}
                   <button type="button" data-rm-ext-fn="${i}" title="Remove">×</button>
                 </span>
               `;
@@ -1141,6 +1150,7 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
         extractedEntities = [];
         extractedFunctions = [];
         extractedSuggestions = {};
+        extractedSuggestionMeta = {};
         extractedStoryMap = {};
         entities = [];
         functions = [];
@@ -1166,6 +1176,7 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
         extractedEntities = [];
         extractedFunctions = [];
         extractedSuggestions = {};
+        extractedSuggestionMeta = {};
         renderExtractorTags();
         showToast('Cleared stories.');
       });
