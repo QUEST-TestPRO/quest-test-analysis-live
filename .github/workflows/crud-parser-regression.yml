@@ -18,3 +18,10 @@ jobs:
           node-version: '20'
       - name: Run CRUD parser golden and 100-story regression
         run: node tests/crud-parser-regression.cjs
+      - name: Package complete offline review build
+        run: zip -r QUEST-TestPRO-TA-v7.3.47-CRUD-Review.zip index.html analysis-suite.html tools shared assets
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QUEST-TestPRO-TA-v7.3.47-CRUD-Review
+          path: QUEST-TestPRO-TA-v7.3.47-CRUD-Review.zip
+          if-no-files-found: error
