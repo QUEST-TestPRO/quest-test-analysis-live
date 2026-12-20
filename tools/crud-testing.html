@@ -1035,12 +1035,17 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
           : '<span style="font-size:0.76rem; color:var(--slate-400);">Empty</span>';
 
         fnBox.innerHTML = extractedFunctions.length
-          ? extractedFunctions.map((f, i) => `
-              <span class="candidate-pill func">
-                ${esc(f)}
-                <button type="button" data-rm-ext-fn="${i}" title="Remove">×</button>
-              </span>
-            `).join('')
+          ? extractedFunctions.map((f, i) => {
+              const suggestedOps = extractedSuggestions[f] ? Object.values(extractedSuggestions[f]).flat() : [];
+              const reviewText = suggestedOps.length ? 'Suggested CRUD: ' + suggestedOps.join(', ') : 'CRUD classification requires analyst review';
+              return `
+                <span class="candidate-pill func" title="${esc(reviewText)}">
+                  ${esc(f)}
+                  ${suggestedOps.length ? '' : '<small style="font-size:0.64rem;font-weight:800;">REVIEW CRUD</small>'}
+                  <button type="button" data-rm-ext-fn="${i}" title="Remove">×</button>
+                </span>
+              `;
+            }).join('')
           : '<span style="font-size:0.76rem; color:var(--slate-400);">Empty</span>';
 
         entBox.querySelectorAll('[data-rm-ext-ent]').forEach(btn => {
