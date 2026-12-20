@@ -882,7 +882,7 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
       const ACTION_RULES = [
         { re: /\b(search|browse|view|check|track|retrieve|find|list|inspect|review|verify|download|export)\b/ig, op: 'R' },
         { re: /\b(create|add(?=\s)|register|submit|book|reserve|request|pay|generate|link|connect|upload|recharge|open|apply|save|record)\b/ig, op: 'C' },
-        { re: /\b(modify|update|edit|change|cancel|manage|approve|reject|assign|activate|deactivate|suspend|renew|close|lock|unlock|archive|replace|freeze|unfreeze|report|schedule|reschedule|share|refer|enable|disable|select|confirm(?:ing)?|withdraw|restore|reconcile|dispense|dispute)\b/ig, op: 'U' },
+        { re: /\b(modify|update|edit|change|reset|cancel|manage|approve|reject|assign|activate|deactivate|suspend|renew|close|lock|unlock|archive|replace|freeze|unfreeze|report|schedule|reschedule|share|refer|enable|disable|select|confirm(?:ing)?|withdraw|restore|reconcile|dispense|dispute)\b/ig, op: 'U' },
         { re: /\b(delete|remove|purge)\b/ig, op: 'D' },
         { re: /\b(transfer(?!\s+(?:amount|details|fee|limit))|calculate|compute|estimate|compare|notify|send|dispatch|authenticate|authorize|receive)\b/ig, op: null }
       ];
@@ -1017,7 +1017,7 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
             suggest(fnLabel,'Bank Account Link','C','medium','Linking creates an account-to-application relationship, not a new bank account.');
           }else if(['view','search','browse','check','review','track'].includes(verb)){
             if(core)suggest(fnLabel,core,'R','high','The story explicitly requests viewing, reviewing or retrieving this data.');
-          }else if(['modify','update','edit','change'].includes(verb)){
+          }else if(['modify','update','edit','change','reset'].includes(verb)){
             if(core)suggest(fnLabel,core,'U','high','The story explicitly requests changing existing data.');
           }else if(verb==='transfer'){
             addEntity('Transaction');
