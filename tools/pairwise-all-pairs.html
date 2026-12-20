@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<link href="../assets/favicon.ico" rel="icon" sizes="any"/>
+<link href="../assets/favicon-64.png" rel="icon" sizes="64x64" type="image/png"/>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>TestPRO | Pairwise / All-Pairs Combinatorial</title>
+<style>
+    :root {
+      --tp-navy-950: #07111f;
+      --tp-navy-900: #0b192c;
+      --tp-navy-800: #132743;
+      --tp-navy-700: #1e3a5f;
+      --tp-orange-600: #ea580c;
+      --tp-orange-500: #f97316;
+      --tp-orange-100: #ffedd5;
+      --tp-orange-50: #fff7ed;
+      --emerald-600: #16a34a;
+      --emerald-50: #f0fdf4;
+      --emerald-200: #bbf7d0;
+      --rose-600: #dc2626;
+      --rose-50: #fef2f2;
+      --rose-200: #fecaca;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-400: #94a3b8;
+      --slate-500: #64748b;
+      --slate-600: #475569;
+      --slate-800: #1e293b;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --shadow-card: 0 4px 20px -2px rgba(11, 25, 44, 0.08);
+      --font-heading: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-body: 'IBM Plex Sans', 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-body);
+      background-color: var(--slate-50);
+      color: var(--slate-800);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    h1, h2, h3, .btn, .metric-val, .step-num { font-family: var(--font-heading); letter-spacing: -0.02em; }
+    code, .font-mono, .tc-id-cell, .formula-chip { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .container { max-width: 1400px; width: 100%; margin: 0 auto; padding: 0 20px; }
+    .sub-header {
+      background: linear-gradient(135deg, var(--tp-navy-950) 0%, var(--tp-navy-900) 100%);
+      color: #fff;
+      padding: 14px 0;
+      border-bottom: 3px solid var(--tp-orange-500);
+    }
+    .sub-header-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .sub-header h1 { font-size: 1.18rem; font-weight: 800; }
+    .sub-header p { font-size: 0.79rem; color: var(--slate-300); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 8px 14px; border-radius: var(--radius-md); font-size: 0.82rem; font-weight: 700;
+      border: 1px solid transparent; cursor: pointer; transition: all 0.16s ease; white-space: nowrap;
+    }
+    .btn-orange { background: var(--tp-orange-500); color: #ffffff; }
+    .btn-orange:hover { background: var(--tp-orange-600); }
+    .btn-navy { background: var(--tp-navy-900); color: #ffffff; }
+    .btn-navy:hover { background: var(--tp-navy-700); }
+    .btn-outline { background: #ffffff; color: var(--tp-navy-900); border-color: var(--slate-300); }
+    .btn-outline:hover { background: var(--slate-100); }
+    .btn-header { background: rgba(255, 255, 255, 0.1); color: #ffffff; border-color: rgba(255, 255, 255, 0.25); }
+    .btn-header:hover { background: rgba(249, 115, 22, 0.22); border-color: var(--tp-orange-500); }
+    .btn-danger-soft { background: var(--rose-50); color: var(--rose-600); border-color: var(--rose-200); }
+    main { flex: 1; padding: 20px 0 36px; display: flex; flex-direction: column; gap: 18px; }
+    .card { background: #ffffff; border-radius: var(--radius-lg); border: 1px solid var(--slate-200); box-shadow: var(--shadow-card); padding: 18px; }
+    .card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--slate-100); }
+    .card-title { font-size: 1rem; font-weight: 800; color: var(--tp-navy-900); display: flex; align-items: center; gap: 8px; }
+    .step-num { min-width: 24px; height: 24px; padding: 0 6px; border-radius: 6px; background: var(--tp-orange-500); color: #ffffff; font-size: 0.75rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+    .step-num.navy { background: var(--tp-navy-900); }
+    .card-subtitle { font-size: 0.8rem; color: var(--slate-500); margin-top: 2px; }
+
+    .mode-switcher-group {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      background: var(--slate-100);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--slate-200);
+    }
+    .mode-btn {
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--slate-600);
+      font-family: var(--font-heading);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .mode-btn:hover { color: var(--tp-navy-900); background: rgba(255,255,255,0.65); }
+    .mode-btn.active {
+      background: var(--tp-orange-500);
+      color: #ffffff;
+      border-color: var(--tp-orange-600);
+      box-shadow: 0 2px 6px rgba(249, 115, 22, 0.25);
+    }
+
+
+    .constraints-panel { margin-top:16px; border:1px solid var(--slate-200); border-radius:var(--radius-md); padding:16px; background:#fff; }
+    .constraints-builder { display:grid; grid-template-columns:1fr 1fr auto 1fr 1fr auto; gap:8px; align-items:center; }
+    .constraints-builder select { min-width:0; padding:8px 9px; border:1px solid var(--slate-300); border-radius:var(--radius-sm); background:#fff; font-size:.8rem; }
+    .constraint-list { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+    .constraint-item { display:flex; align-items:center; gap:8px; padding:7px 10px; border:1px solid var(--rose-200); border-radius:8px; background:var(--rose-50); color:var(--rose-600); font-size:.78rem; font-weight:700; }
+    .constraint-item button { border:0; background:transparent; color:var(--rose-600); cursor:pointer; font-size:1rem; font-weight:900; }
+    .constraint-note { margin-top:10px; color:var(--slate-500); font-size:.76rem; line-height:1.5; }
+    @media (max-width:900px) { .constraints-builder { grid-template-columns:1fr 1fr; } .constraints-builder .constraint-join { display:none; } }
+    .factors-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    @media (max-width: 900px) { .factors-grid { grid-template-columns: 1fr; } }
+    .factor-card { border: 1px solid var(--slate-200); border-top: 4px solid var(--tp-navy-800); border-radius: var(--radius-md); padding: 14px; background: var(--slate-50); }
+    .factor-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .factor-name-input { flex: 1; padding: 7px 10px; border: 1px solid var(--slate-300); border-radius: var(--radius-sm); font-family: var(--font-heading); font-size: 0.9rem; font-weight: 800; color: var(--tp-navy-900); background: #fff; }
+    .values-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; min-height: 28px; }
+    .val-chip { display: inline-flex; align-items: center; gap: 6px; background: #fff; border: 1px solid var(--slate-300); border-radius: 999px; padding: 4px 10px; font-size: 0.79rem; font-weight: 600; color: var(--tp-navy-900); }
+    .val-chip button { border: none; background: transparent; color: var(--rose-600); font-weight: 800; cursor: pointer; font-size: 0.85rem; line-height: 1; }
+    .add-val-row { display: flex; gap: 8px; }
+    .add-val-input { flex: 1; padding: 7px 10px; border: 1px solid var(--slate-300); border-radius: var(--radius-sm); font-size: 0.82rem; background: #fff; }
+    .add-factor-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--slate-200); }
+    .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    @media (max-width: 1024px) { .metrics-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .metrics-grid { grid-template-columns: 1fr; } }
+    .metric-card { background: #ffffff; border-radius: var(--radius-lg); border: 1px solid var(--slate-200); box-shadow: var(--shadow-card); padding: 15px 17px; display: flex; flex-direction: column; justify-content: space-between; }
+    .metric-card.navy-featured { background: linear-gradient(135deg, var(--tp-navy-950) 0%, var(--tp-navy-900) 100%); color: #ffffff; border-bottom: 4px solid var(--tp-orange-500); }
+    .metric-lbl { font-size: 0.71rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--slate-500); }
+    .metric-card.navy-featured .metric-lbl { color: var(--slate-300); }
+    .metric-main { display: flex; align-items: baseline; gap: 8px; margin: 6px 0; }
+    .metric-val { font-size: 1.75rem; font-weight: 800; color: var(--tp-navy-900); line-height: 1.1; }
+    .metric-card.navy-featured .metric-val { color: #ffffff; }
+    .metric-unit { font-size: 0.77rem; font-weight: 600; color: var(--slate-500); }
+    .metric-card.navy-featured .metric-unit { color: var(--tp-orange-500); }
+    .formula-chip { font-size: 0.75rem; font-weight: 600; color: var(--tp-navy-800); background: var(--slate-100); padding: 5px 9px; border-radius: 6px; display: inline-block; }
+    .formula-chip.orange { background: var(--tp-orange-50); color: var(--tp-navy-900); border: 1px solid var(--tp-orange-100); }
+    .table-wrapper { overflow-x: auto; border: 1px solid var(--slate-200); border-radius: var(--radius-md); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; text-align: left; }
+    thead { background: var(--tp-navy-900); color: #ffffff; }
+    th { padding: 10px 12px; font-family: var(--font-heading); font-size: 0.72rem; font-weight: 800; text-transform: uppercase; border-bottom: 3px solid var(--tp-orange-500); white-space: nowrap; }
+    td { padding: 9px 12px; border-bottom: 1px solid var(--slate-100); vertical-align: middle; }
+    tbody tr:hover { background: var(--slate-50); }
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
+    .badge-cov { background: var(--emerald-50); color: var(--emerald-600); border: 1px solid var(--emerald-200); }
+    .badge-mode { background: var(--tp-orange-50); color: var(--tp-orange-600); border: 1px solid var(--tp-orange-100); }
+    .inspector-box { background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: var(--radius-md); padding: 14px; margin-top: 14px; font-size: 0.82rem; }
+    .toast { position: fixed; bottom: 18px; right: 18px; background: var(--tp-navy-900); color: #ffffff; padding: 10px 16px; border-radius: var(--radius-md); border-left: 4px solid var(--tp-orange-500); font-size: 0.83rem; font-weight: 600; display: none; z-index: 999; box-shadow: 0 8px 20px rgba(0,0,0,0.25); }
+    .toast.show { display: block; }
+  
+/* QUEST standard header — aligned with State Transition Workbench */
+.sub-header { background:#fff !important; border-bottom:1px solid var(--slate-200,#d9e1eb) !important; padding:14px 22px !important; }
+.sub-header-inner { display:flex; align-items:center; justify-content:space-between; gap:18px; }
+.quest-brand { display:flex; align-items:center; gap:14px; min-width:0; }
+.quest-brand img { display:block; width:210px; max-width:32vw; height:auto; object-fit:contain; flex:0 0 auto; }
+.quest-brand .headcopy { border-left:1px solid var(--slate-300,#d9e1eb); padding-left:15px; min-width:0; }
+.quest-brand h1 { font-size:21px; line-height:1.25; margin:0; color:var(--tp-navy-900,#17365d); }
+.quest-brand p { margin:2px 0 0; color:var(--slate-500,#66758a); }
+@media(max-width:760px){ .sub-header { padding:10px 12px !important; } .sub-header-inner { flex-wrap:wrap; } .quest-brand { align-items:flex-start; } .quest-brand img { width:125px; max-width:30vw; } .quest-brand .headcopy { padding-left:10px; } .quest-brand h1 { font-size:18px; } }
+
+/* QUEST master header — matched to the State Transition page */
+.quest-master-header{background:#fff;border-bottom:1px solid var(--line,#d9e1eb);padding:14px 22px;display:flex;align-items:center;gap:14px;min-height:unset;box-sizing:border-box}
+.quest-master-header>.quest-master-logo{width:210px;max-width:32vw;height:auto;object-fit:contain;flex:0 0 auto;display:block}
+.quest-master-header>.quest-master-copy{border-left:1px solid var(--line,#d9e1eb);padding-left:15px;min-width:0;flex:1 1 auto}
+.quest-master-header .quest-master-copy h1{font-size:21px;line-height:1.25;margin:0;color:var(--navy,#17365d);font-weight:700}
+.quest-master-header .quest-master-copy p{margin:2px 0 0;color:var(--muted,#66758a);font-size:14px}
+.quest-master-header .header-actions,.quest-master-header .quest-master-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-left:auto}
+@media(max-width:760px){.quest-master-header{padding:10px 12px;gap:10px;flex-wrap:wrap}.quest-master-header>.quest-master-logo{width:125px;max-width:30vw}.quest-master-header>.quest-master-copy{padding-left:10px;flex:1 1 55%}.quest-master-header .quest-master-copy h1{font-size:18px}.quest-master-header .quest-master-copy p{font-size:12px}.quest-master-header .header-actions,.quest-master-header .quest-master-actions{width:100%;margin-left:0;justify-content:flex-start}}
+</style>
+<header class="quest-master-header"><img alt="QUEST — Powered by TestPRO" class="quest-master-logo" src="../assets/quest-logo-v1.webp"/><div class="quest-master-copy"><h1>Pairwise / All-Pairs Combinatorial</h1><p>1-wise (Each Choice), 2-wise (All Pairs) &amp; All (Exhaustive) Combinatorial Test Suite</p></div><div class="quest-master-actions">
+<div aria-label="Combinatorial Coverage Mode" class="mode-switcher-group" id="strengthModeGroup" role="group">
+<button class="mode-btn" data-mode="1-wise" type="button">1-wise</button>
+<button class="mode-btn active" data-mode="2-wise" type="button">2-wise</button>
+<button class="mode-btn" data-mode="All" type="button">All</button>
+</div>
+<button class="btn btn-header" id="btnClearFactors" type="button">Clear All</button>
+</div></header>
+<main class="container">
+<section class="card">
+<div class="card-header">
+<div>
+<h2 class="card-title"><span class="step-num navy">1</span> Define Factors &amp; Parameter Values</h2>
+<p class="card-subtitle">Start from a blank slate and add factors and values dynamically. Switch between <strong>1-wise</strong>, <strong>2-wise</strong>, and <strong>All</strong>.</p>
+</div>
+<span class="badge badge-mode" id="activeModePill">Mode: 2-wise</span>
+</div>
+<div class="factors-grid" id="factorsGrid"></div>
+<div class="add-factor-bar">
+<input id="newFactorInput" placeholder="New factor name (e.g., Browser, OS, Payment)..." style="max-width:320px; padding:8px 12px; border:1px solid var(--slate-300); border-radius:var(--radius-sm); font-size:0.84rem;" type="text"/>
+<button class="btn btn-orange" id="btnAddFactor" type="button">+ Add Factor</button>
+</div>
+</section>
+<section class="constraints-panel" aria-labelledby="constraintsTitle">
+  <div class="card-header" style="margin-bottom:10px;">
+    <div>
+      <h2 class="card-title" id="constraintsTitle"><span class="step-num">2</span> Infeasible Combination Constraints</h2>
+      <p class="card-subtitle">Define prohibited value pairs. The generator will exclude invalid combinations and measure coverage against feasible pairs only.</p>
+    </div>
+    <span class="badge badge-mode" id="constraintCountBadge">0 constraints</span>
+  </div>
+  <div class="constraints-builder">
+    <select id="constraintFactorA" aria-label="First factor"><option value="">Select factor</option></select>
+    <select id="constraintValueA" aria-label="First value"><option value="">Select value</option></select>
+    <span class="constraint-join" style="font-size:.72rem;font-weight:800;color:var(--rose-600);text-align:center;">CONFLICTS WITH</span>
+    <select id="constraintFactorB" aria-label="Second factor"><option value="">Select factor</option></select>
+    <select id="constraintValueB" aria-label="Second value"><option value="">Select value</option></select>
+    <button class="btn btn-navy" id="btnAddConstraint" type="button">+ Add Rule</button>
+  </div>
+  <div class="constraint-list" id="constraintList"><span class="constraint-note">No infeasible combination constraints added.</span></div>
+  <p class="constraint-note">Constraints apply to two distinct factors. A combination is considered feasible only if it can be completed into a valid full test case.</p>
+</section>
+<section class="metrics-grid">
+<div class="metric-card navy-featured">
+<div>
+<div class="metric-lbl">Generated Test Cases</div>
+<div class="metric-main">
+<span class="metric-val" id="metricSuiteCount">0</span>
+<span class="metric-unit" id="metricSuiteModeSub">2-wise rows</span>
+</div>
+</div>
+<div class="formula-chip orange" id="metricFormulaChip">2-wise: All Value Pairs</div>
+</div>
+<div class="metric-card">
+<div>
+<div class="metric-lbl">Full Exhaustive Space</div>
+<div class="metric-main">
+<span class="metric-val" id="metricFullSpace">0</span>
+<span class="metric-unit">combinations</span>
+</div>
+</div>
+<div class="formula-chip" id="metricReductionChip">0% reduction</div>
+</div>
+<div class="metric-card">
+<div>
+<div class="metric-lbl" id="metricTargetCovLbl">2-wise Pair Coverage</div>
+<div class="metric-main">
+<span class="metric-val" id="metricTargetCovPct" style="color:var(--emerald-600);">0%</span>
+<span class="metric-unit" id="metricTargetCovRatio">0 / 0</span>
+</div>
+</div>
+<div class="formula-chip" id="metricTargetCovSub">0 uncovered</div>
+</div>
+<div class="metric-card">
+<div>
+<div class="metric-lbl">1-wise Value Coverage</div>
+<div class="metric-main">
+<span class="metric-val" id="metricEachChoicePct" style="color:var(--tp-orange-600);">0%</span>
+<span class="metric-unit" id="metricEachChoiceRatio">0 / 0 values</span>
+</div>
+</div>
+<div class="formula-chip" id="metricFactorSummary">0 factors configured</div>
+</div>
+</section>
+<section class="card">
+<div class="card-header">
+<div>
+<h2 class="card-title"><span class="step-num">2</span> Combinatorial Test Cases</h2>
+<p class="card-subtitle">Click any row to inspect the newly covered tuples contributed by that test case.</p>
+</div>
+<div style="display:flex; flex-wrap:wrap; gap:8px;">
+<button class="btn btn-navy" id="btnCopyTsv" type="button">Copy TSV (Excel / Sheets)</button>
+<button class="btn btn-outline" id="btnCopyJson" type="button">Copy JSON</button>
+<button class="btn btn-orange" id="btnDownloadCsv" type="button">Download CSV (Excel BOM)</button>
+</div>
+</div>
+<div class="table-wrapper">
+<table>
+<thead id="pairwiseHead"></thead>
+<tbody id="pairwiseBody"></tbody>
+</table>
+</div>
+<div class="inspector-box" id="rowInspector">
+        Click any row in the table above to inspect its newly covered tuples.
+      </div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+<script defer="" src="../shared/testpro-export.js"></script>
+<script>
+    (function () {
+      let nextId = 1;
+      const uid = (p) => `${p}_${nextId++}`;
+
+      let state = {
+        mode: '2-wise',
+        factors: [],
+        rules: [],
+        selectedRowIdx: 0
+      };
+
+      function showToast(msg) {
+        const toastEl = document.getElementById('toast');
+        toastEl.textContent = '✓ ' + msg;
+        toastEl.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => toastEl.classList.remove('show'), 2500);
+      }
+
+      function esc(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function getAllSingleValues(factors) {
+        const list = [];
+        factors.forEach((f, fIdx) => {
+          f.values.forEach((v, vIdx) => {
+            list.push({
+              key: `${fIdx}:${vIdx}`,
+              label: `${f.name}=${v}`,
+              fIdx,
+              vIdx
+            });
+          });
+        });
+        return list;
+      }
+
+      function getAllPairs(factors) {
+        const pairs = [];
+        for (let i = 0; i < factors.length; i++) {
+          for (let j = i + 1; j < factors.length; j++) {
+            for (let vi = 0; vi < factors[i].values.length; vi++) {
+              for (let vj = 0; vj < factors[j].values.length; vj++) {
+                pairs.push({
+                  key: `${i}:${vi}|${j}:${vj}`,
+                  label: `(${factors[i].name}=${factors[i].values[vi]}, ${factors[j].name}=${factors[j].values[vj]})`,
+                  i,
+                  vi,
+                  j,
+                  vj
+                });
+              }
+            }
+          }
+        }
+        return pairs;
+      }
+
+      function generateAllCombinations(factors) {
+        const validFactors = factors.filter((f) => f.values.length > 0);
+        if (!validFactors.length) return [];
+
+        const rows = [];
+        const current = new Array(validFactors.length);
+
+        function backtrack(idx) {
+          if (idx === validFactors.length) {
+            rows.push([...current]);
+            return;
+          }
+          for (let v = 0; v < validFactors[idx].values.length; v++) {
+            current[idx] = v;
+            backtrack(idx + 1);
+          }
+        }
+
+        backtrack(0);
+        return rows;
+      }
+
+      function generateOneWiseSuite(factors) {
+        const validFactors = factors.filter((f) => f.values.length > 0);
+        if (!validFactors.length) return [];
+        const maxLen = Math.max(...validFactors.map((f) => f.values.length));
+        const rows = [];
+        for (let r = 0; r < maxLen; r++) {
+          rows.push(validFactors.map((f) => r % f.values.length));
+        }
+        return rows;
+      }
+
+      function generateTwoWiseSuite(factors) {
+        const validFactors = factors.filter((f) => f.values.length > 0);
+        if (!validFactors.length) return [];
+        if (validFactors.length === 1) {
+          return validFactors[0].values.map((_, idx) => [idx]);
+        }
+
+        const allPairs = getAllPairs(validFactors);
+        const uncovered = new Set(allPairs.map((p) => p.key));
+        const rows = [];
+
+        while (uncovered.size > 0) {
+          let bestKey = null;
+          for (const key of uncovered) {
+            bestKey = key;
+            break;
+          }
+          const [left, right] = bestKey.split('|');
+          const [fiStr, viStr] = left.split(':');
+          const [fjStr, vjStr] = right.split(':');
+
+          const row = new Array(validFactors.length).fill(-1);
+          row[Number(fiStr)] = Number(viStr);
+          row[Number(fjStr)] = Number(vjStr);
+
+          const unassigned = [];
+          for (let f = 0; f < validFactors.length; f++) {
+            if (row[f] === -1) unassigned.push(f);
+          }
+
+          unassigned.sort((a, b) => validFactors[b].values.length - validFactors[a].values.length);
+
+          unassigned.forEach((fIdx) => {
+            let bestVal = 0;
+            let bestScore = -1;
+
+            for (let v = 0; v < validFactors[fIdx].values.length; v++) {
+              let score = 0;
+              for (let other = 0; other < validFactors.length; other++) {
+                if (row[other] === -1) continue;
+                const a = Math.min(fIdx, other);
+                const b = Math.max(fIdx, other);
+                const va = a === fIdx ? v : row[other];
+                const vb = b === fIdx ? v : row[other];
+                const pKey = `${a}:${va}|${b}:${vb}`;
+                if (uncovered.has(pKey)) score++;
+              }
+              if (score > bestScore) {
+                bestScore = score;
+                bestVal = v;
+              }
+            }
+
+            row[fIdx] = bestVal;
+          });
+
+          for (let i = 0; i < validFactors.length; i++) {
+            for (let j = i + 1; j < validFactors.length; j++) {
+              uncovered.delete(`${i}:${row[i]}|${j}:${row[j]}`);
+            }
+          }
+
+          rows.push(row);
+        }
+
+        return rows;
+      }
+
+
+      const MAX_FEASIBLE_ENUMERATION = 100000;
+
+      function violatesConstraints(row, factors) {
+        return state.rules.some((rule) => {
+          const a = factors.findIndex((f) => f.id === rule.factorAId);
+          const b = factors.findIndex((f) => f.id === rule.factorBId);
+          if (a < 0 || b < 0 || row[a] === undefined || row[b] === undefined) return false;
+          return factors[a].values[row[a]] === rule.valueA && factors[b].values[row[b]] === rule.valueB;
+        });
+      }
+
+      function enumerateFeasibleRows(factors, limit = MAX_FEASIBLE_ENUMERATION) {
+        const rows = [];
+        const current = new Array(factors.length);
+        let truncated = false;
+        function walk(idx) {
+          if (rows.length >= limit) { truncated = true; return; }
+          if (idx === factors.length) {
+            rows.push([...current]);
+            return;
+          }
+          for (let v = 0; v < factors[idx].values.length; v++) {
+            current[idx] = v;
+            if (!violatesConstraints(current, factors)) walk(idx + 1);
+            if (truncated) return;
+          }
+        }
+        walk(0);
+        return { rows, truncated };
+      }
+
+      function generateConstrainedSuite(factors, mode) {
+        const enumeration = enumerateFeasibleRows(factors);
+        const feasibleRows = enumeration.rows;
+        if (!feasibleRows.length) return { rows: [], feasibleRows, truncated: enumeration.truncated, feasiblePairs: [] };
+
+        if (mode === 'All') {
+          return { rows: feasibleRows, feasibleRows, truncated: enumeration.truncated, feasiblePairs: [] };
+        }
+
+        if (mode === '1-wise') {
+          const uncoveredValues = new Set(getAllSingleValues(factors).map((v) => v.key));
+          const selected = [];
+          while (uncoveredValues.size) {
+            let best = null, bestScore = -1;
+            for (const candidate of feasibleRows) {
+              const score = candidate.reduce((n, v, i) => n + (uncoveredValues.has(`${i}:${v}`) ? 1 : 0), 0);
+              if (score > bestScore) { best = candidate; bestScore = score; }
+            }
+            if (!best || bestScore <= 0) break;
+            selected.push(best);
+            best.forEach((v, i) => uncoveredValues.delete(`${i}:${v}`));
+          }
+          return { rows: selected, feasibleRows, truncated: enumeration.truncated, feasiblePairs: [] };
+        }
+
+        const feasiblePairSet = new Set();
+        feasibleRows.forEach((row) => {
+          for (let i = 0; i < factors.length; i++) {
+            for (let j = i + 1; j < factors.length; j++) {
+              feasiblePairSet.add(`${i}:${row[i]}|${j}:${row[j]}`);
+            }
+          }
+        });
+        const uncovered = new Set(feasiblePairSet);
+        const selected = [];
+        const remaining = [...feasibleRows];
+        while (uncovered.size) {
+          let bestIndex = -1, bestScore = -1;
+          for (let r = 0; r < remaining.length; r++) {
+            const row = remaining[r];
+            let score = 0;
+            for (let i = 0; i < factors.length; i++) {
+              for (let j = i + 1; j < factors.length; j++) {
+                if (uncovered.has(`${i}:${row[i]}|${j}:${row[j]}`)) score++;
+              }
+            }
+            if (score > bestScore) { bestScore = score; bestIndex = r; }
+          }
+          if (bestIndex < 0 || bestScore <= 0) break;
+          const [row] = remaining.splice(bestIndex, 1);
+          selected.push(row);
+          for (let i = 0; i < factors.length; i++) {
+            for (let j = i + 1; j < factors.length; j++) uncovered.delete(`${i}:${row[i]}|${j}:${row[j]}`);
+          }
+        }
+        return { rows: selected, feasibleRows, truncated: enumeration.truncated, feasiblePairs: [...feasiblePairSet] };
+      }
+
+      function renderConstraintSelectors() {
+        const fA = document.getElementById('constraintFactorA');
+        const fB = document.getElementById('constraintFactorB');
+        const vA = document.getElementById('constraintValueA');
+        const vB = document.getElementById('constraintValueB');
+        const prev = [fA.value, fB.value, vA.value, vB.value];
+        const options = state.factors.map((f) => `<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('');
+        fA.innerHTML = `<option value="">Select factor</option>${options}`;
+        fB.innerHTML = `<option value="">Select factor</option>${options}`;
+        if (state.factors.some((f) => f.id === prev[0])) fA.value = prev[0];
+        if (state.factors.some((f) => f.id === prev[1])) fB.value = prev[1];
+        if (!fB.value && state.factors.length > 1) fB.value = state.factors[1].id;
+        const fillValues = (select, factorId, oldValue) => {
+          const factor = state.factors.find((f) => f.id === factorId);
+          select.innerHTML = `<option value="">Select value</option>${(factor?.values || []).map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join('')}`;
+          if (factor && factor.values.includes(oldValue)) select.value = oldValue;
+        };
+        fillValues(vA, fA.value, prev[2]);
+        fillValues(vB, fB.value, prev[3]);
+        document.getElementById('btnAddConstraint').disabled = state.factors.length < 2;
+      }
+
+      function renderConstraints() {
+        const list = document.getElementById('constraintList');
+        document.getElementById('constraintCountBadge').textContent = `${state.rules.length} constraint${state.rules.length === 1 ? '' : 's'}`;
+        if (!state.rules.length) {
+          list.innerHTML = '<span class="constraint-note">No infeasible combination constraints added.</span>';
+          return;
+        }
+        list.innerHTML = state.rules.map((r) => {
+          const fa = state.factors.find((f) => f.id === r.factorAId);
+          const fb = state.factors.find((f) => f.id === r.factorBId);
+          return `<span class="constraint-item">${esc(fa?.name || 'Removed factor')}: ${esc(r.valueA)} × ${esc(fb?.name || 'Removed factor')}: ${esc(r.valueB)}<button type="button" data-remove-constraint="${esc(r.id)}" aria-label="Remove constraint">×</button></span>`;
+        }).join('');
+      }
+
+      function computeSuiteData() {
+        const validFactors = state.factors.filter((f) => f.values.length > 0);
+        if (!validFactors.length) {
+          return { validFactors: [], rows: [], rowDetails: [], totalSpace: 0, allValues: [], coveredValuesCount: 0,
+            targetCoveredCount: 0, targetTotalCount: 0, targetLabel: state.mode, infeasibleCount: 0, truncated: false };
+        }
+
+        const totalSpace = validFactors.reduce((acc, f) => acc * f.values.length, 1);
+        const allValues = getAllSingleValues(validFactors);
+        const hasConstraints = state.rules.length > 0;
+        let rawRows = [];
+        let feasibleRows = [];
+        let feasiblePairs = [];
+        let truncated = false;
+
+        if (hasConstraints) {
+          const constrained = generateConstrainedSuite(validFactors, state.mode);
+          rawRows = constrained.rows;
+          feasibleRows = constrained.feasibleRows;
+          feasiblePairs = constrained.feasiblePairs;
+          truncated = constrained.truncated;
+        } else {
+          if (state.mode === '1-wise') rawRows = generateOneWiseSuite(validFactors);
+          else if (state.mode === 'All') rawRows = generateAllCombinations(validFactors);
+          else rawRows = generateTwoWiseSuite(validFactors);
+        }
+
+        const seenValues = new Set();
+        const seenPairs = new Set();
+        const seenCombos = new Set();
+        const rowDetails = rawRows.map((row, idx) => {
+          const newTuples = [];
+          row.forEach((vIdx, fIdx) => {
+            const vKey = `${fIdx}:${vIdx}`;
+            if (!seenValues.has(vKey)) {
+              seenValues.add(vKey);
+              if (state.mode === '1-wise') newTuples.push(`${validFactors[fIdx].name}=${validFactors[fIdx].values[vIdx]}`);
+            }
+          });
+          for (let i = 0; i < validFactors.length; i++) {
+            for (let j = i + 1; j < validFactors.length; j++) {
+              const pKey = `${i}:${row[i]}|${j}:${row[j]}`;
+              if (!seenPairs.has(pKey)) {
+                seenPairs.add(pKey);
+                if (state.mode === '2-wise') newTuples.push(`(${validFactors[i].name}=${validFactors[i].values[row[i]]}, ${validFactors[j].name}=${validFactors[j].values[row[j]]})`);
+              }
+            }
+          }
+          const comboKey = row.join('|');
+          if (!seenCombos.has(comboKey)) {
+            seenCombos.add(comboKey);
+            if (state.mode === 'All') newTuples.push(`(${row.map((vIdx, fIdx) => `${validFactors[fIdx].name}=${validFactors[fIdx].values[vIdx]}`).join(', ')})`);
+          }
+          return { tcId: `TC-${String(idx + 1).padStart(2, '0')}`, indices: row, newTuples };
+        });
+
+        const allPairs = hasConstraints ? feasiblePairs : getAllPairs(validFactors).map((p) => p.key);
+        const feasibleValueKeys = hasConstraints
+          ? new Set(feasibleRows.flatMap((row) => row.map((v, i) => `${i}:${v}`)))
+          : new Set(allValues.map((v) => v.key));
+        let targetCoveredCount = 0, targetTotalCount = 0, targetLabel = '';
+        if (state.mode === '1-wise') {
+          targetCoveredCount = [...seenValues].filter((k) => feasibleValueKeys.has(k)).length;
+          targetTotalCount = feasibleValueKeys.size;
+          targetLabel = '1-wise Feasible Value Coverage';
+        } else if (state.mode === 'All') {
+          targetCoveredCount = seenCombos.size;
+          targetTotalCount = hasConstraints ? feasibleRows.length : totalSpace;
+          targetLabel = 'All Feasible Combinations Coverage';
+        } else {
+          targetCoveredCount = seenPairs.size;
+          targetTotalCount = validFactors.length >= 2 ? allPairs.length : 0;
+          targetLabel = validFactors.length >= 2
+            ? '2-wise Feasible Pair Coverage'
+            : '2-wise Pair Coverage (requires 2+ factors)';
+        }
+
+        return {
+          validFactors, rows: rawRows, rowDetails, totalSpace, allValues,
+          coveredValuesCount: [...seenValues].filter((k) => feasibleValueKeys.has(k)).length,
+          targetCoveredCount, targetTotalCount, targetLabel,
+          infeasibleCount: hasConstraints && !truncated ? Math.max(0, totalSpace - feasibleRows.length) : null,
+          truncated
+        };
+      }
+
+      function renderFactors() {
+        const grid = document.getElementById('factorsGrid');
+        if (!state.factors.length) {
+          grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:28px; color:var(--slate-500); border:1px dashed var(--slate-300); border-radius:var(--radius-md); background:#fff;">Blank slate ready — add your first factor below (e.g., <strong>Browser</strong>, <strong>OS</strong>, <strong>Payment</strong>) and populate its parameter values.</div>`;
+          return;
+        }
+
+        grid.innerHTML = state.factors.map((f) => `
+          <div class="factor-card">
+            <div class="factor-top">
+              <input type="text" class="factor-name-input" data-f-name="${f.id}" value="${esc(f.name)}" />
+              <button type="button" class="btn btn-danger-soft" style="padding:5px 10px; font-size:0.74rem;" data-del-f="${f.id}">Remove</button>
+            </div>
+            <div class="values-wrap">
+              ${
+                f.values.length
+                  ? f.values.map((v, idx) => `
+                      <span class="val-chip">
+                        <span>${esc(v)}</span>
+                        <button type="button" data-del-v="${f.id}:${idx}" title="Remove value">×</button>
+                      </span>
+                    `).join('')
+                  : `<span style="font-size:0.76rem; color:var(--slate-400);">No values added yet</span>`
+              }
+            </div>
+            <div class="add-val-row">
+              <input type="text" class="add-val-input" data-new-v-inp="${f.id}" placeholder="Add value to ${esc(f.name)}..." />
+              <button type="button" class="btn btn-outline" style="padding:6px 11px; font-size:0.78rem;" data-add-v="${f.id}">+ Value</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderSuite() {
+        const data = computeSuiteData();
+        const {
+          validFactors,
+          rowDetails,
+          totalSpace,
+          allValues,
+          coveredValuesCount,
+          targetCoveredCount,
+          targetTotalCount,
+          targetLabel
+        } = data;
+
+        document.getElementById('activeModePill').textContent = `Mode: ${state.mode}`;
+        document.getElementById('metricSuiteCount').textContent = rowDetails.length;
+        document.getElementById('metricSuiteModeSub').textContent = `${state.mode} rows`;
+
+        const modeDescMap = {
+          '1-wise': '1-wise: Each Choice (max Vi)',
+          '2-wise': '2-wise: All Value Pairs',
+          'All': 'All: Exhaustive Cartesian Product'
+        };
+        document.getElementById('metricFormulaChip').textContent = modeDescMap[state.mode];
+
+        const saved = Math.max(0, totalSpace - rowDetails.length);
+        const redPct = totalSpace > 0 ? ((saved / totalSpace) * 100).toFixed(1) : '0.0';
+        document.getElementById('metricFullSpace').textContent = totalSpace.toLocaleString();
+        document.getElementById('metricReductionChip').textContent = `${redPct}% reduction (${saved.toLocaleString()} saved)`;
+
+        document.getElementById('metricTargetCovLbl').textContent = targetLabel;
+        const pairwiseNotApplicable = state.mode === '2-wise' && validFactors.length < 2;
+        const targetPct = targetTotalCount > 0 ? ((targetCoveredCount / targetTotalCount) * 100).toFixed(0) : '0';
+        document.getElementById('metricTargetCovPct').textContent = data.truncated ? '—' : pairwiseNotApplicable ? 'N/A' : `${targetPct}%`;
+        document.getElementById('metricTargetCovRatio').textContent = data.truncated ? `${targetCoveredCount} covered / total unknown` : pairwiseNotApplicable ? 'Add a second factor' : `${targetCoveredCount} / ${targetTotalCount}`;
+        document.getElementById('metricTargetCovSub').textContent = data.truncated ? 'Enumeration limit reached' : pairwiseNotApplicable ? 'Pair coverage needs 2+ factors' : `${Math.max(0, targetTotalCount - targetCoveredCount)} uncovered`;
+
+        const valPct = allValues.length > 0 ? ((coveredValuesCount / allValues.length) * 100).toFixed(0) : '0';
+        document.getElementById('metricEachChoicePct').textContent = `${valPct}%`;
+        document.getElementById('metricEachChoiceRatio').textContent = `${coveredValuesCount} / ${allValues.length} values`;
+        document.getElementById('metricFactorSummary').textContent = `${validFactors.length} active factor${validFactors.length === 1 ? '' : 's'}${state.rules.length ? ` • ${data.truncated ? 'infeasible count unknown' : `${data.infeasibleCount.toLocaleString()} infeasible`}` : ''}`;
+
+        const thead = document.getElementById('pairwiseHead');
+        const tbody = document.getElementById('pairwiseBody');
+        const inspector = document.getElementById('rowInspector');
+
+        if (!rowDetails.length) {
+          thead.innerHTML = '';
+          tbody.innerHTML = `<tr><td style="text-align:center; padding:26px; color:var(--slate-500);">Add factors and parameter values above to generate combinatorial test cases.</td></tr>`;
+          inspector.textContent = 'Add factors and values above to inspect generated test cases.';
+          return;
+        }
+
+        if (state.selectedRowIdx >= rowDetails.length) state.selectedRowIdx = 0;
+
+        thead.innerHTML = `
+          <tr>
+            <th>TC ID</th>
+            ${validFactors.map((f) => `<th>${esc(f.name)}</th>`).join('')}
+            <th>New Tuples Covered</th>
+          </tr>
+        `;
+
+        tbody.innerHTML = rowDetails.map((row, idx) => `
+          <tr data-row-idx="${idx}" style="cursor:pointer; ${idx === state.selectedRowIdx ? 'background:#fff7ed;' : ''}">
+            <td class="tc-id-cell" style="font-weight:800; color:var(--tp-navy-900);">${row.tcId}</td>
+            ${row.indices.map((vIdx, fIdx) => `<td style="font-weight:600;">${esc(validFactors[fIdx].values[vIdx])}</td>`).join('')}
+            <td><span class="badge badge-cov">+${row.newTuples.length} new</span></td>
+          </tr>
+        `).join('');
+
+        const activeRow = rowDetails[state.selectedRowIdx];
+        if (activeRow) {
+          inspector.innerHTML = `
+            ${data.truncated ? '<div class="constraint-note" style="color:var(--rose-600);font-weight:800;margin-bottom:8px;">Warning: feasible-space enumeration reached the 100,000-combination safety limit. Coverage figures may be incomplete.</div>' : ''}
+            <div style="font-family:var(--font-heading); font-weight:800; color:var(--tp-navy-900); margin-bottom:6px;">
+              ${activeRow.tcId} — Newly Covered Tuples (${activeRow.newTuples.length})
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px;">
+              ${
+                activeRow.newTuples.length
+                  ? activeRow.newTuples.map((p) => `<span class="formula-chip orange">${esc(p)}</span>`).join('')
+                  : '<span style="color:var(--slate-500);">No new tuples added by this row.</span>'
+              }
+            </div>
+          `;
+        }
+      }
+
+      function renderAll() {
+        document.querySelectorAll('#strengthModeGroup .mode-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.getAttribute('data-mode') === state.mode);
+        });
+        renderFactors();
+        renderConstraintSelectors();
+        renderConstraints();
+        renderSuite();
+      }
+
+      document.getElementById('strengthModeGroup').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-mode]');
+        if (!btn) return;
+        state.mode = btn.getAttribute('data-mode');
+        state.selectedRowIdx = 0;
+        renderAll();
+        showToast(`Switched to ${state.mode} mode`);
+      });
+
+      document.getElementById('btnAddFactor').addEventListener('click', () => {
+        const inp = document.getElementById('newFactorInput');
+        const name = inp.value.trim();
+        if (!name) return;
+        state.factors.push({ id: uid('f'), name, values: [] });
+        inp.value = '';
+        renderAll();
+        showToast(`Added factor "${name}"`);
+      });
+
+      document.getElementById('newFactorInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          document.getElementById('btnAddFactor').click();
+        }
+      });
+
+      document.getElementById('factorsGrid').addEventListener('input', (e) => {
+        const fId = e.target.getAttribute('data-f-name');
+        if (!fId) return;
+        const f = state.factors.find((x) => x.id === fId);
+        if (f) {
+          f.name = e.target.value;
+          renderSuite();
+        }
+      });
+
+      document.getElementById('factorsGrid').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          const fId = e.target.getAttribute('data-new-v-inp');
+          if (fId) {
+            e.preventDefault();
+            const addBtn = document.querySelector(`[data-add-v="${fId}"]`);
+            if (addBtn) addBtn.click();
+          }
+        }
+      });
+
+      document.getElementById('factorsGrid').addEventListener('click', (e) => {
+        const delF = e.target.getAttribute('data-del-f');
+        if (delF) {
+          state.factors = state.factors.filter((x) => x.id !== delF);
+          state.rules = state.rules.filter((r) => r.factorAId !== delF && r.factorBId !== delF);
+          renderAll();
+          return;
+        }
+
+        const addV = e.target.getAttribute('data-add-v');
+        if (addV) {
+          const inp = document.querySelector(`[data-new-v-inp="${addV}"]`);
+          const val = inp ? inp.value.trim() : '';
+          if (!val) return;
+          const f = state.factors.find((x) => x.id === addV);
+          if (f) {
+            f.values.push(val);
+            inp.value = '';
+            renderAll();
+          }
+          return;
+        }
+
+        const delV = e.target.getAttribute('data-del-v');
+        if (delV) {
+          const [fId, idxStr] = delV.split(':');
+          const f = state.factors.find((x) => x.id === fId);
+          if (f) {
+            const removedValue = f.values[Number(idxStr)];
+            f.values.splice(Number(idxStr), 1);
+            state.rules = state.rules.filter((r) => !((r.factorAId === fId && r.valueA === removedValue) || (r.factorBId === fId && r.valueB === removedValue)));
+            renderAll();
+          }
+        }
+      });
+
+
+      document.getElementById('constraintFactorA').addEventListener('change', () => renderConstraintSelectors());
+      document.getElementById('constraintFactorB').addEventListener('change', () => renderConstraintSelectors());
+      document.getElementById('btnAddConstraint').addEventListener('click', () => {
+        const factorAId = document.getElementById('constraintFactorA').value;
+        const factorBId = document.getElementById('constraintFactorB').value;
+        const valueA = document.getElementById('constraintValueA').value;
+        const valueB = document.getElementById('constraintValueB').value;
+        if (!factorAId || !factorBId || factorAId === factorBId || !valueA || !valueB) {
+          showToast('Select two distinct factors and one value from each');
+          return;
+        }
+        const duplicate = state.rules.some((r) =>
+          (r.factorAId === factorAId && r.valueA === valueA && r.factorBId === factorBId && r.valueB === valueB) ||
+          (r.factorAId === factorBId && r.valueA === valueB && r.factorBId === factorAId && r.valueB === valueA)
+        );
+        if (duplicate) { showToast('This constraint already exists'); return; }
+        state.rules.push({ id: uid('rule'), factorAId, valueA, factorBId, valueB });
+        state.selectedRowIdx = 0;
+        renderConstraints();
+        renderSuite();
+        showToast('Added infeasible combination constraint');
+      });
+      document.getElementById('constraintList').addEventListener('click', (e) => {
+        const id = e.target.getAttribute('data-remove-constraint');
+        if (!id) return;
+        state.rules = state.rules.filter((r) => r.id !== id);
+        renderConstraints();
+        renderSuite();
+        showToast('Removed infeasible combination constraint');
+      });
+
+      document.getElementById('pairwiseBody').addEventListener('click', (e) => {
+        const tr = e.target.closest('tr[data-row-idx]');
+        if (!tr) return;
+        state.selectedRowIdx = Number(tr.getAttribute('data-row-idx'));
+        renderSuite();
+      });
+
+      document.getElementById('btnClearFactors').addEventListener('click', () => {
+        if (!confirm('Clear all factors and rules from the current pairwise design?')) return;
+        state.factors = [];
+        state.rules = [];
+        state.selectedRowIdx = 0;
+        renderAll();
+        showToast('Cleared all factors');
+      });
+
+      function safeSpreadsheetCell(value) {
+        const text = String(value == null ? '' : value);
+        return (/^[\s\u0000-\u001F]*[=+\-@]/.test(text) || /^[\t\r]/.test(text)) ? "'" + text : text;
+      }
+
+      function buildExportData() {
+        const { validFactors, rowDetails } = computeSuiteData();
+        const headers = ['TC ID', 'Mode', ...validFactors.map((f) => f.name), 'New Tuples Covered', 'Feasibility'];
+        const rows = rowDetails.map((r) => [
+          r.tcId,
+          state.mode,
+          ...r.indices.map((vIdx, fIdx) => validFactors[fIdx].values[vIdx]),
+          r.newTuples.length,
+          'Feasible'
+        ]);
+        return { headers, rows, validFactors, rowDetails, constraints: state.rules.map((r) => ({ ...r })) };
+      }
+
+      document.getElementById('btnCopyTsv').addEventListener('click', () => {
+        const { headers, rows } = buildExportData();
+        if (!rows.length) return;
+        const tsv = [headers, ...rows].map((r) => r.map((v) => safeSpreadsheetCell(v).replace(/[\t\r\n]/g, ' ')).join('\t')).join('\n');
+        const ta = document.createElement('textarea');
+        ta.value = tsv;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(`Copied ${state.mode} suite (TSV) for Excel / Sheets!`);
+      });
+
+      document.getElementById('btnCopyJson').addEventListener('click', () => {
+        const { validFactors, rowDetails } = buildExportData();
+        if (!rowDetails.length) return;
+        const json = rowDetails.map((r) => {
+          const obj = { tcId: r.tcId, mode: state.mode };
+          validFactors.forEach((f, fIdx) => {
+            obj[f.name] = f.values[r.indices[fIdx]];
+          });
+          obj.newTuples = r.newTuples;
+          obj.feasibility = 'Feasible';
+          obj.activeConstraints = state.rules.map((rule) => {
+            const fa = state.factors.find((f) => f.id === rule.factorAId);
+            const fb = state.factors.find((f) => f.id === rule.factorBId);
+            return `${fa?.name || 'Factor'}=${rule.valueA} conflicts with ${fb?.name || 'Factor'}=${rule.valueB}`;
+          });
+          return obj;
+        });
+        const ta = document.createElement('textarea');
+        ta.value = JSON.stringify(json, null, 2);
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(`Copied ${state.mode} suite (JSON)!`);
+      });
+
+      document.getElementById('btnDownloadCsv').addEventListener('click', () => {
+        const { headers, rows } = buildExportData();
+        if (!rows.length) return;
+        const csvContent = '\uFEFF' + [
+          headers.map((v) => `"${safeSpreadsheetCell(v).replace(/"/g, '""')}"`).join(','),
+          ...rows.map((r) => r.map((v) => `"${safeSpreadsheetCell(v).replace(/"/g, '""')}"`).join(','))
+        ].join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `TestPRO_Combinatorial_${state.mode}_TestSuite.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`Downloaded TestPRO_Combinatorial_${state.mode}_TestSuite.csv`);
+      });
+
+      renderAll();
+    })();
+  </script>
+<style id="testpro-global-toolbar-style">
+#testpro-sticky-toolbar{position:sticky;top:var(--tp-sticky-offset,0px);z-index:990;background:#fff;border-bottom:1px solid #d9e2ed;box-shadow:0 5px 16px rgba(15,35,60,.09);padding:9px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;font:600 13px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;color:#17365d}
+#testpro-sticky-toolbar .tp-version-tag{display:inline-flex;align-items:center;padding:7px 10px;border:1px solid #f3b27f;border-radius:999px;background:#fff7ed;color:#9a3412;font:800 11px/1.2 system-ui,-apple-system,\"Segoe UI\",sans-serif;letter-spacing:.04em;white-space:nowrap}\n#testpro-sticky-toolbar .tp-toolbar-title{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38%;}
+#testpro-sticky-toolbar .tp-toolbar-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+#testpro-sticky-toolbar button,#testpro-sticky-toolbar summary{font:700 12px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;border:1px solid #cbd7e6;border-radius:7px;padding:8px 11px;background:#f4f7fb;color:#17365d;cursor:pointer;list-style:none}
+#testpro-sticky-toolbar button:hover,#testpro-sticky-toolbar summary:hover{background:#e8eff8}
+#testpro-sticky-toolbar .tp-primary{background:#17365d;color:#fff;border-color:#17365d}
+#testpro-sticky-toolbar details{position:relative}
+#testpro-sticky-toolbar details[open] .tp-menu{display:flex}
+#testpro-sticky-toolbar .tp-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);min-width:230px;max-width:min(340px,85vw);max-height:55vh;overflow:auto;flex-direction:column;gap:5px;padding:8px;background:#fff;border:1px solid #d9e2ed;border-radius:9px;box-shadow:0 12px 28px rgba(15,35,60,.18)}
+#testpro-sticky-toolbar .tp-menu button{text-align:left!important;justify-content:flex-start!important;width:100%;white-space:normal;background:#fff}
+.tp-source-preset{display:none!important}
+@media(max-width:650px){#testpro-sticky-toolbar{align-items:flex-start;padding:8px 10px;flex-direction:column;gap:7px}#testpro-sticky-toolbar .tp-toolbar-title{max-width:100%}#testpro-sticky-toolbar .tp-toolbar-actions{justify-content:flex-start;width:100%}#testpro-sticky-toolbar button,#testpro-sticky-toolbar summary{padding:7px 9px;font-size:11px}}
+
+#testpro-sticky-toolbar .tp-toolbar-actions{justify-content:flex-start!important}
+#testpro-sticky-toolbar .tp-export-dropdown .tp-menu{left:0!important;right:auto!important;text-align:left!important}
+#testpro-sticky-toolbar .tp-preset-dropdown .tp-menu{left:0!important;right:auto!important;text-align:left!important}
+#testpro-sticky-toolbar .tp-export-menu button{display:flex!important;text-align:left!important;justify-content:flex-start!important;align-items:center!important;width:100%!important}
+#testpro-sticky-toolbar .tp-export-menu button:disabled{opacity:.45;cursor:not-allowed}
+</style>
+<script id="testpro-global-toolbar-script">
+(function(){
+ 'use strict';
+ const cfg={"clear":["btnClearFactors"],"reset":[],"export":["btnDownloadCsv"]};
+ const header=document.querySelector('body > header, body > .sub-header');
+ const title=(document.querySelector('h1')?.textContent||document.title||'TestPRO Workbench').trim();
+ const bar=document.createElement('div');bar.id='testpro-sticky-toolbar';
+ const label=document.createElement('div');label.className='tp-toolbar-title';label.textContent=title;
+ const actions=document.createElement('div');actions.className='tp-toolbar-actions';
+ bar.append(label,actions);
+ const versionTag=document.createElement('span');versionTag.className='tp-version-tag';versionTag.textContent='TA v7.3.41';actions.appendChild(versionTag);
+ if(header){header.insertAdjacentElement('afterend',bar);header.style.position='sticky';header.style.top='0';header.style.zIndex='991';header.style.background=header.style.background||'#fff';}
+ else document.body.insertBefore(bar,document.body.firstChild);
+ function updateOffset(){bar.style.setProperty('--tp-sticky-offset',(header?Math.ceil(header.getBoundingClientRect().height):0)+'px');}
+ updateOffset();window.addEventListener('resize',updateOffset);
+ function sourceButton(id){return document.getElementById(id);}
+ function addAction(text,ids,cls){const available=ids.filter(id=>sourceButton(id));if(!available.length)return;const b=document.createElement('button');b.type='button';b.textContent=text;b.className=cls||'';b.addEventListener('click',()=>available.forEach(id=>sourceButton(id)?.click()));actions.appendChild(b);}
+ const presetSources=[...document.querySelectorAll('button')].filter(b=>!b.closest('#testpro-sticky-toolbar')&&(/preset\s*$/i.test((b.textContent||'').trim())||b.hasAttribute('data-preset')));
+ const unique=[];const seen=new Set();
+ presetSources.forEach(src=>{
+   const label=(src.textContent||src.getAttribute('data-preset')||'Example').trim().replace(/\s+/g,' ');
+   const key=(src.getAttribute('data-preset')||label).trim().toLowerCase();
+   src.classList.add('tp-source-preset');
+   src.setAttribute('aria-hidden','true');
+   if(!seen.has(key)){seen.add(key);unique.push({src,label});}
+ });
+ if(unique.length){
+   const presetDetails=document.createElement('details');presetDetails.className='tp-preset-dropdown';
+   const presetSummary=document.createElement('summary');presetSummary.textContent='Presets ('+unique.length+')';presetDetails.appendChild(presetSummary);
+   const presetMenu=document.createElement('div');presetMenu.className='tp-menu tp-preset-menu';
+   unique.forEach(item=>{const option=document.createElement('button');option.type='button';option.textContent=item.label;option.addEventListener('click',()=>{item.src.click();presetDetails.open=false;});presetMenu.appendChild(option);});
+   presetDetails.appendChild(presetMenu);actions.appendChild(presetDetails);
+   document.addEventListener('click',event=>{if(!presetDetails.contains(event.target))presetDetails.open=false;});
+   document.addEventListener('keydown',event=>{if(event.key==='Escape')presetDetails.open=false;});
+ }
+
+ addAction('Clear',[...(cfg.clear||[]),...(cfg.reset||[])].filter((id,i,a)=>a.indexOf(id)===i));
+ const sources=(cfg.export||[]).map(id=>sourceButton(id)).filter(Boolean);
+ const fmt=src=>{const text=((src.textContent||'')+' '+src.id+' '+(src.getAttribute('aria-label')||'')).toLowerCase();return /json|download.file/.test(text)?'json':/csv|excel|spreadsheet/.test(text)?'csv':null;};
+ const csvSources=sources.filter(s=>fmt(s)==='csv');
+ const jsonSources=sources.filter(s=>fmt(s)==='json');
+ // Hide original export controls so all export actions live in this single menu.
+ sources.forEach(s=>{s.style.display='none';s.setAttribute('aria-hidden','true');});
+ const d=document.createElement('details');d.className='tp-export-dropdown';
+ const summary=document.createElement('summary');summary.textContent='Export';d.appendChild(summary);
+ const menu=document.createElement('div');menu.className='tp-menu tp-export-menu';
+ function option(name,enabled,run){const b=document.createElement('button');b.type='button';b.textContent=name;b.disabled=!enabled;if(enabled)b.addEventListener('click',()=>{run();d.open=false;});menu.appendChild(b);}
+ option('CSV',csvSources.length>0,()=>csvSources.forEach(s=>s.click()));
+ option('JSON',jsonSources.length>0,()=>jsonSources.forEach(s=>s.click()));
+ option('Excel',!!document.querySelector('script[src*="testpro-export.js"]'),()=>{
+   if(typeof window.TestPROExport?.download!=='function'){alert('Excel export is not ready. Please reload this tool and try again.');return;}
+   window.TestPROExport.download();
+ });
+ d.appendChild(menu);actions.appendChild(d);
+ document.querySelectorAll('#btnSaveHtml,#btnSaveOffline').forEach(b=>{b.style.display='none';b.setAttribute('aria-hidden','true');});
+})();
+</script>
+</html>

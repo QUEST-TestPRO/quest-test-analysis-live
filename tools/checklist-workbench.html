@@ -1,0 +1,2009 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<link href="../assets/favicon.ico" rel="icon" sizes="any"/>
+<link href="../assets/favicon-64.png" rel="icon" sizes="64x64" type="image/png"/>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>TestPRO | Checklist-Based Testing Workbench</title>
+<style>
+    :root {
+      --tp-navy-950: #07111f;
+      --tp-navy-900: #0b192c;
+      --tp-navy-800: #132743;
+      --tp-navy-700: #1e3a5f;
+      --tp-orange-600: #ea580c;
+      --tp-orange-500: #f97316;
+      --tp-orange-100: #ffedd5;
+      --tp-orange-50: #fff7ed;
+      --tp-blue-600: #0284c7;
+      --tp-blue-50: #f0f9ff;
+      --emerald-600: #16a34a;
+      --emerald-50: #f0fdf4;
+      --emerald-200: #bbf7d0;
+      --rose-600: #dc2626;
+      --rose-50: #fef2f2;
+      --rose-200: #fecaca;
+      --amber-600: #d97706;
+      --amber-50: #fffbeb;
+      --amber-200: #fde68a;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-400: #94a3b8;
+      --slate-500: #64748b;
+      --slate-600: #475569;
+      --slate-800: #1e293b;
+      --radius-lg: 16px;
+      --radius-md: 11px;
+      --radius-sm: 7px;
+      --shadow-card: 0 4px 20px -2px rgba(11, 25, 44, 0.08);
+      --shadow-hover: 0 12px 26px -5px rgba(11, 25, 44, 0.14);
+      --font-heading: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'IBM Plex Sans', 'Segoe UI', Roboto, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--slate-50);
+      color: var(--slate-800);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    h1, h2, h3, h4, .brand-logo, .btn, .tab-btn, .kpi-val, .step-num, .mode-btn, .status-btn {
+      font-family: var(--font-heading);
+      letter-spacing: -0.02em;
+    }
+
+    code, .font-mono, .mono-num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 22px;
+    }
+
+    /* Unified TestPRO Header */
+    header {
+      background: linear-gradient(135deg, var(--tp-navy-950) 0%, var(--tp-navy-900) 55%, var(--tp-navy-800) 100%);
+      color: #ffffff;
+      border-bottom: 4px solid var(--tp-orange-500);
+      box-shadow: 0 4px 18px rgba(7, 17, 31, 0.24);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .brand-logo {
+      background: #ffffff;
+      color: var(--tp-navy-900);
+      font-weight: 800;
+      font-size: 1.4rem;
+      padding: 7px 15px;
+      border-radius: 10px;
+      letter-spacing: -0.03em;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+      user-select: none;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .brand-logo span {
+      color: var(--tp-orange-500);
+    }
+
+    .header-titles h1 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .header-titles p {
+      font-size: 0.83rem;
+      color: var(--slate-300);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    /* Unified Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: var(--radius-md);
+      font-size: 0.83rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-orange {
+      background: var(--tp-orange-500);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(249, 115, 22, 0.32);
+    }
+    .btn-orange:hover:not(:disabled) {
+      background: var(--tp-orange-600);
+      transform: translateY(-1px);
+    }
+
+    .btn-navy {
+      background: var(--tp-navy-900);
+      color: #ffffff;
+    }
+    .btn-navy:hover:not(:disabled) {
+      background: var(--tp-navy-700);
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--tp-navy-900);
+      border-color: var(--slate-300);
+    }
+    .btn-outline:hover:not(:disabled) {
+      background: var(--slate-100);
+      border-color: var(--slate-400);
+    }
+
+    .btn-header {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+    .btn-header:hover {
+      background: rgba(249, 115, 22, 0.22);
+      border-color: var(--tp-orange-500);
+    }
+
+    .btn-danger-soft {
+      background: var(--rose-50);
+      color: var(--rose-600);
+      border-color: var(--rose-200);
+    }
+    .btn-danger-soft:hover:not(:disabled) {
+      background: #fee2e2;
+    }
+
+    /* Navigation Tabs Bar */
+    .tabs-bar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--slate-200);
+      padding-top: 10px;
+      box-shadow: 0 1px 4px rgba(11, 25, 44, 0.04);
+    }
+
+    .tabs-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      padding: 11px 18px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--slate-600);
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.16s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--tp-navy-900);
+      background: var(--slate-50);
+      border-radius: 8px 8px 0 0;
+    }
+
+    .tab-btn.active {
+      color: var(--tp-orange-600);
+      border-bottom-color: var(--tp-orange-500);
+      background: var(--tp-orange-50);
+      border-radius: 8px 8px 0 0;
+    }
+
+    .tab-pill {
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--slate-200);
+      color: var(--slate-700);
+      font-weight: 700;
+    }
+
+    .tab-btn.active .tab-pill {
+      background: var(--tp-orange-500);
+      color: #ffffff;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Main Workspace */
+    main {
+      flex: 1;
+      padding: 24px 0 40px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--slate-200);
+      box-shadow: var(--shadow-card);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--slate-100);
+    }
+
+    .card-title {
+      font-size: 1.06rem;
+      font-weight: 800;
+      color: var(--tp-navy-900);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .step-num {
+      font-family: var(--font-mono);
+      min-width: 28px;
+      height: 25px;
+      padding: 0 7px;
+      border-radius: 6px;
+      background: var(--tp-orange-500);
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-num.navy {
+      background: var(--tp-navy-900);
+    }
+
+    .card-subtitle {
+      font-size: 0.82rem;
+      color: var(--slate-500);
+      margin-top: 3px;
+    }
+
+    /* Form Grid & Inputs */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.75fr 1fr;
+      gap: 14px;
+      align-items: end;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 960px) {
+      .meta-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--tp-navy-900);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--slate-300);
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      color: var(--tp-navy-900);
+      background: #ffffff;
+      font-family: var(--font-body);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--tp-orange-500);
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15);
+    }
+
+    /* Segmented Mode Toggle (Read-Do vs Do-Confirm) */
+    .segmented-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 4px;
+      border-radius: var(--radius-md);
+      background: var(--slate-100);
+      border: 1px solid var(--slate-200);
+    }
+
+    .mode-btn {
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: none;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: var(--slate-600);
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--tp-navy-900);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(11, 25, 44, 0.18);
+    }
+
+    /* Callout Banner */
+    .callout-orange {
+      background: var(--tp-orange-50);
+      border: 1px solid var(--tp-orange-100);
+      border-left: 4px solid var(--tp-orange-500);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      color: var(--tp-navy-900);
+      margin-bottom: 16px;
+    }
+
+    /* Quick Add Form */
+    .add-item-form {
+      display: grid;
+      grid-template-columns: 2.3fr 0.85fr 0.95fr 0.7fr;
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--slate-200);
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .add-item-form {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Progress KPI Bar */
+    .kpi-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 14px;
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+    }
+
+    .kpi-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .kpi-chip {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 7px;
+      background: #ffffff;
+      border: 1px solid var(--slate-200);
+      color: var(--tp-navy-900);
+    }
+
+    .kpi-chip.yes {
+      background: var(--emerald-50);
+      color: var(--emerald-600);
+      border-color: var(--emerald-200);
+    }
+
+    .kpi-chip.no {
+      background: var(--rose-50);
+      color: var(--rose-600);
+      border-color: var(--rose-200);
+    }
+
+    .kpi-chip.na {
+      background: var(--amber-50);
+      color: var(--amber-600);
+      border-color: var(--amber-200);
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 220px;
+      flex: 0 1 260px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 9px;
+      background: var(--slate-200);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--tp-orange-500);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .progress-pct {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--tp-navy-900);
+      min-width: 40px;
+      text-align: right;
+    }
+
+    /* Checklist Question Cards */
+    .items-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .empty-state {
+      border: 2px dashed var(--slate-300);
+      border-radius: var(--radius-md);
+      background: var(--slate-50);
+      padding: 36px 20px;
+      text-align: center;
+    }
+
+    .empty-state h3 {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--tp-navy-900);
+    }
+
+    .empty-state p {
+      font-size: 0.83rem;
+      color: var(--slate-600);
+      margin-top: 6px;
+    }
+
+    .check-item-card {
+      border: 1px solid var(--slate-200);
+      border-left: 4px solid var(--tp-navy-800);
+      border-radius: var(--radius-md);
+      background: #ffffff;
+      padding: 13px 15px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .check-item-card.status-yes {
+      border-left-color: var(--emerald-600);
+    }
+
+    .check-item-card.status-no {
+      border-color: var(--rose-200);
+      border-left-color: var(--rose-600);
+      background: #fffafa;
+    }
+
+    .check-item-card.status-na {
+      border-left-color: var(--amber-600);
+    }
+
+    .check-item-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .check-item-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 5px;
+    }
+
+    .item-idx {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--slate-500);
+    }
+
+    .prio-badge {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 5px;
+      text-transform: uppercase;
+    }
+
+    .prio-high {
+      background: var(--rose-50);
+      color: var(--rose-600);
+      border: 1px solid var(--rose-200);
+    }
+
+    .prio-medium {
+      background: var(--tp-orange-50);
+      color: var(--tp-orange-600);
+      border: 1px solid var(--tp-orange-100);
+    }
+
+    .prio-low {
+      background: var(--slate-100);
+      color: var(--slate-600);
+      border: 1px solid var(--slate-200);
+    }
+
+    .cat-tag {
+      font-size: 0.73rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: var(--slate-100);
+      color: var(--slate-700);
+      border: 1px solid var(--slate-200);
+    }
+
+    .item-question {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--tp-navy-900);
+      line-height: 1.45;
+    }
+
+    .item-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .status-btn {
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      border: 1px solid var(--slate-300);
+      background: #ffffff;
+      color: var(--slate-700);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .status-btn:hover {
+      border-color: var(--tp-navy-700);
+    }
+
+    .status-btn.active-yes {
+      background: var(--emerald-600);
+      color: #ffffff;
+      border-color: var(--emerald-600);
+    }
+
+    .status-btn.active-no {
+      background: var(--rose-600);
+      color: #ffffff;
+      border-color: var(--rose-600);
+    }
+
+    .status-btn.active-na {
+      background: var(--amber-600);
+      color: #ffffff;
+      border-color: var(--amber-600);
+    }
+
+    .icon-action-btn {
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--slate-200);
+      background: var(--slate-50);
+      color: var(--slate-600);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .icon-action-btn:hover {
+      background: var(--slate-200);
+      color: var(--tp-navy-900);
+    }
+
+    .icon-action-btn.del:hover {
+      background: var(--rose-50);
+      color: var(--rose-600);
+      border-color: var(--rose-200);
+    }
+
+    .defect-note-row {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--rose-200);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .defect-note-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--rose-600);
+      white-space: nowrap;
+    }
+
+    /* Part 2: Reference Library Cards Grid */
+    .library-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 1100px) {
+      .library-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 680px) {
+      .library-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .lib-card {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--slate-200);
+      border-top: 5px solid var(--tp-navy-800);
+      box-shadow: var(--shadow-card);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .lib-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .lib-card.selected {
+      border-color: var(--tp-orange-500);
+      border-top-color: var(--tp-orange-500);
+      background: linear-gradient(180deg, #ffffff 0%, var(--tp-orange-50) 100%);
+    }
+
+    .lib-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .mode-badge {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .mode-readdo {
+      background: var(--tp-orange-50);
+      color: var(--tp-orange-600);
+      border: 1px solid var(--tp-orange-100);
+    }
+
+    .mode-doconfirm {
+      background: var(--tp-blue-50);
+      color: var(--tp-blue-600);
+      border: 1px solid #bae6fd;
+    }
+
+    .lib-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--tp-navy-900);
+      margin-bottom: 6px;
+    }
+
+    .lib-desc {
+      font-size: 0.81rem;
+      color: var(--slate-600);
+      line-height: 1.5;
+      margin-bottom: 8px;
+    }
+
+    .lib-ref {
+      font-size: 0.72rem;
+      color: var(--slate-500);
+      font-weight: 500;
+    }
+
+    .lib-card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--slate-100);
+    }
+
+    /* Filter Bar inside Active Library Runner */
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 0.75fr;
+      gap: 10px;
+      padding: 12px;
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .filter-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .category-group-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: var(--tp-navy-900);
+      color: #ffffff;
+      border-radius: var(--radius-sm);
+      border-left: 4px solid var(--tp-orange-500);
+      margin-bottom: 10px;
+      margin-top: 14px;
+    }
+
+    .category-group-hdr:first-child {
+      margin-top: 0;
+    }
+
+    .category-group-title {
+      font-family: var(--font-heading);
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    /* Export Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 17, 31, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--slate-200);
+      max-width: 680px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(7, 17, 31, 0.35);
+    }
+
+    .modal-header {
+      background: var(--tp-navy-900);
+      color: #ffffff;
+      padding: 14px 20px;
+      border-bottom: 3px solid var(--tp-orange-500);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-body {
+      padding: 18px 20px;
+    }
+
+    .modal-textarea {
+      width: 100%;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      background: var(--slate-50);
+      border: 1px solid var(--slate-300);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      color: var(--tp-navy-900);
+      margin-bottom: 14px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--tp-navy-900);
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      border-left: 4px solid var(--tp-orange-500);
+      box-shadow: 0 10px 25px rgba(7, 17, 31, 0.28);
+      font-size: 0.85rem;
+      font-weight: 600;
+      z-index: 999;
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toast.show {
+      display: flex;
+    }
+
+    /* Unified TestPRO Footer */
+    footer {
+      background: var(--tp-navy-950);
+      color: var(--slate-300);
+      border-top: 3px solid var(--tp-orange-500);
+      padding: 15px 0;
+      font-size: 0.79rem;
+      margin-top: auto;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .card {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+  
+    .brand-logo-image { width: 176px; min-width: 150px; padding: 5px 8px; background: #ffffff; border-radius: 9px; box-shadow: 0 3px 10px rgba(0,0,0,.22); }
+    .brand-logo-image img { display: block; width: 100%; height: auto; }
+  
+/* QUEST standard header — aligned with State Transition Workbench */
+header { background:#fff !important; border-bottom:1px solid var(--line, #d9e1eb) !important; padding:14px 22px !important; display:flex; align-items:center; gap:14px; }
+header .container.header-inner { width:100%; display:flex; align-items:center; justify-content:space-between; gap:18px; }
+header .brand-group { display:flex; align-items:center; gap:14px; min-width:0; }
+header .brand-logo-image { display:flex; align-items:center; flex:0 0 auto; }
+header .brand-logo-image img { display:block; width:210px; max-width:32vw; height:auto; object-fit:contain; }
+header .header-titles, header .headcopy { border-left:1px solid var(--line, #d9e1eb); padding-left:15px; min-width:0; }
+header .header-titles h1, header .headcopy h1, header h1 { font-size:21px; line-height:1.25; margin:0; color:var(--navy, #17365d); }
+header .header-titles p, header .headcopy p, header p { margin:2px 0 0; color:var(--muted, #66758a); }
+header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:7px; }
+@media(max-width:760px){ header { padding:10px 12px !important; align-items:flex-start; } header .container.header-inner { flex-wrap:wrap; } header .brand-group { align-items:flex-start; } header .brand-logo-image img { width:125px; max-width:30vw; } header .header-titles, header .headcopy { padding-left:10px; } header .header-titles h1, header .headcopy h1, header h1 { font-size:18px; } header .header-actions { justify-content:flex-start; width:100%; padding-left:0; } }
+
+/* QUEST master header — matched to the State Transition page */
+.quest-master-header{background:#fff;border-bottom:1px solid var(--line,#d9e1eb);padding:14px 22px;display:flex;align-items:center;gap:14px;min-height:unset;box-sizing:border-box}
+.quest-master-header>.quest-master-logo{width:210px;max-width:32vw;height:auto;object-fit:contain;flex:0 0 auto;display:block}
+.quest-master-header>.quest-master-copy{border-left:1px solid var(--line,#d9e1eb);padding-left:15px;min-width:0;flex:1 1 auto}
+.quest-master-header .quest-master-copy h1{font-size:21px;line-height:1.25;margin:0;color:var(--navy,#17365d);font-weight:700}
+.quest-master-header .quest-master-copy p{margin:2px 0 0;color:var(--muted,#66758a);font-size:14px}
+.quest-master-header .header-actions,.quest-master-header .quest-master-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-left:auto}
+@media(max-width:760px){.quest-master-header{padding:10px 12px;gap:10px;flex-wrap:wrap}.quest-master-header>.quest-master-logo{width:125px;max-width:30vw}.quest-master-header>.quest-master-copy{padding-left:10px;flex:1 1 55%}.quest-master-header .quest-master-copy h1{font-size:18px}.quest-master-header .quest-master-copy p{font-size:12px}.quest-master-header .header-actions,.quest-master-header .quest-master-actions{width:100%;margin-left:0;justify-content:flex-start}}
+</style>
+<script defer="" src="../shared/testpro-export.js"></script>
+</head>
+<body>
+<!-- Unified TestPRO Header -->
+<header class="quest-master-header"><img alt="QUEST — Powered by TestPRO" class="quest-master-logo" src="../assets/quest-logo-v1.webp"/><div class="quest-master-copy"><h1>Checklist-Based Testing Workbench</h1><p>TestPRO Read-Do &amp; Do-Confirm Builder + 130-Item Checklist Library</p></div><div class="quest-master-actions">
+<button class="btn btn-orange" id="btnSaveOffline" title="Download standalone offline HTML file" type="button">
+<svg fill="none" height="16" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24" width="16">
+<path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+          Save Tool (.html)
+        </button>
+</div></header>
+<!-- Navigation Tabs Bar -->
+<nav class="tabs-bar no-print">
+<div class="container tabs-list">
+<button class="tab-btn active" data-tab="tabCustom" type="button">
+<span>1. My Custom Checklist (Builder &amp; Runner)</span>
+<span class="tab-pill" id="tabCustomPill">0 items</span>
+</button>
+<button class="tab-btn" data-tab="tabLibrary" type="button">
+<span>2. Ready Reference Library (Standard &amp; Taxonomies)</span>
+<span class="tab-pill">130 items</span>
+</button>
+</div>
+</nav>
+<!-- Main Workspace -->
+<main class="container">
+<!-- ===================================================================== -->
+<!-- TAB 1: MY CUSTOM CHECKLIST (BUILDER & RUNNER)                         -->
+<!-- ===================================================================== -->
+<section class="tab-panel active" id="tabCustom">
+<div class="card">
+<div class="card-header">
+<div>
+<h2 class="card-title"><span class="step-num">1</span> My Custom Checklist (Builder &amp; Runner)</h2>
+<p class="card-subtitle">Build a tailored <strong>Read-Do</strong> or <strong>Do-Confirm</strong> checklist using Yes / No / N/A checks, or clone any reference template from Tab 2.</p>
+</div>
+<div class="no-print" style="display: flex; flex-wrap: wrap; gap: 8px;">
+<button class="btn btn-navy" onclick="openExportModal('summary')" type="button">Copy Summary</button>
+<button class="btn btn-outline" onclick="openExportModal('markdown')" type="button">Export Markdown</button>
+<button class="btn btn-outline" onclick="openExportModal('json')" type="button">Export JSON</button>
+<button class="btn btn-outline" onclick="window.print()" type="button">Print</button>
+<button class="btn btn-danger-soft" onclick="clearCustomChecklist()" type="button">Clear All</button>
+</div>
+</div>
+<!-- Checklist Header Metadata -->
+<div class="meta-grid">
+<div>
+<label class="form-label" for="custom-name">Checklist Title</label>
+<input id="custom-name" oninput="updateCustomMeta()" placeholder="e.g., Checkout &amp; Payment Regression Checklist" type="text"/>
+</div>
+<div>
+<label class="form-label">Checklist Format</label>
+<div class="segmented-toggle">
+<button class="mode-btn active" id="mode-readdo" onclick="setCustomMode('Read-Do')" type="button">Read-Do</button>
+<button class="mode-btn" id="mode-doconfirm" onclick="setCustomMode('Do-Confirm')" type="button">Do-Confirm</button>
+</div>
+</div>
+<div>
+<label class="form-label" for="custom-scope">Scope / Test Item (Optional)</label>
+<input id="custom-scope" oninput="updateCustomMeta()" placeholder="e.g., Web Portal v2.4 • Smoke &amp; Exploratory" type="text"/>
+</div>
+</div>
+<div class="callout-orange" id="mode-helper-text">
+<strong>Read-Do Format:</strong> Step-by-step concrete checks and specific invalid/valid inputs to verify directly during execution.
+        </div>
+<!-- Quick Add Question Form -->
+<form class="add-item-form no-print" onsubmit="addCustomItem(event)">
+<input id="new-item-question" placeholder="Write a clear Yes / No / N/A question (e.g., Does empty password show a validation message?)..." required="" type="text"/>
+<select aria-label="Priority" id="new-item-priority">
+<option value="High">High Priority</option>
+<option selected="" value="Medium">Medium Priority</option>
+<option value="Low">Low Priority</option>
+</select>
+<input id="new-item-category" placeholder="Category (optional)" type="text"/>
+<button class="btn btn-orange" type="submit">+ Add Question</button>
+</form>
+<!-- Progress KPI Strip -->
+<div class="kpi-bar">
+<div class="kpi-pills">
+<span class="kpi-chip">Total: <span id="cnt-total">0</span></span>
+<span class="kpi-chip yes">Yes: <span id="cnt-yes">0</span></span>
+<span class="kpi-chip no">No: <span id="cnt-no">0</span></span>
+<span class="kpi-chip na">N/A: <span id="cnt-na">0</span></span>
+<span class="kpi-chip">Pending: <span id="cnt-pending">0</span></span>
+</div>
+<div class="progress-wrap">
+<div class="progress-track">
+<div class="progress-fill" id="custom-progress-bar"></div>
+</div>
+<span class="progress-pct" id="custom-progress-pct">0%</span>
+</div>
+</div>
+<!-- Custom Checklist Items List -->
+<div class="items-stack" id="custom-items-list"></div>
+</div>
+</section>
+<!-- ===================================================================== -->
+<!-- TAB 2: READY-TO-USE REFERENCE LIBRARY (130 ITEMS)                     -->
+<!-- ===================================================================== -->
+<section class="tab-panel" id="tabLibrary">
+<!-- 6 Library Template Cards -->
+<div class="library-grid no-print" id="library-grid"></div>
+<!-- Active Library Runner Card -->
+<div class="card" id="library-runner-panel">
+<div class="card-header">
+<div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px;">
+<span class="mode-badge mode-doconfirm" id="lib-runner-badge">Do-Confirm</span>
+<span id="lib-runner-source" style="font-size: 0.75rem; color: var(--slate-500); font-weight: 600;"></span>
+</div>
+<h2 class="card-title" id="lib-runner-title"></h2>
+<p class="card-subtitle" id="lib-runner-desc"></p>
+</div>
+<div class="no-print" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+<div class="kpi-pills">
+<span class="kpi-chip">Items: <span id="lib-cnt-total">0</span></span>
+<span class="kpi-chip yes">Yes: <span id="lib-cnt-yes">0</span></span>
+<span class="kpi-chip no">No: <span id="lib-cnt-no">0</span></span>
+<span class="kpi-chip na">N/A: <span id="lib-cnt-na">0</span></span>
+</div>
+<button class="btn btn-outline" onclick="resetActiveLibraryRun()" type="button">Reset Answers</button>
+<button class="btn btn-orange" onclick="cloneActiveLibraryToCustom()" type="button">Clone to My Checklist</button>
+</div>
+</div>
+<!-- Search & Filter Bar -->
+<div class="filter-bar no-print">
+<input id="lib-search-input" oninput="updateLibraryFilters()" placeholder="Search questions, categories, or keywords..." type="text"/>
+<select id="lib-category-filter" onchange="updateLibraryFilters()">
+<option value="ALL">All Categories</option>
+</select>
+<select id="lib-status-filter" onchange="updateLibraryFilters()">
+<option value="ALL">All Statuses</option>
+<option value="Pending">Pending Only</option>
+<option value="No">No (Findings)</option>
+<option value="Yes">Yes (Passed)</option>
+<option value="N/A">N/A</option>
+</select>
+</div>
+<div id="lib-runner-items"></div>
+</div>
+</section>
+</main>
+<!-- Export / Copy Modal -->
+<div class="modal-backdrop no-print" id="export-modal">
+<div class="modal-card">
+<div class="modal-header">
+<h3 id="export-modal-title" style="font-size: 1rem; font-weight: 800;">Export Checklist</h3>
+<button onclick="closeExportModal()" style="background: transparent; border: none; color: #ffffff; font-size: 1.3rem; font-weight: 800; cursor: pointer;" type="button">×</button>
+</div>
+<div class="modal-body">
+<textarea class="modal-textarea" id="export-textarea" readonly="" rows="12"></textarea>
+<div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px;">
+<button class="btn btn-orange" onclick="copyExportText()" type="button">Copy to Clipboard</button>
+<button class="btn btn-navy" id="btn-download-file" onclick="downloadExportFile()" type="button">Download File</button>
+<button class="btn btn-outline" onclick="closeExportModal()" type="button">Close</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Toast Notification -->
+<div class="toast" id="toast" role="status">
+<span style="color: var(--tp-orange-500); font-weight: 800;">✓</span>
+<span id="toast-msg">Updated</span>
+</div>
+<!-- Unified TestPRO Footer -->
+<footer>
+<div class="container footer-inner">
+<div>
+<strong style="color: #ffffff; font-family: var(--font-heading);">Test<span style="color: var(--tp-orange-500);">PRO</span></strong> for Software Testing Services | <strong style="color: #ffffff;">Samer Desouky</strong> · <span style="color: var(--tp-orange-500);">www.testproeg.com</span>
+</div>
+<div>
+        TestPRO Checklist Library — Experience-Based Testing Checklists
+      </div>
+</div>
+</footer>
+<script>
+    // Navigation Tab Switching
+    function activateTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.toggle('active', b.getAttribute('data-tab') === tabId);
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => {
+        p.classList.toggle('active', p.id === tabId);
+      });
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => activateTab(btn.getAttribute('data-tab')));
+    });
+
+    // Save Offline HTML
+    document.getElementById('btnSaveOffline').addEventListener('click', () => {
+      try {
+        const htmlSource = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlSource], { type: 'text/html;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'TestPRO_Checklist_Workbench.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Saved TestPRO_Checklist_Workbench.html for offline use!');
+      } catch (err) {
+        showToast('Use Ctrl+S in your browser to save this tool locally.');
+      }
+    });
+
+    // Part 1 State
+    let customState = {
+      name: '',
+      mode: 'Read-Do',
+      scope: '',
+      items: []
+    };
+
+    // Part 2 TestPRO Checklist Library (6 Checklists = 130 Items)
+    const libraryChecklists = [
+      {
+        id: 'testpro-defect-taxonomy',
+        title: "Defect Taxonomy Checklist",
+        mode: 'Do-Confirm',
+        reference: 'TestPRO Defect Taxonomy Checklist',
+        description: "Comprehensive 24-point defect taxonomy spanning core defect classes: 1xx Requirements, 2xx Functionality, 3xx Structural/Logic, 4xx Data, 5xx Interfaces, and 6xx System Architecture.",
+        items: [
+          { question: 'Are all functional and non-functional requirements unambiguous, testable, and free of conflicting interpretations?', priority: 'High', category: '1xx Requirements & Specifications', status: 'Pending', note: '' },
+          { question: 'Have implicit assumptions, unstated preconditions, and missing alternative/exception flows been explicitly clarified?', priority: 'High', category: '1xx Requirements & Specifications', status: 'Pending', note: '' },
+          { question: 'Are all requirement changes and scope updates accurately propagated across dependent user stories and rules?', priority: 'High', category: '1xx Requirements & Specifications', status: 'Pending', note: '' },
+          { question: 'Do acceptance criteria cover negative scenarios, regulatory constraints, and exact business thresholds?', priority: 'Medium', category: '1xx Requirements & Specifications', status: 'Pending', note: '' },
+          { question: 'Does every feature produce the exact expected output and side effects for all valid domain inputs?', priority: 'High', category: '2xx Features & Functionality', status: 'Pending', note: '' },
+          { question: 'Are complex business rules and multi-condition decision tables evaluated accurately without missing combinations?', priority: 'High', category: '2xx Features & Functionality', status: 'Pending', note: '' },
+          { question: 'Are state transitions strictly enforced so invalid actions or out-of-sequence events are blocked?', priority: 'High', category: '2xx Features & Functionality', status: 'Pending', note: '' },
+          { question: 'Do user-facing workflows avoid unintended side effects on unrelated records, balances, or audit logs?', priority: 'Medium', category: '2xx Features & Functionality', status: 'Pending', note: '' },
+          { question: 'Are conditional branches, boolean operators (AND/OR/NOT), and relational comparisons (<, <=, >, >=) free of off-by-one flaws?', priority: 'High', category: '3xx Structural & Logic', status: 'Pending', note: '' },
+          { question: 'Do loops, batch iterations, and pagination logic terminate cleanly on zero, one, and maximum items?', priority: 'High', category: '3xx Structural & Logic', status: 'Pending', note: '' },
+          { question: 'Are all exception handlers, fallback paths, and default switch/case branches reachable and safe?', priority: 'Medium', category: '3xx Structural & Logic', status: 'Pending', note: '' },
+          { question: 'Are variables, flags, and accumulators properly initialized and reset across repeated executions?', priority: 'Medium', category: '3xx Structural & Logic', status: 'Pending', note: '' },
+          { question: 'Are data types, field lengths, precision/scale, and encoding formats validated before persistence?', priority: 'High', category: '4xx Data & Input Handling', status: 'Pending', note: '' },
+          { question: 'Are null, empty, missing, and default values handled consistently across UI, API, and database layers?', priority: 'High', category: '4xx Data & Input Handling', status: 'Pending', note: '' },
+          { question: 'Are referential integrity, uniqueness constraints, and cascading updates/deletes enforced without orphan records?', priority: 'High', category: '4xx Data & Input Handling', status: 'Pending', note: '' },
+          { question: 'Do data migrations, imports, and transformations preserve accuracy without truncation or silent coercion?', priority: 'Medium', category: '4xx Data & Input Handling', status: 'Pending', note: '' },
+          { question: 'Do internal modules and external APIs adhere strictly to agreed request/response schemas, headers, and status codes?', priority: 'High', category: '5xx Interface & Integration', status: 'Pending', note: '' },
+          { question: 'Are timeout, retry, circuit-breaker, and idempotency mechanisms tested when downstream services slow down or fail?', priority: 'High', category: '5xx Interface & Integration', status: 'Pending', note: '' },
+          { question: 'Are asynchronous events, queues, and webhooks processed accurately even when delivered out-of-order or duplicated?', priority: 'Medium', category: '5xx Interface & Integration', status: 'Pending', note: '' },
+          { question: 'Are parameter mappings, units of measurement, and timezone/UTC conversions aligned across integrated systems?', priority: 'Medium', category: '5xx Interface & Integration', status: 'Pending', note: '' },
+          { question: 'Do database transactions guarantee atomicity and rollback cleanly on partial mid-process failures?', priority: 'High', category: '6xx System & Software Architecture', status: 'Pending', note: '' },
+          { question: 'Are caching layers invalidated accurately upon data updates so stale reads never corrupt decisions?', priority: 'Medium', category: '6xx System & Software Architecture', status: 'Pending', note: '' },
+          { question: 'Are environment configurations, feature flags, and secrets validated on startup to prevent misconfiguration failures?', priority: 'Medium', category: '6xx System & Software Architecture', status: 'Pending', note: '' },
+          { question: 'Does the system handle resource exhaustion (memory, disk, connection pools) gracefully with actionable diagnostics?', priority: 'Low', category: '6xx System & Software Architecture', status: 'Pending', note: '' }
+        ]
+      },
+      {
+        id: 'testpro-common-errors',
+        title: 'Common Software Errors Checklist',
+        mode: 'Do-Confirm',
+        reference: 'TestPRO Common Software Errors Checklist',
+        description: '24 practical error checks covering UI and ergonomics, error handling, boundaries, calculations, state and timing, and configuration.',
+        items: [
+          { question: 'Are all screen labels, error messages, tooltips, and button captions spelled correctly, clear, and consistent?', priority: 'Medium', category: 'User Interface & Ergonomics', status: 'Pending', note: '' },
+          { question: 'Does keyboard navigation (Tab order, Enter/Escape shortcuts) work logically without focus traps?', priority: 'Medium', category: 'User Interface & Ergonomics', status: 'Pending', note: '' },
+          { question: 'Do layouts adapt cleanly across window resizing, zoom levels (100%–200%), and screen resolutions without overlapping?', priority: 'Medium', category: 'User Interface & Ergonomics', status: 'Pending', note: '' },
+          { question: 'Are destructive actions (delete, cancel, overwrite) protected by clear confirmation prompts and safe defaults?', priority: 'High', category: 'User Interface & Ergonomics', status: 'Pending', note: '' },
+          { question: 'Do error messages explain what went wrong and how the user can fix it without exposing stack traces or internal codes?', priority: 'High', category: 'Error Handling & Recovery', status: 'Pending', note: '' },
+          { question: 'When an input validation error occurs, does the form preserve previously entered valid fields instead of wiping them?', priority: 'High', category: 'Error Handling & Recovery', status: 'Pending', note: '' },
+          { question: 'Does the application recover cleanly without crashing or freezing after unexpected hardware, file, or network errors?', priority: 'High', category: 'Error Handling & Recovery', status: 'Pending', note: '' },
+          { question: 'Are failed background jobs or partial batch operations clearly flagged for operator retry or rollback?', priority: 'Medium', category: 'Error Handling & Recovery', status: 'Pending', note: '' },
+          { question: 'Are exact minimum, maximum, just-below-minimum, and just-above-maximum values tested for every input constraint?', priority: 'High', category: 'Boundary & Input Conditions', status: 'Pending', note: '' },
+          { question: 'Does the system handle empty tables, zero-result searches, and maximum-capacity lists without index errors?', priority: 'High', category: 'Boundary & Input Conditions', status: 'Pending', note: '' },
+          { question: 'Are leading/trailing spaces, duplicate delimiters, and non-printable control characters handled safely?', priority: 'Medium', category: 'Boundary & Input Conditions', status: 'Pending', note: '' },
+          { question: 'Are rollover boundaries (midnight, month-end, leap year Feb 29, year-end, century transitions) processed accurately?', priority: 'High', category: 'Boundary & Input Conditions', status: 'Pending', note: '' },
+          { question: 'Are monetary, tax, discount, and percentage calculations free of floating-point rounding drift?', priority: 'High', category: 'Calculation & Computation', status: 'Pending', note: '' },
+          { question: 'Are division-by-zero, negative square/log, and arithmetic overflow/underflow conditions guarded properly?', priority: 'High', category: 'Calculation & Computation', status: 'Pending', note: '' },
+          { question: 'Do report totals, subtotals, averages, and dashboard counters reconcile 100% with underlying transactional records?', priority: 'High', category: 'Calculation & Computation', status: 'Pending', note: '' },
+          { question: 'Are multi-currency conversions and exchange rate timestamps applied in the exact order defined by business rules?', priority: 'Medium', category: 'Calculation & Computation', status: 'Pending', note: '' },
+          { question: 'Does double-clicking or rapidly re-submitting a form prevent duplicate transactions or double charges?', priority: 'High', category: 'State & Timing / Race Conditions', status: 'Pending', note: '' },
+          { question: 'Are concurrent updates by two users on the same record detected via optimistic locking or conflict warnings?', priority: 'High', category: 'State & Timing / Race Conditions', status: 'Pending', note: '' },
+          { question: 'Do long-running operations display clear progress indicators and avoid premature timeout or orphan locks?', priority: 'Medium', category: 'State & Timing / Race Conditions', status: 'Pending', note: '' },
+          { question: 'Are dirty-state warnings displayed when a user navigates away with unsaved changes?', priority: 'Medium', category: 'State & Timing / Race Conditions', status: 'Pending', note: '' },
+          { question: 'Does the software function consistently across supported browsers, OS versions, and mobile viewports?', priority: 'Medium', category: 'Hardware & Configuration', status: 'Pending', note: '' },
+          { question: 'Are regional locale settings (decimal separators, date formats DD/MM vs MM/DD, RTL/LTR) respected?', priority: 'Medium', category: 'Hardware & Configuration', status: 'Pending', note: '' },
+          { question: 'Does the application behave predictably under low disk space, read-only directories, or restricted OS permissions?', priority: 'Low', category: 'Hardware & Configuration', status: 'Pending', note: '' },
+          { question: 'Are exported files (CSV, PDF, XLSX) formatted cleanly without broken encodings or truncated columns?', priority: 'Low', category: 'Hardware & Configuration', status: 'Pending', note: '' }
+        ]
+      },
+      {
+        id: 'testpro-security-checklist',
+        title: 'TestPRO Security Web & API Security Checklist (Read-Do)',
+        mode: 'Read-Do',
+        reference: 'TestPRO Web &amp; API Security Checklist',
+        description: '20 concrete security verification checks across Authentication & Session, Access Control (IDOR), Input Validation & Injection, and API & Data Exposure.',
+        items: [
+          { question: 'Are brute-force login attempts throttled via rate limiting, progressive delays, or account lockout controls?', priority: 'High', category: 'Authentication & Session', status: 'Pending', note: '' },
+          { question: 'Do password reset and MFA flows invalidate old tokens immediately upon use or expiration?', priority: 'High', category: 'Authentication & Session', status: 'Pending', note: '' },
+          { question: 'Are session identifiers regenerated upon login and invalidated server-side immediately on logout or password change?', priority: 'High', category: 'Authentication & Session', status: 'Pending', note: '' },
+          { question: 'Are authentication cookies configured with HttpOnly, Secure, and appropriate SameSite attributes?', priority: 'High', category: 'Authentication & Session', status: 'Pending', note: '' },
+          { question: 'Do login error responses avoid user enumeration by returning generic messages for invalid email vs. wrong password?', priority: 'Medium', category: 'Authentication & Session', status: 'Pending', note: '' },
+          { question: 'Are object-level IDs (URL params, JSON IDs) verified against the authenticated user to block IDOR horizontal access?', priority: 'High', category: 'Access Control (IDOR / Privilege)', status: 'Pending', note: '' },
+          { question: 'Are admin-only API endpoints and actions rejected with HTTP 403 when invoked directly by standard user tokens?', priority: 'High', category: 'Access Control (IDOR / Privilege)', status: 'Pending', note: '' },
+          { question: 'Are JWT tokens validated for signature integrity, issuer, audience, and expiration (rejecting alg=none)?', priority: 'High', category: 'Access Control (IDOR / Privilege)', status: 'Pending', note: '' },
+          { question: 'Are Cross-Site Request Forgery (CSRF) tokens or SameSite protections enforced on state-changing requests?', priority: 'High', category: 'Access Control (IDOR / Privilege)', status: 'Pending', note: '' },
+          { question: 'Do tenant boundaries strictly isolate data in multi-tenant queries, exports, and search endpoints?', priority: 'High', category: 'Access Control (IDOR / Privilege)', status: 'Pending', note: '' },
+          { question: "Are SQL/NoSQL injection payloads (e.g., ' OR 1=1--, $ne) safely parameterized and blocked across all parameters?", priority: 'High', category: 'Input Validation & Injection', status: 'Pending', note: '' },
+          { question: 'Are stored and reflected XSS payloads (<script>, onerror=, javascript:) escaped or sanitized before rendering?', priority: 'High', category: 'Input Validation & Injection', status: 'Pending', note: '' },
+          { question: 'Are server-side allowlists enforced on file uploads (extension, MIME type, magic bytes, and non-executable storage)?', priority: 'High', category: 'Input Validation & Injection', status: 'Pending', note: '' },
+          { question: 'Are URL/redirect parameters and webhook targets validated to prevent Open Redirect and SSRF attacks?', priority: 'High', category: 'Input Validation & Injection', status: 'Pending', note: '' },
+          { question: 'Are mass-assignment vulnerabilities prevented by allowlisting updatable DTO/model fields on PATCH/PUT requests?', priority: 'Medium', category: 'Input Validation & Injection', status: 'Pending', note: '' },
+          { question: 'Are passwords, API keys, tokens, and PII masked in application logs, error payloads, and browser storage?', priority: 'High', category: 'API & Data Exposure', status: 'Pending', note: '' },
+          { question: 'Do API responses return only required fields rather than leaking full internal database records or password hashes?', priority: 'High', category: 'API & Data Exposure', status: 'Pending', note: '' },
+          { question: 'Are security headers (Content-Security-Policy, HSTS, X-Content-Type-Options, X-Frame-Options) present on responses?', priority: 'Medium', category: 'API & Data Exposure', status: 'Pending', note: '' },
+          { question: 'Is CORS configured with explicit trusted origins rather than wildcard (*) on credentialed endpoints?', priority: 'Medium', category: 'API & Data Exposure', status: 'Pending', note: '' },
+          { question: 'Are debug endpoints, directory listings, and verbose stack traces disabled in staging and production builds?', priority: 'Medium', category: 'API & Data Exposure', status: 'Pending', note: '' }
+        ]
+      },
+      {
+        id: 'input-boundary-readdo',
+        title: 'Concrete Input & Boundary Validation Checklist (Read-Do)',
+        mode: 'Read-Do',
+        reference: 'TestPRO Black-Box EP/BVA & Read-Do Reference • TestPRO Checklist Library',
+        description: '22 concrete Read-Do test inputs for Text & Strings, Numeric & Currency fields, Date & Time controls, and File Uploads.',
+        items: [
+          { question: 'Verify empty string (""), null, and whitespace-only ("   ") inputs on mandatory text fields are rejected.', priority: 'High', category: 'Text & String Inputs', status: 'Pending', note: '' },
+          { question: 'Verify exact minimum length (min), min-1 (rejected), maximum length (max), and max+1 (rejected) boundaries.', priority: 'High', category: 'Text & String Inputs', status: 'Pending', note: '' },
+          { question: 'Verify leading and trailing spaces are trimmed or preserved according to field specification without breaking uniqueness.', priority: 'Medium', category: 'Text & String Inputs', status: 'Pending', note: '' },
+          { question: 'Verify special punctuation, single/double quotes, backslashes, and HTML entities (& < >) do not corrupt storage or UI.', priority: 'High', category: 'Text & String Inputs', status: 'Pending', note: '' },
+          { question: 'Verify international UTF-8 characters (Arabic, accented Latin, CJK) and multi-byte emojis save and render intact.', priority: 'Medium', category: 'Text & String Inputs', status: 'Pending', note: '' },
+          { question: 'Verify email, phone, and URL fields reject malformed syntax (missing @, double dots, invalid TLD, spaces).', priority: 'Medium', category: 'Text & String Inputs', status: 'Pending', note: '' },
+          { question: 'Verify zero (0), negative values (-1, -0.01), and positive boundaries (max, max+1) behave per domain rules.', priority: 'High', category: 'Numeric & Currency Fields', status: 'Pending', note: '' },
+          { question: 'Verify non-numeric characters (abc, 12a3, NaN, Infinity) and scientific notation (1e5) are handled or rejected properly.', priority: 'High', category: 'Numeric & Currency Fields', status: 'Pending', note: '' },
+          { question: 'Verify decimal precision limits (e.g., 2 decimal places vs. 3+ decimal places like 10.999) round or reject cleanly.', priority: 'High', category: 'Numeric & Currency Fields', status: 'Pending', note: '' },
+          { question: 'Verify formatted numbers with thousand separators (1,000.50) or currency symbols ($100) parse without truncation.', priority: 'Medium', category: 'Numeric & Currency Fields', status: 'Pending', note: '' },
+          { question: 'Verify very large numbers (64-bit integer limits / 15+ digits) do not overflow or lose precision.', priority: 'Medium', category: 'Numeric & Currency Fields', status: 'Pending', note: '' },
+          { question: 'Verify invalid calendar dates (Feb 30, Apr 31, Month 13, Day 00) are rejected by both UI and API.', priority: 'High', category: 'Date & Time Inputs', status: 'Pending', note: '' },
+          { question: 'Verify leap year dates (2024-02-29 valid vs. 2025-02-29 invalid) are validated accurately.', priority: 'Medium', category: 'Date & Time Inputs', status: 'Pending', note: '' },
+          { question: 'Verify date range rules enforce Start Date <= End Date and reject reversed intervals with clear feedback.', priority: 'High', category: 'Date & Time Inputs', status: 'Pending', note: '' },
+          { question: 'Verify past-date restrictions (e.g., booking dates) and future-date restrictions (e.g., birth dates) at today +/- 1 day.', priority: 'High', category: 'Date & Time Inputs', status: 'Pending', note: '' },
+          { question: 'Verify timezone offsets and Daylight Saving Time (DST) transitions do not shift displayed dates by one day.', priority: 'Medium', category: 'Date & Time Inputs', status: 'Pending', note: '' },
+          { question: 'Verify 0-byte empty files and files exceeding maximum allowed size (max+1 KB) are rejected with clear messages.', priority: 'High', category: 'File Uploads & Attachments', status: 'Pending', note: '' },
+          { question: 'Verify disallowed extensions (.exe, .sh, .bat, .svg) and renamed extensions (malware.exe renamed to .pdf) are blocked.', priority: 'High', category: 'File Uploads & Attachments', status: 'Pending', note: '' },
+          { question: 'Verify filenames with spaces, Unicode characters, path traversal (../../file.pdf), or 255+ chars are sanitized safely.', priority: 'High', category: 'File Uploads & Attachments', status: 'Pending', note: '' },
+          { question: 'Verify corrupted/truncated image or PDF files fail gracefully without crashing server image processors.', priority: 'Medium', category: 'File Uploads & Attachments', status: 'Pending', note: '' },
+          { question: 'Verify uploading multiple files above the maximum attachment count limit is blocked cleanly.', priority: 'Low', category: 'File Uploads & Attachments', status: 'Pending', note: '' },
+          { question: 'Verify removing or replacing an already uploaded attachment updates the persisted record accurately.', priority: 'Low', category: 'File Uploads & Attachments', status: 'Pending', note: '' }
+        ]
+      },
+      {
+        id: 'exploratory-heuristics',
+        title: 'Exploratory Testing & User Flow Heuristics (Do-Confirm)',
+        mode: 'Do-Confirm',
+        reference: 'TestPRO Exploratory Testing Heuristics',
+        description: '20 thought-guiding exploratory heuristics across Navigation, Session & Network Interruption, CRUD & State Transitions, and Concurrency.',
+        items: [
+          { question: 'Does clicking the browser Back and Forward buttons mid-wizard keep form data and step state consistent?', priority: 'High', category: 'Navigation & Browser Controls', status: 'Pending', note: '' },
+          { question: 'Does refreshing the page (F5 / Ctrl+R) on a confirmation or payment screen avoid re-submitting duplicate actions?', priority: 'High', category: 'Navigation & Browser Controls', status: 'Pending', note: '' },
+          { question: 'Do bookmarked or shared deep links load properly or redirect cleanly through login back to the target view?', priority: 'Medium', category: 'Navigation & Browser Controls', status: 'Pending', note: '' },
+          { question: 'Do breadcrumbs, active menu highlights, and modal close behaviors stay synchronized across nested navigation paths?', priority: 'Low', category: 'Navigation & Browser Controls', status: 'Pending', note: '' },
+          { question: 'Does abandoning a multi-step flow midway clean up temporary drafts or allow resuming cleanly later?', priority: 'Medium', category: 'Navigation & Browser Controls', status: 'Pending', note: '' },
+          { question: 'When an idle session expires mid-edit, does the app prompt re-authentication cleanly without silent failures?', priority: 'High', category: 'Session & Network Interruption', status: 'Pending', note: '' },
+          { question: 'How does the UI behave under throttled 3G/high-latency connections or temporary offline drops during submission?', priority: 'High', category: 'Session & Network Interruption', status: 'Pending', note: '' },
+          { question: 'If a user logs out in Tab A while Tab B is open, does Tab B immediately block privileged actions?', priority: 'High', category: 'Session & Network Interruption', status: 'Pending', note: '' },
+          { question: 'Do retry actions after a transient 502/504 gateway error complete idempotently without duplicate side effects?', priority: 'Medium', category: 'Session & Network Interruption', status: 'Pending', note: '' },
+          { question: 'Are local storage, session storage, and cached user data cleared properly upon user logout or account switch?', priority: 'Medium', category: 'Session & Network Interruption', status: 'Pending', note: '' },
+          { question: 'Follow the full Goldilocks / CRUD cycle (Create -> Read -> Update -> Delete -> Verify absence) on core entities.', priority: 'High', category: 'CRUD & State Transitions', status: 'Pending', note: '' },
+          { question: 'Attempt to trigger forbidden state jumps (e.g., Draft -> Completed skipping Approval, or editing a Cancelled order).', priority: 'High', category: 'CRUD & State Transitions', status: 'Pending', note: '' },
+          { question: 'Verify deleting or archiving a parent entity updates dependent dropdowns, counters, reports, and child records.', priority: 'High', category: 'CRUD & State Transitions', status: 'Pending', note: '' },
+          { question: 'Test search, multi-filter, sort, and pagination combinations together (e.g., filter on page 3, then sort).', priority: 'Medium', category: 'CRUD & State Transitions', status: 'Pending', note: '' },
+          { question: 'Verify audit history / activity logs accurately capture who changed what, when, and from which previous value.', priority: 'Medium', category: 'CRUD & State Transitions', status: 'Pending', note: '' },
+          { question: 'Open the same record in two browser tabs, edit conflicting fields, and save both to verify conflict handling.', priority: 'High', category: 'Concurrency & Multi-Tab Behavior', status: 'Pending', note: '' },
+          { question: 'Click primary action buttons ("Pay", "Submit", "Approve") rapidly multiple times to verify button debouncing.', priority: 'High', category: 'Concurrency & Multi-Tab Behavior', status: 'Pending', note: '' },
+          { question: 'Test competing inventory/quota reservations simultaneously when only 1 unit or seat remains available.', priority: 'High', category: 'Concurrency & Multi-Tab Behavior', status: 'Pending', note: '' },
+          { question: 'Switch user roles or permissions in an admin tab while the affected user actively navigates in another session.', priority: 'Medium', category: 'Concurrency & Multi-Tab Behavior', status: 'Pending', note: '' },
+          { question: 'Trigger a background export/import job while modifying the underlying dataset to check snapshot consistency.', priority: 'Low', category: 'Concurrency & Multi-Tab Behavior', status: 'Pending', note: '' }
+        ]
+      },
+      {
+        id: 'testpro-quality-audit',
+        title: 'Product Quality Characteristics Quick Audit (Do-Confirm)',
+        mode: 'Do-Confirm',
+        reference: 'TestPRO Product Quality Characteristics',
+        description: '20 holistic quality audit checks covering Functional Suitability & Reliability, Usability & Accessibility, Performance Efficiency, and Compatibility & Portability.',
+        items: [
+          { question: 'Functional Completeness: Do implemented features cover all specified user tasks and business objectives?', priority: 'High', category: 'Functional Suitability & Reliability', status: 'Pending', note: '' },
+          { question: 'Functional Correctness: Are outputs, calculations, and state changes accurate to the required degree of precision?', priority: 'High', category: 'Functional Suitability & Reliability', status: 'Pending', note: '' },
+          { question: 'Functional Appropriateness: Do workflows accomplish user goals with minimal steps and without unnecessary friction?', priority: 'Medium', category: 'Functional Suitability & Reliability', status: 'Pending', note: '' },
+          { question: 'Fault Tolerance: Does the system continue operating safely despite invalid inputs or non-critical component faults?', priority: 'High', category: 'Functional Suitability & Reliability', status: 'Pending', note: '' },
+          { question: 'Recoverability: Can the system re-establish desired state and recover affected data after an interruption or crash?', priority: 'High', category: 'Functional Suitability & Reliability', status: 'Pending', note: '' },
+          { question: 'Recognizability & Learnability: Can a first-time user understand core navigation and complete primary tasks without training?', priority: 'Medium', category: 'Usability & Accessibility', status: 'Pending', note: '' },
+          { question: 'User Error Protection: Does the UI prevent common user mistakes via input masks, constraints, and undo options?', priority: 'High', category: 'Usability & Accessibility', status: 'Pending', note: '' },
+          { question: 'Visual Contrast & Readability: Do text and interactive controls meet accessible contrast thresholds and legible font sizes?', priority: 'Medium', category: 'Usability & Accessibility', status: 'Pending', note: '' },
+          { question: 'Keyboard & Screen Reader Accessibility: Do form inputs, icons, and modals include proper ARIA labels and focus rings?', priority: 'Medium', category: 'Usability & Accessibility', status: 'Pending', note: '' },
+          { question: 'Feedback & Status Visibility: Does every user action trigger immediate visual feedback (loading, success, or error state)?', priority: 'Medium', category: 'Usability & Accessibility', status: 'Pending', note: '' },
+          { question: 'Interactive Response Time: Do critical user actions (search, login, page transitions) respond within target SLA thresholds?', priority: 'High', category: 'Performance Efficiency', status: 'Pending', note: '' },
+          { question: 'Large Dataset Behavior: Do lists, tables, and dropdowns remain fast when populated with realistic production volumes?', priority: 'High', category: 'Performance Efficiency', status: 'Pending', note: '' },
+          { question: 'Payload & Asset Efficiency: Are API responses paginated/filtered and static assets compressed to avoid heavy downloads?', priority: 'Medium', category: 'Performance Efficiency', status: 'Pending', note: '' },
+          { question: 'Resource Stability: Do long user sessions remain free of browser memory leaks, sluggish DOM bloat, or runaway polling?', priority: 'Medium', category: 'Performance Efficiency', status: 'Pending', note: '' },
+          { question: 'Capacity Boundaries: Are system rate limits, upload caps, and concurrent session thresholds clearly defined and enforced?', priority: 'Low', category: 'Performance Efficiency', status: 'Pending', note: '' },
+          { question: 'Cross-Browser Co-existence: Does the app render and execute identically on latest Chrome, Edge, Firefox, and Safari?', priority: 'High', category: 'Compatibility & Portability', status: 'Pending', note: '' },
+          { question: 'Mobile & Tablet Responsiveness: Are touch targets (>=44px), modals, and data tables usable on small viewports?', priority: 'High', category: 'Compatibility & Portability', status: 'Pending', note: '' },
+          { question: 'Interoperability & Data Exchange: Do exported CSV/JSON/PDF files and public webhooks integrate cleanly with external tools?', priority: 'Medium', category: 'Compatibility & Portability', status: 'Pending', note: '' },
+          { question: 'Installability & Upgrade Smoothness: Do new releases deploy cleanly without breaking existing user sessions or stored data?', priority: 'Medium', category: 'Compatibility & Portability', status: 'Pending', note: '' },
+          { question: 'Environment Portability: Can the application run across dev, staging, and production environments via config without code edits?', priority: 'Low', category: 'Compatibility & Portability', status: 'Pending', note: '' }
+        ]
+      }
+    ];
+
+    let activeLibraryId = libraryChecklists[0].id;
+    let libSearchQuery = '';
+    let libCategoryFilter = 'ALL';
+    let libStatusFilter = 'ALL';
+    let exportMode = 'json';
+    let toastTimer = null;
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    function priorityClass(priority) {
+      if (priority === 'High') return 'prio-high';
+      if (priority === 'Low') return 'prio-low';
+      return 'prio-medium';
+    }
+
+    // Part 1 Functions
+    function updateCustomMeta() {
+      customState.name = document.getElementById('custom-name').value;
+      customState.scope = document.getElementById('custom-scope').value;
+    }
+
+    function setCustomMode(mode) {
+      customState.mode = mode;
+      const readDoBtn = document.getElementById('mode-readdo');
+      const doConfirmBtn = document.getElementById('mode-doconfirm');
+      const helper = document.getElementById('mode-helper-text');
+
+      if (mode === 'Read-Do') {
+        readDoBtn.classList.add('active');
+        doConfirmBtn.classList.remove('active');
+        helper.innerHTML = '<strong>Read-Do Format:</strong> Step-by-step concrete checks and specific invalid/valid inputs to verify directly during execution.';
+      } else {
+        doConfirmBtn.classList.add('active');
+        readDoBtn.classList.remove('active');
+        helper.innerHTML = '<strong>Do-Confirm Format:</strong> Thought-guiding questions and experience-based test ideas to inspire exploration and verify critical quality aspects.';
+      }
+    }
+
+    function addCustomItem(e) {
+      e.preventDefault();
+      const qInput = document.getElementById('new-item-question');
+      const pSelect = document.getElementById('new-item-priority');
+      const cInput = document.getElementById('new-item-category');
+
+      const question = qInput.value.trim();
+      if (!question) return;
+
+      customState.items.push({
+        id: Date.now() + Math.random(),
+        question,
+        priority: pSelect.value,
+        category: cInput.value.trim() || 'General',
+        status: 'Pending',
+        note: ''
+      });
+
+      qInput.value = '';
+      cInput.value = '';
+      qInput.focus();
+      renderCustomChecklist();
+      showToast('Question added to My Custom Checklist');
+    }
+
+    function setCustomItemStatus(idx, status) {
+      const item = customState.items[idx];
+      if (!item) return;
+      item.status = item.status === status ? 'Pending' : status;
+      renderCustomChecklist();
+    }
+
+    function updateCustomNote(idx, val) {
+      if (customState.items[idx]) {
+        customState.items[idx].note = val;
+      }
+    }
+
+    function moveCustomItem(idx, dir) {
+      const target = idx + dir;
+      if (target < 0 || target >= customState.items.length) return;
+      const temp = customState.items[idx];
+      customState.items[idx] = customState.items[target];
+      customState.items[target] = temp;
+      renderCustomChecklist();
+    }
+
+    function deleteCustomItem(idx) {
+      customState.items.splice(idx, 1);
+      renderCustomChecklist();
+    }
+
+    function clearCustomChecklist() {
+      if (!confirm('Clear the current custom checklist and all its items?')) return;
+      customState = {
+        name: '',
+        mode: 'Read-Do',
+        scope: '',
+        items: []
+      };
+      document.getElementById('custom-name').value = '';
+      document.getElementById('custom-scope').value = '';
+      setCustomMode('Read-Do');
+      renderCustomChecklist();
+      showToast('Custom checklist cleared');
+    }
+
+    function renderCustomChecklist() {
+      const listEl = document.getElementById('custom-items-list');
+      const total = customState.items.length;
+      const yes = customState.items.filter(i => i.status === 'Yes').length;
+      const no = customState.items.filter(i => i.status === 'No').length;
+      const na = customState.items.filter(i => i.status === 'N/A').length;
+      const pending = customState.items.filter(i => i.status === 'Pending').length;
+      const completed = total - pending;
+      const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+
+      document.getElementById('tabCustomPill').textContent = `${total} ${total === 1 ? 'item' : 'items'}`;
+      document.getElementById('cnt-total').textContent = total;
+      document.getElementById('cnt-yes').textContent = yes;
+      document.getElementById('cnt-no').textContent = no;
+      document.getElementById('cnt-na').textContent = na;
+      document.getElementById('cnt-pending').textContent = pending;
+      document.getElementById('custom-progress-bar').style.width = `${pct}%`;
+      document.getElementById('custom-progress-pct').textContent = `${pct}%`;
+
+      if (total === 0) {
+        listEl.innerHTML = `
+          <div class="empty-state">
+            <h3>Your custom checklist is ready</h3>
+            <p>
+              Type a <strong>Yes / No / N/A</strong> question above to start building, or switch to <strong>Tab 2 (Ready Reference Library)</strong> and click <strong>Clone to My Checklist</strong>.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = customState.items.map((item, idx) => {
+        const isYes = item.status === 'Yes';
+        const isNo = item.status === 'No';
+        const isNa = item.status === 'N/A';
+        const cardStatusClass = isNo ? 'status-no' : isYes ? 'status-yes' : isNa ? 'status-na' : '';
+        return `
+          <div class="check-item-card ${cardStatusClass}">
+            <div class="check-item-top">
+              <div style="flex: 1; min-width: 240px;">
+                <div class="check-item-meta">
+                  <span class="item-idx">#${idx + 1}</span>
+                  <span class="prio-badge ${priorityClass(item.priority)}">${item.priority}</span>
+                  <span class="cat-tag">${escapeHtml(item.category)}</span>
+                </div>
+                <p class="item-question">${escapeHtml(item.question)}</p>
+              </div>
+
+              <div class="item-controls no-print">
+                <button type="button" onclick="setCustomItemStatus(${idx}, 'Yes')" class="status-btn ${isYes ? 'active-yes' : ''}">Yes</button>
+                <button type="button" onclick="setCustomItemStatus(${idx}, 'No')" class="status-btn ${isNo ? 'active-no' : ''}">No</button>
+                <button type="button" onclick="setCustomItemStatus(${idx}, 'N/A')" class="status-btn ${isNa ? 'active-na' : ''}">N/A</button>
+
+                <button type="button" onclick="moveCustomItem(${idx}, -1)" title="Move Up" class="icon-action-btn">&uarr;</button>
+                <button type="button" onclick="moveCustomItem(${idx}, 1)" title="Move Down" class="icon-action-btn">&darr;</button>
+                <button type="button" onclick="deleteCustomItem(${idx})" title="Remove Question" class="icon-action-btn del">&times;</button>
+              </div>
+            </div>
+
+            ${isNo ? `
+              <div class="defect-note-row">
+                <span class="defect-note-label">Finding / Defect Note:</span>
+                <input type="text" value="${escapeHtml(item.note)}" oninput="updateCustomNote(${idx}, this.value)"
+                  placeholder="Describe the anomaly or defect observed..." style="flex: 1; min-width: 220px;" />
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Part 2 Library Functions
+    function renderLibrary() {
+      const grid = document.getElementById('library-grid');
+      grid.innerHTML = libraryChecklists.map(chk => {
+        const isSelected = chk.id === activeLibraryId;
+        const answered = chk.items.filter(i => i.status !== 'Pending').length;
+        const categoriesCount = new Set(chk.items.map(i => i.category)).size;
+        const modeBadgeClass = chk.mode === 'Read-Do' ? 'mode-readdo' : 'mode-doconfirm';
+        return `
+          <div class="lib-card ${isSelected ? 'selected' : ''}">
+            <div>
+              <div class="lib-card-top">
+                <span class="mode-badge ${modeBadgeClass}">${chk.mode}</span>
+                <span class="mono-num" style="font-size: 0.72rem; font-weight: 700; color: var(--slate-500);">${chk.items.length} items • ${answered} checked</span>
+              </div>
+              <h3 class="lib-title">${escapeHtml(chk.title)}</h3>
+              <p class="lib-desc">${escapeHtml(chk.description)}</p>
+              <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; align-items: center;">
+                <span class="lib-ref">${escapeHtml(chk.reference)}</span>
+                <span class="cat-tag">${categoriesCount} categories</span>
+              </div>
+            </div>
+
+            <div class="lib-card-actions">
+              <button type="button" onclick="selectLibraryChecklist('${chk.id}')" class="btn ${isSelected ? 'btn-orange' : 'btn-outline'}" style="padding: 7px 12px; font-size: 0.78rem;">
+                ${isSelected ? 'Running Now' : 'Open & Run'}
+              </button>
+              <button type="button" onclick="cloneLibraryToCustom('${chk.id}')" class="btn btn-navy" style="padding: 7px 12px; font-size: 0.78rem;">
+                Clone to My Checklist
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      syncLibraryCategoryOptions();
+      renderActiveLibraryRunner();
+    }
+
+    function selectLibraryChecklist(id) {
+      activeLibraryId = id;
+      libSearchQuery = '';
+      libCategoryFilter = 'ALL';
+      libStatusFilter = 'ALL';
+      const searchEl = document.getElementById('lib-search-input');
+      const statusEl = document.getElementById('lib-status-filter');
+      if (searchEl) searchEl.value = '';
+      if (statusEl) statusEl.value = 'ALL';
+      renderLibrary();
+      document.getElementById('library-runner-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function syncLibraryCategoryOptions() {
+      const chk = libraryChecklists.find(c => c.id === activeLibraryId) || libraryChecklists[0];
+      const catSelect = document.getElementById('lib-category-filter');
+      if (!catSelect) return;
+      const categories = [...new Set(chk.items.map(i => i.category))];
+      catSelect.innerHTML = `<option value="ALL">All Categories (${categories.length})</option>` +
+        categories.map(cat => `<option value="${escapeHtml(cat)}">${escapeHtml(cat)}</option>`).join('');
+      if (categories.includes(libCategoryFilter)) {
+        catSelect.value = libCategoryFilter;
+      } else {
+        libCategoryFilter = 'ALL';
+        catSelect.value = 'ALL';
+      }
+    }
+
+    function updateLibraryFilters() {
+      libSearchQuery = (document.getElementById('lib-search-input')?.value || '').trim().toLowerCase();
+      libCategoryFilter = document.getElementById('lib-category-filter')?.value || 'ALL';
+      libStatusFilter = document.getElementById('lib-status-filter')?.value || 'ALL';
+      renderActiveLibraryRunner();
+    }
+
+    function renderActiveLibraryRunner() {
+      const chk = libraryChecklists.find(c => c.id === activeLibraryId) || libraryChecklists[0];
+      const badgeEl = document.getElementById('lib-runner-badge');
+      badgeEl.textContent = chk.mode;
+      badgeEl.className = `mode-badge ${chk.mode === 'Read-Do' ? 'mode-readdo' : 'mode-doconfirm'}`;
+      document.getElementById('lib-runner-source').textContent = chk.reference;
+      document.getElementById('lib-runner-title').textContent = chk.title;
+      document.getElementById('lib-runner-desc').textContent = chk.description;
+
+      const total = chk.items.length;
+      const yes = chk.items.filter(i => i.status === 'Yes').length;
+      const no = chk.items.filter(i => i.status === 'No').length;
+      const na = chk.items.filter(i => i.status === 'N/A').length;
+      document.getElementById('lib-cnt-total').textContent = total;
+      document.getElementById('lib-cnt-yes').textContent = yes;
+      document.getElementById('lib-cnt-no').textContent = no;
+      document.getElementById('lib-cnt-na').textContent = na;
+
+      const filtered = chk.items
+        .map((item, idx) => ({ item, idx }))
+        .filter(({ item }) => {
+          const matchesCat = libCategoryFilter === 'ALL' || item.category === libCategoryFilter;
+          const matchesStatus = libStatusFilter === 'ALL' || item.status === libStatusFilter;
+          const matchesSearch = !libSearchQuery ||
+            item.question.toLowerCase().includes(libSearchQuery) ||
+            item.category.toLowerCase().includes(libSearchQuery) ||
+            (item.note && item.note.toLowerCase().includes(libSearchQuery));
+          return matchesCat && matchesStatus && matchesSearch;
+        });
+
+      const container = document.getElementById('lib-runner-items');
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <p>No checklist items match your current search or filter criteria.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const groups = [];
+      const groupMap = new Map();
+      filtered.forEach(entry => {
+        const cat = entry.item.category || 'General';
+        if (!groupMap.has(cat)) {
+          const groupObj = { category: cat, entries: [] };
+          groupMap.set(cat, groupObj);
+          groups.push(groupObj);
+        }
+        groupMap.get(cat).entries.push(entry);
+      });
+
+      container.innerHTML = groups.map(group => `
+        <div>
+          <div class="category-group-hdr">
+            <span class="category-group-title">${escapeHtml(group.category)}</span>
+            <span class="mono-num" style="font-size: 0.72rem; color: var(--slate-300); font-weight: 700;">${group.entries.length} items</span>
+          </div>
+          <div class="items-stack">
+            ${group.entries.map(({ item, idx }) => {
+              const isYes = item.status === 'Yes';
+              const isNo = item.status === 'No';
+              const isNa = item.status === 'N/A';
+              const cardStatusClass = isNo ? 'status-no' : isYes ? 'status-yes' : isNa ? 'status-na' : '';
+              return `
+                <div class="check-item-card ${cardStatusClass}">
+                  <div class="check-item-top">
+                    <div style="flex: 1; min-width: 240px;">
+                      <div class="check-item-meta">
+                        <span class="item-idx">#${idx + 1}</span>
+                        <span class="prio-badge ${priorityClass(item.priority)}">${item.priority}</span>
+                        <span class="cat-tag">${escapeHtml(item.category)}</span>
+                      </div>
+                      <p class="item-question">${escapeHtml(item.question)}</p>
+                    </div>
+
+                    <div class="item-controls no-print">
+                      <button type="button" onclick="setLibraryItemStatus(${idx}, 'Yes')" class="status-btn ${isYes ? 'active-yes' : ''}">Yes</button>
+                      <button type="button" onclick="setLibraryItemStatus(${idx}, 'No')" class="status-btn ${isNo ? 'active-no' : ''}">No</button>
+                      <button type="button" onclick="setLibraryItemStatus(${idx}, 'N/A')" class="status-btn ${isNa ? 'active-na' : ''}">N/A</button>
+                    </div>
+                  </div>
+
+                  ${isNo ? `
+                    <div class="defect-note-row">
+                      <span class="defect-note-label">Note ("No"):</span>
+                      <input type="text" value="${escapeHtml(item.note)}" oninput="updateLibraryNote(${idx}, this.value)"
+                        placeholder="Log finding or defect observation..." style="flex: 1; min-width: 220px;" />
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setLibraryItemStatus(idx, status) {
+      const chk = libraryChecklists.find(c => c.id === activeLibraryId);
+      if (!chk || !chk.items[idx]) return;
+      chk.items[idx].status = chk.items[idx].status === status ? 'Pending' : status;
+      renderLibrary();
+    }
+
+    function updateLibraryNote(idx, val) {
+      const chk = libraryChecklists.find(c => c.id === activeLibraryId);
+      if (chk && chk.items[idx]) {
+        chk.items[idx].note = val;
+      }
+    }
+
+    function resetActiveLibraryRun() {
+      const chk = libraryChecklists.find(c => c.id === activeLibraryId);
+      if (!chk) return;
+      if (!confirm('Reset all answers and notes in this checklist?')) return;
+      chk.items.forEach(item => {
+        item.status = 'Pending';
+        item.note = '';
+      });
+      renderLibrary();
+      showToast('Library checklist answers reset');
+    }
+
+    function cloneLibraryToCustom(id) {
+      const chk = libraryChecklists.find(c => c.id === id);
+      if (!chk) return;
+
+      customState = {
+        name: `${chk.title} (Custom Copy)`,
+        mode: chk.mode,
+        scope: chk.reference,
+        items: chk.items.map((item, i) => ({
+          id: Date.now() + i,
+          question: item.question,
+          priority: item.priority,
+          category: item.category,
+          status: item.status,
+          note: item.note
+        }))
+      };
+
+      document.getElementById('custom-name').value = customState.name;
+      document.getElementById('custom-scope').value = customState.scope;
+      setCustomMode(customState.mode);
+      renderCustomChecklist();
+      activateTab('tabCustom');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast(`Cloned "${chk.title}" (${chk.items.length} items) into My Custom Checklist`);
+    }
+
+    function cloneActiveLibraryToCustom() {
+      cloneLibraryToCustom(activeLibraryId);
+    }
+
+    // Export / Copy Helpers
+    function openExportModal(mode) {
+      exportMode = mode;
+      const modal = document.getElementById('export-modal');
+      const title = document.getElementById('export-modal-title');
+      const area = document.getElementById('export-textarea');
+      const dlBtn = document.getElementById('btn-download-file');
+
+      if (mode === 'json') {
+        title.textContent = 'Export Custom Checklist (JSON)';
+        area.value = JSON.stringify(customState, null, 2);
+        dlBtn.textContent = 'Download JSON';
+        dlBtn.style.display = 'inline-flex';
+      } else if (mode === 'markdown') {
+        title.textContent = 'Export Custom Checklist (Markdown)';
+        area.value = buildMarkdownSummary();
+        dlBtn.textContent = 'Download .md';
+        dlBtn.style.display = 'inline-flex';
+      } else {
+        title.textContent = 'Custom Checklist Summary';
+        area.value = buildTextSummary();
+        dlBtn.style.display = 'none';
+      }
+      modal.classList.add('open');
+    }
+
+    function closeExportModal() {
+      document.getElementById('export-modal').classList.remove('open');
+    }
+
+    function buildMarkdownSummary() {
+      const total = customState.items.length;
+      const yes = customState.items.filter(i => i.status === 'Yes').length;
+      const no = customState.items.filter(i => i.status === 'No').length;
+      const na = customState.items.filter(i => i.status === 'N/A').length;
+
+      let md = `# ${customState.name || 'Untitled Custom Checklist'}\n\n`;
+      md += `- **Mode:** ${customState.mode}\n`;
+      md += `- **Scope / Reference:** ${customState.scope || 'N/A'}\n`;
+      md += `- **Progress:** Total: ${total} | Yes: ${yes} | No: ${no} | N/A: ${na}\n\n`;
+      md += `| # | Status | Priority | Category | Question | Notes |\n`;
+      md += `| :--- | :---: | :---: | :--- | :--- | :--- |\n`;
+      customState.items.forEach((item, idx) => {
+        const q = item.question.replace(/\|/g, '\\|');
+        const cat = (item.category || 'General').replace(/\|/g, '\\|');
+        const note = (item.note || '').replace(/\|/g, '\\|');
+        md += `| ${idx + 1} | **${item.status}** | ${item.priority} | ${cat} | ${q} | ${note} |\n`;
+      });
+      return md.trim();
+    }
+
+    function buildTextSummary() {
+      const total = customState.items.length;
+      const yes = customState.items.filter(i => i.status === 'Yes').length;
+      const no = customState.items.filter(i => i.status === 'No').length;
+      const na = customState.items.filter(i => i.status === 'N/A').length;
+
+      let out = `TESTPRO CHECKLIST SUMMARY\n`;
+      out += `Title: ${customState.name || 'Untitled Custom Checklist'}\n`;
+      out += `Format: ${customState.mode}\n`;
+      out += `Scope: ${customState.scope || 'N/A'}\n`;
+      out += `Progress: Total ${total} | Yes: ${yes} | No: ${no} | N/A: ${na}\n`;
+      out += `------------------------------------------------------------\n`;
+      customState.items.forEach((item, idx) => {
+        out += `${idx + 1}. [${item.status}] (${item.priority} • ${item.category}) ${item.question}\n`;
+        if (item.note) {
+          out += `   -> Note: ${item.note}\n`;
+        }
+      });
+      return out.trim();
+    }
+
+    function copyExportText() {
+      const area = document.getElementById('export-textarea');
+      area.select();
+      area.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('Copied to clipboard');
+      } catch (err) {
+        showToast('Select text and press Ctrl+C to copy');
+      }
+    }
+
+    function downloadExportFile() {
+      const content = document.getElementById('export-textarea').value;
+      const isMd = exportMode === 'markdown';
+      const blob = new Blob([content], { type: isMd ? 'text/markdown' : 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = isMd ? 'testpro_custom_checklist.md' : 'testpro_custom_checklist.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded ${a.download}`);
+    }
+
+    // Initialize Workbench
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCustomChecklist();
+      renderLibrary();
+    });
+  </script>
+<style id="testpro-global-toolbar-style">
+#testpro-sticky-toolbar{position:sticky;top:var(--tp-sticky-offset,0px);z-index:990;background:#fff;border-bottom:1px solid #d9e2ed;box-shadow:0 5px 16px rgba(15,35,60,.09);padding:9px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;font:600 13px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;color:#17365d}
+#testpro-sticky-toolbar .tp-version-tag{display:inline-flex;align-items:center;padding:7px 10px;border:1px solid #f3b27f;border-radius:999px;background:#fff7ed;color:#9a3412;font:800 11px/1.2 system-ui,-apple-system,\"Segoe UI\",sans-serif;letter-spacing:.04em;white-space:nowrap}\n#testpro-sticky-toolbar .tp-toolbar-title{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38%;}
+#testpro-sticky-toolbar .tp-toolbar-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+#testpro-sticky-toolbar button,#testpro-sticky-toolbar summary{font:700 12px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;border:1px solid #cbd7e6;border-radius:7px;padding:8px 11px;background:#f4f7fb;color:#17365d;cursor:pointer;list-style:none}
+#testpro-sticky-toolbar button:hover,#testpro-sticky-toolbar summary:hover{background:#e8eff8}
+#testpro-sticky-toolbar .tp-primary{background:#17365d;color:#fff;border-color:#17365d}
+#testpro-sticky-toolbar details{position:relative}
+#testpro-sticky-toolbar details[open] .tp-menu{display:flex}
+#testpro-sticky-toolbar .tp-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);min-width:230px;max-width:min(340px,85vw);max-height:55vh;overflow:auto;flex-direction:column;gap:5px;padding:8px;background:#fff;border:1px solid #d9e2ed;border-radius:9px;box-shadow:0 12px 28px rgba(15,35,60,.18)}
+#testpro-sticky-toolbar .tp-menu button{text-align:left!important;justify-content:flex-start!important;width:100%;white-space:normal;background:#fff}
+.tp-source-preset{display:none!important}
+@media(max-width:650px){#testpro-sticky-toolbar{align-items:flex-start;padding:8px 10px;flex-direction:column;gap:7px}#testpro-sticky-toolbar .tp-toolbar-title{max-width:100%}#testpro-sticky-toolbar .tp-toolbar-actions{justify-content:flex-start;width:100%}#testpro-sticky-toolbar button,#testpro-sticky-toolbar summary{padding:7px 9px;font-size:11px}}
+
+#testpro-sticky-toolbar .tp-toolbar-actions{justify-content:flex-start!important}
+#testpro-sticky-toolbar .tp-export-dropdown .tp-menu{left:0!important;right:auto!important;text-align:left!important}
+#testpro-sticky-toolbar .tp-preset-dropdown .tp-menu{left:0!important;right:auto!important;text-align:left!important}
+#testpro-sticky-toolbar .tp-export-menu button{display:flex!important;text-align:left!important;justify-content:flex-start!important;align-items:center!important;width:100%!important}
+#testpro-sticky-toolbar .tp-export-menu button:disabled{opacity:.45;cursor:not-allowed}
+</style>
+<script id="testpro-global-toolbar-script">
+(function(){
+ 'use strict';
+ const cfg={"clear":[],"reset":[],"export":["btn-download-file"]};
+ const header=document.querySelector('body > header, body > .sub-header');
+ const title=(document.querySelector('h1')?.textContent||document.title||'TestPRO Workbench').trim();
+ const bar=document.createElement('div');bar.id='testpro-sticky-toolbar';
+ const label=document.createElement('div');label.className='tp-toolbar-title';label.textContent=title;
+ const actions=document.createElement('div');actions.className='tp-toolbar-actions';
+ bar.append(label,actions);
+ const versionTag=document.createElement('span');versionTag.className='tp-version-tag';versionTag.textContent='TA v7.3.41';actions.appendChild(versionTag);
+ if(header){header.insertAdjacentElement('afterend',bar);header.style.position='sticky';header.style.top='0';header.style.zIndex='991';header.style.background=header.style.background||'#fff';}
+ else document.body.insertBefore(bar,document.body.firstChild);
+ function updateOffset(){bar.style.setProperty('--tp-sticky-offset',(header?Math.ceil(header.getBoundingClientRect().height):0)+'px');}
+ updateOffset();window.addEventListener('resize',updateOffset);
+ function sourceButton(id){return document.getElementById(id);}
+ function addAction(text,ids,cls){const available=ids.filter(id=>sourceButton(id));if(!available.length)return;const b=document.createElement('button');b.type='button';b.textContent=text;b.className=cls||'';b.addEventListener('click',()=>available.forEach(id=>sourceButton(id)?.click()));actions.appendChild(b);}
+ const presetSources=[...document.querySelectorAll('button')].filter(b=>!b.closest('#testpro-sticky-toolbar')&&(/preset\s*$/i.test((b.textContent||'').trim())||b.hasAttribute('data-preset')));
+ const unique=[];const seen=new Set();
+ presetSources.forEach(src=>{
+   const label=(src.textContent||src.getAttribute('data-preset')||'Example').trim().replace(/\s+/g,' ');
+   const key=(src.getAttribute('data-preset')||label).trim().toLowerCase();
+   src.classList.add('tp-source-preset');
+   src.setAttribute('aria-hidden','true');
+   if(!seen.has(key)){seen.add(key);unique.push({src,label});}
+ });
+ if(unique.length){
+   const presetDetails=document.createElement('details');presetDetails.className='tp-preset-dropdown';
+   const presetSummary=document.createElement('summary');presetSummary.textContent='Presets ('+unique.length+')';presetDetails.appendChild(presetSummary);
+   const presetMenu=document.createElement('div');presetMenu.className='tp-menu tp-preset-menu';
+   unique.forEach(item=>{const option=document.createElement('button');option.type='button';option.textContent=item.label;option.addEventListener('click',()=>{item.src.click();presetDetails.open=false;});presetMenu.appendChild(option);});
+   presetDetails.appendChild(presetMenu);actions.appendChild(presetDetails);
+   document.addEventListener('click',event=>{if(!presetDetails.contains(event.target))presetDetails.open=false;});
+   document.addEventListener('keydown',event=>{if(event.key==='Escape')presetDetails.open=false;});
+ }
+
+ addAction('Clear',[...(cfg.clear||[]),...(cfg.reset||[])].filter((id,i,a)=>a.indexOf(id)===i));
+ const sources=(cfg.export||[]).map(id=>sourceButton(id)).filter(Boolean);
+ const fmt=src=>{const text=((src.textContent||'')+' '+src.id+' '+(src.getAttribute('aria-label')||'')).toLowerCase();return /json|download.file/.test(text)?'json':/csv|excel|spreadsheet/.test(text)?'csv':null;};
+ const csvSources=sources.filter(s=>fmt(s)==='csv');
+ const jsonSources=sources.filter(s=>fmt(s)==='json');
+ // Hide original export controls so all export actions live in this single menu.
+ sources.forEach(s=>{s.style.display='none';s.setAttribute('aria-hidden','true');});
+ const d=document.createElement('details');d.className='tp-export-dropdown';
+ const summary=document.createElement('summary');summary.textContent='Export';d.appendChild(summary);
+ const menu=document.createElement('div');menu.className='tp-menu tp-export-menu';
+ function option(name,enabled,run){const b=document.createElement('button');b.type='button';b.textContent=name;b.disabled=!enabled;if(enabled)b.addEventListener('click',()=>{run();d.open=false;});menu.appendChild(b);}
+ option('CSV',csvSources.length>0,()=>csvSources.forEach(s=>s.click()));
+ option('JSON',jsonSources.length>0,()=>jsonSources.forEach(s=>s.click()));
+ option('Excel',!!document.querySelector('script[src*="testpro-export.js"]'),()=>{
+   if(typeof window.TestPROExport?.download!=='function'){alert('Excel export is not ready. Please reload this tool and try again.');return;}
+   window.TestPROExport.download();
+ });
+ d.appendChild(menu);actions.appendChild(d);
+ document.querySelectorAll('#btnSaveHtml,#btnSaveOffline').forEach(b=>{b.style.display='none';b.setAttribute('aria-hidden','true');});
+})();
+</script>
+</body>
+</html>

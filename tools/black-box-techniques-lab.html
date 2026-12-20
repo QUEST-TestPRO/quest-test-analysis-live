@@ -1,0 +1,3089 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<link href="../assets/favicon.ico" rel="icon" sizes="any"/>
+<link href="../assets/favicon-64.png" rel="icon" sizes="64x64" type="image/png"/>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>TestPRO | EP, BVA and Domain Testing</title>
+<style>
+    :root {
+      --tp-navy-950: #07111f;
+      --tp-navy-900: #0b192c;
+      --tp-navy-800: #132743;
+      --tp-navy-700: #1e3a5f;
+
+      --tp-orange-600: #ea580c;
+      --tp-orange-500: #f97316;
+      --tp-orange-100: #ffedd5;
+      --tp-orange-50: #fff7ed;
+
+      --tp-blue-600: #0284c7;
+      --tp-blue-50: #f0f9ff;
+
+      --emerald-600: #16a34a;
+      --emerald-50: #f0fdf4;
+      --emerald-200: #bbf7d0;
+
+      --rose-600: #dc2626;
+      --rose-50: #fef2f2;
+      --rose-200: #fecaca;
+
+      --amber-600: #d97706;
+      --amber-50: #fffbeb;
+      --amber-200: #fde68a;
+
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-400: #94a3b8;
+      --slate-500: #64748b;
+      --slate-600: #475569;
+      --slate-800: #1e293b;
+
+      --radius-lg: 16px;
+      --radius-md: 11px;
+      --radius-sm: 7px;
+      --shadow-card: 0 4px 20px -2px rgba(11, 25, 44, 0.08);
+      --shadow-hover: 0 14px 30px -6px rgba(11, 25, 44, 0.16);
+
+      --font-heading: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-body: 'IBM Plex Sans', 'Segoe UI', Roboto, system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--slate-50);
+      color: var(--slate-800);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, .brand-logo, .btn, .tab-btn, .kpi-val, .step-num {
+      font-family: var(--font-heading);
+      letter-spacing: -0.02em;
+    }
+
+    code, .font-mono, .mono-num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 22px;
+    }
+
+    /* Sticky Top Header */
+    header {
+      background: linear-gradient(135deg, var(--tp-navy-950) 0%, var(--tp-navy-900) 55%, var(--tp-navy-800) 100%);
+      color: #ffffff;
+      border-bottom: 4px solid var(--tp-orange-500);
+      box-shadow: 0 4px 18px rgba(7, 17, 31, 0.24);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .brand-logo {
+      background: #ffffff;
+      color: var(--tp-navy-900);
+      font-weight: 800;
+      font-size: 1.4rem;
+      padding: 7px 15px;
+      border-radius: 10px;
+      letter-spacing: -0.03em;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+      user-select: none;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .brand-logo span {
+      color: var(--tp-orange-500);
+    }
+
+    .header-titles h1 {
+      font-size: 1.28rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .header-titles p {
+      font-size: 0.82rem;
+      color: var(--slate-300);
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: var(--radius-md);
+      font-size: 0.83rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-orange {
+      background: var(--tp-orange-500);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(249, 115, 22, 0.32);
+    }
+    .btn-orange:hover:not(:disabled) {
+      background: var(--tp-orange-600);
+      transform: translateY(-1px);
+    }
+
+    .btn-navy {
+      background: var(--tp-navy-900);
+      color: #ffffff;
+    }
+    .btn-navy:hover:not(:disabled) {
+      background: var(--tp-navy-700);
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--tp-navy-900);
+      border-color: var(--slate-300);
+    }
+    .btn-outline:hover:not(:disabled) {
+      background: var(--slate-100);
+      border-color: var(--slate-400);
+    }
+
+    .btn-header {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+    .btn-header:hover {
+      background: rgba(249, 115, 22, 0.22);
+      border-color: var(--tp-orange-500);
+    }
+
+    .btn-danger-soft {
+      background: var(--rose-50);
+      color: var(--rose-600);
+      border-color: var(--rose-200);
+    }
+    .btn-danger-soft:hover:not(:disabled) {
+      background: #fee2e2;
+    }
+
+    /* Navigation Tabs Bar */
+    .tabs-bar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--slate-200);
+      padding-top: 10px;
+      box-shadow: 0 1px 4px rgba(11, 25, 44, 0.04);
+    }
+
+    .tabs-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      padding: 11px 18px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--slate-600);
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.16s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--tp-navy-900);
+      background: var(--slate-50);
+      border-radius: 8px 8px 0 0;
+    }
+
+    .tab-btn.active {
+      color: var(--tp-orange-600);
+      border-bottom-color: var(--tp-orange-500);
+      background: var(--tp-orange-50);
+      border-radius: 8px 8px 0 0;
+    }
+
+    .tab-pill {
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--slate-200);
+      color: var(--slate-700);
+      font-weight: 700;
+    }
+
+    .tab-btn.active .tab-pill {
+      background: var(--tp-orange-500);
+      color: #ffffff;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Main Workspace */
+    main {
+      flex: 1;
+      padding: 22px 0 40px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--slate-200);
+      box-shadow: var(--shadow-card);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--slate-100);
+    }
+
+    .card-title {
+      font-size: 1.06rem;
+      font-weight: 800;
+      color: var(--tp-navy-900);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .step-num {
+      font-family: var(--font-mono);
+      min-width: 28px;
+      height: 25px;
+      padding: 0 7px;
+      border-radius: 6px;
+      background: var(--tp-orange-500);
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-num.navy {
+      background: var(--tp-navy-900);
+    }
+
+    .card-subtitle {
+      font-size: 0.82rem;
+      color: var(--slate-500);
+      margin-top: 3px;
+    }
+
+    /* Presets Strip */
+    .presets-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .preset-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--slate-300);
+      background: var(--slate-50);
+      color: var(--tp-navy-900);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-chip:hover {
+      border-color: var(--tp-orange-500);
+      background: var(--tp-orange-50);
+      color: var(--tp-orange-600);
+    }
+
+    /* Form Controls */
+    .form-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: var(--tp-navy-900);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .form-hint {
+      text-transform: none;
+      letter-spacing: 0;
+      font-weight: 500;
+      color: var(--slate-500);
+      font-size: 0.75rem;
+    }
+
+    textarea,
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--slate-300);
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      color: var(--tp-navy-900);
+      background: #ffffff;
+      font-family: var(--font-body);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    textarea {
+      font-family: var(--font-mono);
+      font-size: 0.83rem;
+      min-height: 112px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    textarea:focus,
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--tp-orange-500);
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.2fr;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .meta-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--slate-100);
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.85rem;
+    }
+
+    thead th {
+      background: var(--tp-navy-900);
+      color: #ffffff;
+      font-family: var(--font-heading);
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 11px 13px;
+      border-bottom: 3px solid var(--tp-orange-500);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 10px 13px;
+      border-bottom: 1px solid var(--slate-200);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: var(--slate-50);
+    }
+
+    /* Visual Partition Diagram (TestPRO Number Line Style) */
+    .diagram-stage {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 20px 18px;
+      overflow-x: auto;
+    }
+
+    .empty-diagram {
+      text-align: center;
+      padding: 32px 18px;
+      border: 2px dashed var(--slate-300);
+      border-radius: var(--radius-md);
+      background: #ffffff;
+      color: var(--slate-600);
+      font-size: 0.86rem;
+    }
+
+    .ep-track-wrapper {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      min-width: 720px;
+      padding: 38px 12px 16px;
+    }
+
+    .ep-axis-line {
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      top: 76px;
+      height: 6px;
+      background: var(--tp-navy-900);
+      border-radius: 999px;
+      z-index: 1;
+    }
+
+    .ep-segment {
+      flex: 1;
+      min-width: 120px;
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .ep-rec-pill {
+      position: absolute;
+      top: -32px;
+      background: #fef08a;
+      color: var(--tp-navy-950);
+      border: 1.5px solid #eab308;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 6px;
+      box-shadow: 0 2px 6px rgba(11, 25, 44, 0.12);
+      white-space: nowrap;
+    }
+
+    .ep-bounds-row {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 6px;
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--tp-navy-900);
+      margin-bottom: 5px;
+    }
+
+    .ep-bar-block {
+      width: 100%;
+      height: 36px;
+      border-radius: 8px;
+      border: 2px solid var(--tp-navy-900);
+      box-shadow: 0 3px 8px rgba(11, 25, 44, 0.12);
+      transition: transform 0.15s ease;
+    }
+
+    .ep-segment:hover .ep-bar-block {
+      transform: translateY(-2px);
+    }
+
+    .ep-bar-block.valid {
+      background: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+      border-color: #14532d;
+    }
+
+    .ep-bar-block.invalid {
+      background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+      border-color: #7f1d1d;
+    }
+
+    .ep-id-label {
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--tp-navy-900);
+    }
+
+    .ep-type-sub {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .ep-type-sub.valid {
+      color: var(--emerald-600);
+    }
+
+    .ep-type-sub.invalid {
+      color: var(--rose-600);
+    }
+
+    .ep-gap {
+      width: 26px;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ep-step-tag {
+      position: absolute;
+      top: 52px;
+      background: var(--tp-navy-900);
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      white-space: nowrap;
+      border: 1px solid var(--tp-orange-500);
+    }
+
+    /* Badges & KPI Strip */
+    .kpi-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .kpi-badge {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 7px;
+      background: var(--slate-100);
+      border: 1px solid var(--slate-200);
+      color: var(--tp-navy-900);
+    }
+
+    .kpi-badge.valid {
+      background: var(--emerald-50);
+      color: var(--emerald-600);
+      border-color: var(--emerald-200);
+    }
+
+    .kpi-badge.invalid {
+      background: var(--rose-50);
+      color: var(--rose-600);
+      border-color: var(--rose-200);
+    }
+
+    .type-pill {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .type-pill.valid {
+      background: var(--emerald-50);
+      color: var(--emerald-600);
+      border: 1px solid var(--emerald-200);
+    }
+
+    .type-pill.invalid {
+      background: var(--rose-50);
+      color: var(--rose-600);
+      border: 1px solid var(--rose-200);
+    }
+
+    .rec-input {
+      max-width: 130px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      padding: 6px 9px;
+    }
+
+    /* Legend */
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      font-size: 0.77rem;
+      color: var(--slate-600);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .swatch {
+      width: 13px;
+      height: 13px;
+      border-radius: 4px;
+      display: inline-block;
+    }
+
+    /* BVA Segmented Toggle & Boundary Visual Track */
+    .segmented-toggle {
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 4px;
+      border-radius: var(--radius-md);
+      background: var(--slate-100);
+      border: 1px solid var(--slate-200);
+      gap: 4px;
+    }
+
+    .mode-btn {
+      padding: 7px 14px;
+      border-radius: 7px;
+      border: none;
+      font-family: var(--font-heading);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: var(--slate-600);
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .mode-btn.active {
+      background: var(--tp-navy-900);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(11, 25, 44, 0.18);
+    }
+
+    /* Compact Single-Line BVA Visual Track */
+    .bva-line-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      min-width: 680px;
+      padding: 26px 10px 24px;
+    }
+
+    .bva-line-axis {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      top: 50%;
+      height: 5px;
+      transform: translateY(-50%);
+      background: var(--tp-navy-900);
+      border-radius: 999px;
+      z-index: 1;
+    }
+
+    .bva-line-node {
+      position: relative;
+      z-index: 2;
+      flex: 1;
+      min-width: 78px;
+      max-width: 145px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1.5px solid var(--slate-300);
+      background: #ffffff;
+      box-shadow: 0 2px 6px rgba(11, 25, 44, 0.08);
+      transition: transform 0.15s ease;
+    }
+
+    .bva-line-node:hover {
+      transform: translateY(-2px);
+      z-index: 5;
+    }
+
+    .bva-line-node.valid {
+      border-color: #16a34a;
+      background: var(--emerald-50);
+    }
+
+    .bva-line-node.invalid {
+      border-color: #dc2626;
+      background: var(--rose-50);
+    }
+
+    .bva-line-node.exact-edge {
+      box-shadow: 0 0 0 2px var(--tp-orange-500), 0 3px 8px rgba(11, 25, 44, 0.12);
+    }
+
+    .bva-line-role {
+      position: absolute;
+      top: -21px;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: var(--slate-600);
+      white-space: nowrap;
+      background: var(--slate-100);
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--slate-200);
+    }
+
+    .bva-line-node.exact-edge .bva-line-role {
+      background: var(--tp-orange-50);
+      color: var(--tp-orange-600);
+      border-color: var(--tp-orange-500);
+    }
+
+    .bva-line-val {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--tp-navy-900);
+      white-space: nowrap;
+    }
+
+    .bva-line-part {
+      position: absolute;
+      bottom: -20px;
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .bva-line-node.valid .bva-line-part {
+      background: var(--emerald-600);
+      color: #ffffff;
+    }
+
+    .bva-line-node.invalid .bva-line-part {
+      background: var(--rose-600);
+      color: #ffffff;
+    }
+
+    .bva-line-sep {
+      position: relative;
+      z-index: 2;
+      width: 14px;
+      flex-shrink: 0;
+      display: flex;
+      justify-content: center;
+      color: var(--slate-400);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    .role-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--slate-100);
+      color: var(--tp-navy-900);
+      border: 1px solid var(--slate-300);
+    }
+
+    .role-badge.on-edge {
+      background: var(--tp-orange-50);
+      color: var(--tp-orange-600);
+      border-color: var(--tp-orange-500);
+    }
+
+    /* Domain Point Classification Badges (ON · OFF · IN · OUT) */
+    .dom-point-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      display: inline-block;
+    }
+
+    .dom-point-badge.on {
+      background: var(--tp-orange-50);
+      color: var(--tp-orange-600);
+      border: 1px solid var(--tp-orange-500);
+    }
+
+    .dom-point-badge.off {
+      background: var(--tp-blue-50);
+      color: var(--tp-blue-600);
+      border: 1px solid #bae6fd;
+    }
+
+    .dom-point-badge.in {
+      background: var(--emerald-50);
+      color: var(--emerald-600);
+      border: 1px solid var(--emerald-200);
+    }
+
+    .dom-point-badge.out {
+      background: var(--rose-50);
+      color: var(--rose-600);
+      border: 1px solid var(--rose-200);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--tp-navy-900);
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      border-left: 4px solid var(--tp-orange-500);
+      box-shadow: 0 10px 25px rgba(7, 17, 31, 0.28);
+      font-size: 0.85rem;
+      font-weight: 600;
+      z-index: 999;
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toast.show {
+      display: flex;
+    }
+
+    /* Footer */
+    footer {
+      background: var(--tp-navy-950);
+      color: var(--slate-300);
+      border-top: 3px solid var(--tp-orange-500);
+      padding: 15px 0;
+      font-size: 0.79rem;
+      margin-top: auto;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+  
+    .brand-logo-image { width: 176px; min-width: 150px; padding: 5px 8px; background: #ffffff; border-radius: 9px; box-shadow: 0 3px 10px rgba(0,0,0,.22); }
+    .brand-logo-image img { display: block; width: 100%; height: auto; }
+  
+/* QUEST standard header — aligned with State Transition Workbench */
+header { background:#fff !important; border-bottom:1px solid var(--line, #d9e1eb) !important; padding:14px 22px !important; display:flex; align-items:center; gap:14px; }
+header .container.header-inner { width:100%; display:flex; align-items:center; justify-content:space-between; gap:18px; }
+header .brand-group { display:flex; align-items:center; gap:14px; min-width:0; }
+header .brand-logo-image { display:flex; align-items:center; flex:0 0 auto; }
+header .brand-logo-image img { display:block; width:210px; max-width:32vw; height:auto; object-fit:contain; }
+header .header-titles, header .headcopy { border-left:1px solid var(--line, #d9e1eb); padding-left:15px; min-width:0; }
+header .header-titles h1, header .headcopy h1, header h1 { font-size:21px; line-height:1.25; margin:0; color:var(--navy, #17365d); }
+header .header-titles p, header .headcopy p, header p { margin:2px 0 0; color:var(--muted, #66758a); }
+header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:7px; }
+@media(max-width:760px){ header { padding:10px 12px !important; align-items:flex-start; } header .container.header-inner { flex-wrap:wrap; } header .brand-group { align-items:flex-start; } header .brand-logo-image img { width:125px; max-width:30vw; } header .header-titles, header .headcopy { padding-left:10px; } header .header-titles h1, header .headcopy h1, header h1 { font-size:18px; } header .header-actions { justify-content:flex-start; width:100%; padding-left:0; } }
+
+/* QUEST master header — matched to the State Transition page */
+.quest-master-header{background:#fff;border-bottom:1px solid var(--line,#d9e1eb);padding:14px 22px;display:flex;align-items:center;gap:14px;min-height:unset;box-sizing:border-box}
+.quest-master-header>.quest-master-logo{width:210px;max-width:32vw;height:auto;object-fit:contain;flex:0 0 auto;display:block}
+.quest-master-header>.quest-master-copy{border-left:1px solid var(--line,#d9e1eb);padding-left:15px;min-width:0;flex:1 1 auto}
+.quest-master-header .quest-master-copy h1{font-size:21px;line-height:1.25;margin:0;color:var(--navy,#17365d);font-weight:700}
+.quest-master-header .quest-master-copy p{margin:2px 0 0;color:var(--muted,#66758a);font-size:14px}
+.quest-master-header .header-actions,.quest-master-header .quest-master-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-left:auto}
+@media(max-width:760px){.quest-master-header{padding:10px 12px;gap:10px;flex-wrap:wrap}.quest-master-header>.quest-master-logo{width:125px;max-width:30vw}.quest-master-header>.quest-master-copy{padding-left:10px;flex:1 1 55%}.quest-master-header .quest-master-copy h1{font-size:18px}.quest-master-header .quest-master-copy p{font-size:12px}.quest-master-header .header-actions,.quest-master-header .quest-master-actions{width:100%;margin-left:0;justify-content:flex-start}}
+</style>
+<script defer="" src="../shared/testpro-export.js"></script>
+</head>
+<body>
+<!-- Unified TestPRO Header -->
+<header class="quest-master-header"><img alt="QUEST — Powered by TestPRO" class="quest-master-logo" src="../assets/quest-logo-v1.webp"/><div class="quest-master-copy"><h1>EP, BVA and Domain Testing</h1><p>Data-based Test Design Techniques</p></div><div class="quest-master-actions">
+<button class="btn btn-header" id="btnResetLab" type="button">Reset</button>
+<button class="btn btn-orange" id="btnSaveHtml" title="Download standalone offline HTML file" type="button">
+<svg fill="none" height="16" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24" width="16">
+<path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+          Save Tool (.html)
+        </button>
+</div></header>
+<!-- Navigation Tabs Bar (3 Tabs) -->
+<nav class="tabs-bar">
+<div class="container tabs-list">
+<button class="tab-btn active" data-tab="tabEp" type="button">
+<span>1. Equivalence Partitioning (EP)</span>
+<span class="tab-pill" id="pillEpCount">0 Partitions</span>
+</button>
+<button class="tab-btn" data-tab="tabBva" type="button">
+<span>2. Boundary Value Analysis (BVA)</span>
+<span class="tab-pill" id="pillBvaCount">0 Values</span>
+</button>
+<button class="tab-btn" data-tab="tabDomain" type="button">
+<span>3. Domain Testing</span>
+<span class="tab-pill" id="pillDomainCount">0 Points</span>
+</button>
+</div>
+</nav>
+<main class="container">
+<!-- ===================================================================== -->
+<!-- TAB 1: EQUIVALENCE PARTITIONING (EP) WORKBENCH                        -->
+<!-- ===================================================================== -->
+<section class="tab-panel active" id="tabEp">
+<!-- Step 1: Specification Input & Presets -->
+<div class="card">
+<div class="card-header">
+<div>
+<h2 class="card-title"><span class="step-num">1</span> Specification / Case Study Input</h2>
+<p class="card-subtitle">Paste a business rule or range specification, or load an example. The parser proposes valid and invalid partitions; review every extracted boundary and outcome before using the results.</p>
+</div>
+<div class="presets-bar" style="margin-bottom: 0;">
+<span style="font-size: 0.75rem; font-weight: 700; color: var(--slate-500); text-transform: uppercase;">Presets:</span>
+<button class="preset-chip" data-preset="shipping" type="button">Single-Dimension Preset</button>
+<button class="preset-chip" data-preset="baggage_multidim" type="button">Multi-Dimension Preset</button>
+</div>
+</div>
+<div>
+<label class="form-label" for="caseText">
+<span>Business Rules &amp; Range Specification</span>
+<span class="form-hint">Supports single &amp; multi-dimensional rules (e.g., <code>0 USD: 0.0 &lt; W ≤ 23.0 kg  72 USD: 23.0 &lt; W ≤ 32.0 kg</code>)</span>
+</label>
+<textarea id="caseText" placeholder="Example:
+0 USD: 0.0 &lt; W ≤ 23.0 kg  72 USD: 23.0 &lt; W ≤ 32.0 kg
+0 USD: 0 &lt; D ≤ 158 cm  100 USD: 158 &lt; D ≤ 203 cm"></textarea>
+</div>
+<div role="note" style="margin-top:10px;padding:10px 12px;border:1px solid #fde68a;border-left:4px solid #d97706;border-radius:8px;background:#fffbeb;color:#78350f;font-size:.8rem;">
+<strong>Review required:</strong> Automatic extraction is a starting point, not a requirements oracle. Verify inclusivity, gaps, overlaps, units, precision, invalid domains, and expected outcomes against the original requirement. Strict inequalities are converted using the selected discrete step (Δ); this engine does not model continuous real-number intervals.
+        </div>
+<div class="meta-grid">
+<div>
+<label class="form-label" for="inputVarName">
+<span>Input Variable Name</span>
+<span class="form-hint">e.g., Salary, Age, Weight</span>
+</label>
+<input id="inputVarName" placeholder="e.g., Salary" type="text"/>
+</div>
+<div>
+<label class="form-label" for="inputUnit">
+<span>Unit of Measurement</span>
+<span class="form-hint">Optional (USD, kg, yrs)</span>
+</label>
+<input id="inputUnit" placeholder="e.g., USD" type="text"/>
+</div>
+<div>
+<label class="form-label" for="inputStep">
+<span>Precision / Step</span>
+<span class="form-hint">Discrete input increment (Δ); use a domain-specific smallest step</span>
+</label>
+<select id="inputStep">
+<option selected="" value="1">Integer / Whole Number (Step = 1)</option>
+<option value="0.1">One Decimal Place (Step = 0.1)</option>
+<option value="0.5">Half Unit (Step = 0.5)</option>
+<option value="0.01">Two Decimal Places / Cents (Step = 0.01)</option>
+<option value="0.001">Three Decimal Places (Step = 0.001)</option>
+</select>
+</div>
+</div>
+<div class="action-row">
+<span style="font-size: 0.79rem; color: var(--slate-500);">
+            Tip: Extracted ranges automatically feed <strong>Tab 2 (BVA)</strong> and <strong>Tab 3 (Domain Testing)</strong>.
+          </span>
+<button class="btn btn-orange" id="btnAnalyzeCase" type="button">
+            Analyze Case &amp; Draw Partitions ↓
+          </button>
+</div>
+</div>
+<!-- Step 2: Extracted Valid Ranges Editor -->
+<div class="card">
+<div class="card-header">
+<div>
+<h2 class="card-title"><span class="step-num navy">2</span> Valid Equivalence Ranges Editor</h2>
+<p class="card-subtitle">Review, fine-tune, or manually add valid input intervals. Lower, gap, and upper invalid partitions are derived automatically.</p>
+</div>
+<button class="btn btn-outline" id="btnAddRule" type="button">+ Add Range</button>
+</div>
+<div id="dimensionSwitcherBar" style="display: none; margin: 12px 0; padding: 10px 14px; background: var(--tp-blue-50); border: 1px solid #bae6fd; border-left: 4px solid var(--tp-blue-600); border-radius: var(--radius-sm); align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+<div style="font-size: 0.8rem; font-weight: 700; color: var(--tp-navy-900);">
+<span style="color: var(--tp-blue-600);">Independent domain analysis:</span> Select a dimension to review and edit its valid equivalence ranges. EP, BVA, and Domain results below apply to the selected dimension only. Combined AND-rule cases evaluate all dimensions together.
+          </div>
+<div id="dimensionTabsList" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
+</div>
+<div aria-live="polite" id="activeDimensionEditorLabel" role="status" style="display:none;margin:0 0 10px;padding:8px 11px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:7px;color:#334155;font-size:.82rem;"></div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th style="width: 170px;">Min Value (Inclusive)</th>
+<th style="width: 170px;">Max Value (Inclusive)</th>
+<th>Expected Output / System Behavior</th>
+<th style="width: 85px; text-align: center;">Action</th>
+</tr>
+</thead>
+<tbody id="rulesEditorBody">
+<tr>
+<td colspan="4" style="text-align: center; color: var(--slate-500); padding: 14px;">
+                  No valid ranges extracted yet. Paste a case study above or click <strong>+ Add Range</strong>.
+                </td>
+</tr>
+</tbody>
+</table>
+</div>
+<div aria-live="polite" id="epValidationPanel" role="status" style="display:none;margin-top:12px;padding:11px 14px;border-radius:8px;font-size:.82rem;"></div>
+</div>
+<!-- Step 3: Visual Equivalence Partition Number Line -->
+<div class="card">
+<div class="card-header">
+<div>
+<h2 class="card-title"><span class="step-num">3</span> Visual Equivalence Partition Diagram</h2>
+<p class="card-subtitle">Interactive number-line representation displaying contiguous valid &amp; invalid partitions and recommended representative test values.</p>
+</div>
+<div class="legend-row">
+<span class="legend-item"><span class="swatch" style="background: #16a34a;"></span> Valid Partition</span>
+<span class="legend-item"><span class="swatch" style="background: #dc2626;"></span> Invalid Partition</span>
+<span class="legend-item"><span class="swatch" style="background: #fef08a; border: 1px solid #eab308;"></span> Recommended Test Value</span>
+</div>
+</div>
+<div class="diagram-stage" id="visualPartitionContainer">
+<div class="empty-diagram">
+            Paste a case study above and click <strong>Analyze Case &amp; Draw Partitions</strong> (or select one of the available presets) to render the visual partition bar.
+          </div>
+</div>
+</div>
+<!-- Step 4: Analytical Equivalence Partitioning Table -->
+<div class="card">
+<div class="card-header">
+<div>
+<h2 class="card-title"><span class="step-num navy">4</span> Equivalence Partitioning Test Table</h2>
+<p class="card-subtitle">One representative test value per partition (100% EP coverage). Edit any recommended value directly to update the diagram.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+<div class="kpi-strip" id="epKpiStrip"></div>
+<button class="btn btn-navy" id="btnCopyEpTable" type="button">Copy EP Summary</button>
+<button class="btn btn-outline" id="btnExportEpCsv" type="button">Export CSV</button>
+</div>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th style="width: 115px;">Partition ID</th>
+<th style="width: 110px;">Type</th>
+<th style="width: 220px;">Condition / Range</th>
+<th style="width: 165px;">Recommended Value</th>
+<th>Expected Output / Behavior</th>
+<th style="width: 85px; text-align: center;">Copy</th>
+</tr>
+</thead>
+<tbody id="epTableBody">
+<tr>
+<td colspan="6" style="text-align: center; color: var(--slate-500); padding: 20px;">
+                  No partitions generated yet. Analyze a case study above to populate the table.
+                </td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<!-- ===================================================================== -->
+<!-- TAB 2: BOUNDARY VALUE ANALYSIS (BVA) WORKBENCH                        -->
+<!-- ===================================================================== -->
+<section class="tab-panel" id="tabBva">
+<!-- Step 1: BVA Technique Mode & Synced Context -->
+<div class="card">
+<div class="card-header">
+<div>
+<h2 class="card-title"><span class="step-num">BVA</span> Boundary Value Analysis (BVA)</h2>
+<p class="card-subtitle">Automatically synced from your active Equivalence Partitions &amp; precision step in Tab 1. Toggle between <strong>2-Value BVA</strong> and <strong>3-Value BVA</strong>.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+<div aria-label="BVA Variant Mode" class="segmented-toggle" role="group">
+<button class="mode-btn active" data-bva-mode="2" id="btnBva2Val" type="button">2-Value BVA (Boundary + Adjacent Value)</button>
+<button class="mode-btn" data-bva-mode="3" id="btnBva3Val" type="button">3-Value BVA (Boundary &amp; Both Adjacent Values)</button>
+</div>
+<label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.79rem; font-weight: 700; color: var(--tp-navy-900); cursor: pointer; background: var(--slate-50); padding: 7px 11px; border-radius: var(--radius-sm); border: 1px solid var(--slate-200);">
+<input checked="" id="chkBvaDedupe" style="accent-color: var(--tp-orange-500); width: 15px; height: 15px;" type="checkbox"/>
+<span>Deduplicate Shared Values</span>
+</label>
+</div>
+</div>
+<div id="bvaContextBanner" style="background: var(--tp-orange-50); border: 1px solid var(--tp-orange-100); border-left: 4px solid var(--tp-orange-500); border-radius: var(--radius-sm); padding: 11px 14px; font-size: 0.83rem; color: var(--tp-navy-900);">
+<strong>2-Value BVA Rule:</strong> For each boundary edge of a valid partition, test the <strong>exact boundary value</strong> (<code>min</code>, <code>max</code>) and its <strong>adjacent neighbor</strong> just outside the partition (<code>min - step</code>, <code>max + step</code>).
+        </div>
+</div>
+<!-- Step 2: Visual Boundary Neighborhood Diagram -->
+<div class="card">
+<div class="card-header">
+<div>
+<h2 class="card-title"><span class="step-num navy">2</span> Visual Boundary Number Line</h2>
+<p class="card-subtitle">Compact single-line view of all boundary points (<code>step = Δ</code>) ordered left-to-right and color-coded by partition validity.</p>
+</div>
+<div class="legend-row">
+<span class="legend-item"><span class="swatch" style="background: #16a34a;"></span> Valid Boundary Point</span>
+<span class="legend-item"><span class="swatch" style="background: #dc2626;"></span> Invalid Boundary Point</span>
+<span class="legend-item"><span class="swatch" style="background: #ffffff; border: 2px solid var(--tp-orange-500);"></span> Exact Partition Edge</span>
+</div>
+</div>
+<div class="diagram-stage" id="bvaVisualContainer">
+<div class="empty-diagram">
+            Analyze a case study in <strong>Tab 1 (Equivalence Partitioning)</strong> first — your boundary neighborhoods will render here automatically.
+          </div>
+</div>
+</div>
+<!-- Step 3: Analytical BVA Test Values Table -->
+<div class="card">
+<div class="card-header">
+<div>
+<h2 class="card-title"><span class="step-num">3</span> Boundary Value Analysis Test Table</h2>
+<p class="card-subtitle">Complete BVA test cases traced back to their exact Equivalence Partition IDs, boundary roles, and expected system behaviors.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+<div class="kpi-strip" id="bvaKpiStrip"></div>
+<button class="btn btn-navy" id="btnCopyBvaTable" type="button">Copy BVA Summary</button>
+<button class="btn btn-outline" id="btnExportBvaCsv" type="button">Export CSV</button>
+</div>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th style="width: 95px;">BVA ID</th>
+<th style="width: 145px;">Test Value</th>
+<th style="width: 155px;">Boundary Role</th>
+<th style="width: 120px;">Partition ID</th>
+<th style="width: 105px;">Validity</th>
+<th>Expected Output / Behavior</th>
+<th style="width: 85px; text-align: center;">Copy</th>
+</tr>
+</thead>
+<tbody id="bvaTableBody">
+<tr>
+<td colspan="7" style="text-align: center; color: var(--slate-500); padding: 20px;">
+                  No boundary values generated yet. Analyze a case study in Tab 1 to populate BVA test cases.
+                </td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<!-- ===================================================================== -->
+<!-- TAB 3: DOMAIN TESTING WORKBENCH (1x1 & Nx1 COVERAGE)                  -->
+<!-- ===================================================================== -->
+<section class="tab-panel" id="tabDomain">
+<!-- Step 1: Domain Coverage Method & Synced Context -->
+<div class="card">
+<div class="card-header">
+<div>
+<h2 class="card-title"><span class="step-num">DOM</span> Domain Testing</h2>
+<p class="card-subtitle">Automatically synced from your active domain intervals &amp; precision step in Tab 1. Toggle between <strong>Simplified Domain Coverage</strong> and <strong>Reliable Domain Coverage</strong>.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+<div aria-label="Domain Coverage Method" class="segmented-toggle" role="group">
+<button class="mode-btn active" data-dom-mode="1x1" id="btnDom1x1" type="button">Simplified Domain Coverage</button>
+<button class="mode-btn" data-dom-mode="Nx1" id="btnDomNx1" type="button">Reliable Domain Coverage</button>
+</div>
+<label style="display: inline-flex; align-items: center; gap: 6px; font-size: 0.79rem; font-weight: 700; color: var(--tp-navy-900); cursor: pointer; background: var(--slate-50); padding: 7px 11px; border-radius: var(--radius-sm); border: 1px solid var(--slate-200);">
+<input checked="" id="chkDomDedupe" style="accent-color: var(--tp-orange-500); width: 15px; height: 15px;" type="checkbox"/>
+<span>Deduplicate Shared Points</span>
+</label>
+</div>
+</div>
+<div id="domContextBanner" style="background: var(--tp-orange-50); border: 1px solid var(--tp-orange-100); border-left: 4px solid var(--tp-orange-500); border-radius: var(--radius-sm); padding: 11px 14px; font-size: 0.83rem; color: var(--tp-navy-900);">
+<strong>Simplified Domain Coverage:</strong> Tests each domain boundary independently using <strong>1 ON point</strong> (on the boundary) and <strong>1 OFF point</strong> (adjacent step outside the boundary), plus representative <strong>IN</strong> and <strong>OUT</strong> interior domain points.
+        </div>
+</div>
+<!-- Step 2: Visual Domain Points Matrix Table -->
+<div class="card">
+<div class="card-header">
+<div>
+<h2 class="card-title"><span class="step-num navy">2</span> Visual Domain Matrix Table (ON · OFF · IN · OUT)</h2>
+<p class="card-subtitle">Partition-by-partition visual matrix mapping each valid and invalid domain interval to its exact <strong>OUT</strong>, <strong>OFF</strong>, <strong>ON</strong>, and <strong>IN</strong> test points.</p>
+</div>
+<div class="legend-row">
+<span class="legend-item"><span class="swatch" style="background: #f97316;"></span> ON (Boundary)</span>
+<span class="legend-item"><span class="swatch" style="background: #0284c7;"></span> OFF (Adjacent Neighbor)</span>
+<span class="legend-item"><span class="swatch" style="background: #16a34a;"></span> IN (Valid Interior)</span>
+<span class="legend-item"><span class="swatch" style="background: #dc2626;"></span> OUT (Invalid Exterior)</span>
+</div>
+</div>
+<div class="diagram-stage" id="domVisualContainer">
+<div class="empty-diagram">
+            Analyze a case study in <strong>Tab 1 (Equivalence Partitioning)</strong> first — your domain ON, OFF, IN, and OUT matrix table will render here automatically.
+          </div>
+</div>
+</div>
+<!-- Step 3: Analytical Domain Testing Table -->
+<div class="card">
+<div class="card-header">
+<div>
+<h2 class="card-title"><span class="step-num">3</span> Domain Testing Test Cases Table</h2>
+<p class="card-subtitle">Complete Domain Testing suite classified by <strong>ON, OFF, IN, and OUT</strong> roles, boundary relation, and expected system behavior.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
+<div class="kpi-strip" id="domKpiStrip"></div>
+<button class="btn btn-navy" id="btnCopyDomTable" type="button">Copy Domain Summary</button>
+<button class="btn btn-outline" id="btnExportDomCsv" type="button">Export CSV</button>
+</div>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th style="min-width: 220px;">EP Case</th>
+<th style="width: 95px;">DOM ID</th>
+<th style="width: 145px;">Test Value</th>
+<th style="width: 105px;">Point Type</th>
+<th style="width: 195px;">Domain / Boundary Role</th>
+<th style="width: 100px;">Validity</th>
+<th>Expected Output / Behavior</th>
+<th style="width: 85px; text-align: center;">Copy</th>
+</tr>
+</thead>
+<tbody id="domTableBody">
+<tr>
+<td colspan="8" style="text-align: center; color: var(--slate-500); padding: 20px;">
+                  No domain test cases generated yet. Analyze a case study in Tab 1 to populate Domain Testing cases.
+                </td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section class="card" id="andRuleResults" style="display:none; margin: 0 auto 28px;">
+<div class="card-header">
+<div>
+<h2 class="card-title">Combined AND-Condition Test Cases</h2>
+<p class="card-subtitle">Boundary-focused values are combined across the parsed dimensions. The expected result is evaluated against the complete conjunction.</p>
+</div>
+<span class="tab-pill" id="andRuleCount">0 Cases</span>
+</div>
+<div class="role-note" style="margin:0 0 12px;padding:10px 12px;border:1px solid #bae6fd;border-radius:8px;background:#f0f9ff;color:#0c4a6e;font-size:.82rem;">
+<strong>Rule:</strong> The combined condition passes only when every parsed condition is satisfied. Any failed condition makes the overall AND expression false.
+      </div>
+<div class="table-wrap">
+<table>
+<thead id="andRuleCasesHead"><tr><th>Test ID</th><th>Input values</th><th>Individual conditions</th><th>Overall AND result</th></tr></thead>
+<tbody id="andRuleCasesBody"></tbody>
+</table>
+</div>
+</section>
+</main>
+<div class="toast" id="toast" role="status">
+<span style="color: var(--tp-orange-500); font-weight: 800;">✓</span>
+<span id="toastMsg">Updated</span>
+</div>
+<footer>
+<div class="container footer-inner">
+<div>
+<strong style="color: #ffffff; font-family: var(--font-heading);">Test<span style="color: var(--tp-orange-500);">PRO</span></strong> for Software Testing Services | <strong style="color: #ffffff;">Samer Desouky</strong> · <span style="color: var(--tp-orange-500);">www.testproeg.com</span>
+</div>
+<div>
+        TestPRO Data-based Techniques (EP, BVA and Domain Testing)
+      </div>
+</div>
+</footer>
+<script>
+    (function () {
+      'use strict';
+
+      /* ===================================================================== */
+      /* PRESET CASE STUDIES (2 CASES)                                         */
+      /* ===================================================================== */
+      const PRESETS = {
+        shipping: {
+          varName: 'Weight', unit: 'kg', step: 0.1,
+          text: `From 0.1 kg to 5.0 kg -> Standard Shipping ($5)
+Over 5.0 kg up to 20.0 kg -> Heavy Parcel ($15)
+From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
+        },
+        baggage_multidim: {
+          varName: 'W', unit: 'kg', step: 0.1,
+          text: `0 USD: 0.0 < W <= 23.0 kg 72 USD: 23.0 < W <= 32.0 kg
+0 USD: 0 < D <= 158 cm 100 USD: 158 < D <= 203 cm`
+        }
+      };
+
+      const state = {
+        varName: '',
+        unit: '',
+        step: 1,
+        dimensions: [],
+        activeDimIndex: 0,
+        rules: [],
+        partitions: [],
+        bvaMode: 2,
+        bvaDedupe: true,
+        bvaCases: [],
+        bvaClusters: [],
+        domMode: '1x1',
+        domDedupe: true,
+        domCases: [],
+        andRuleCases: [],
+        validation: { errors: [], warnings: [] }
+      };
+
+      function normalizeUnicodeMath(str) {
+        if (!str) return '';
+        return String(str)
+          .normalize('NFKC')
+          .replace(/[\u2212\u2013\u2014]/g, '-')
+          .replace(/≤/g, '<=')
+          .replace(/≥/g, '>=');
+      }
+
+      function escapeHtml(str) {
+        return String(str === null || str === undefined ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        const msgEl = document.getElementById('toastMsg');
+        if (!el || !msgEl) return;
+        msgEl.textContent = msg;
+        el.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+      }
+
+      function syncStepDropdown(stepVal) {
+        const sel = document.getElementById('inputStep');
+        if (!sel) return;
+        const target = String(stepVal);
+        const exists = Array.from(sel.options).some(opt => opt.value === target);
+        if (!exists) {
+          const opt = document.createElement('option');
+          opt.value = target;
+          opt.textContent = `Custom Step (Step = ${target})`;
+          sel.appendChild(opt);
+        }
+        sel.value = target;
+      }
+
+      function getDecimals(step) {
+        const s = String(step || 1);
+        if (s.includes('e-')) return Number(s.split('e-')[1]) || 0;
+        return s.includes('.') ? s.split('.')[1].length : 0;
+      }
+
+      function snapToStep(val, step) {
+        if (val === null || val === undefined || Number.isNaN(val)) return val;
+        const s = Number(step) || 1;
+        const dec = getDecimals(s);
+        const snapped = Math.round(val / s) * s;
+        return Number(snapped.toFixed(Math.max(dec, 4)));
+      }
+
+      function addStep(val, deltaSteps, step) {
+        const s = Number(step) || 1;
+        const dec = getDecimals(s);
+        const res = Number(val) + deltaSteps * s;
+        return Number(res.toFixed(Math.max(dec, 4)));
+      }
+
+      function formatVal(num, unit, step) {
+        if (num === null || num === undefined || Number.isNaN(num)) return '∞';
+        const dec = getDecimals(step);
+        const formatted = Number(num).toLocaleString('en-US', {
+          minimumFractionDigits: dec,
+          maximumFractionDigits: dec
+        });
+        return unit ? `${formatted} ${unit}` : formatted;
+      }
+
+      function inferPrecisionStep(rawText, fallbackStep) {
+        const lower = String(rawText || '').toLowerCase();
+        if (/nearest whole|whole pound|whole dollar|integer|whole number/.test(lower)) return 1;
+        if (/cents|two decimal|0\.01|hundredth/.test(lower)) return 0.01;
+        if (/one decimal|0\.1|tenth/.test(lower)) return 0.1;
+        if (/0\.001|three decimal|thousandth/.test(lower)) return 0.001;
+
+        const decMatches = [...String(rawText || '').matchAll(/-?\d[\d,]*\.(\d+)/g)];
+        if (decMatches.length > 0) {
+          const maxDec = Math.min(4, Math.max(...decMatches.map(m => m[1].length)));
+          if (maxDec >= 3) return 0.001;
+          if (maxDec === 2) return 0.01;
+          if (maxDec === 1) return 0.1;
+        }
+        return fallbackStep || 1;
+      }
+
+      /* ===================================================================== */
+      /* SMART MULTI-DIMENSIONAL & RELATIONAL SPECIFICATION PARSER             */
+      /* ===================================================================== */
+      function parseCaseStudyText(rawText, currentStep) {
+        const cleanText = normalizeUnicodeMath(rawText);
+        const lower = cleanText.toLowerCase();
+        const detectedStep = inferPrecisionStep(cleanText, currentStep);
+        const metaUpdates = { step: detectedStep };
+
+        // Structured natural-language dimension parser. Each line/paragraph is treated as
+        // a candidate dimension; bounds joined by AND stay within that dimension.
+        // Example: "Age Must be at least 21 years old and less than 60 years old
+        // (Input precision: integer years, step = 1)".
+        const structuredDimensions = [];
+        const sourceLines = cleanText.split(/\n|\r|\.(?=\s*[A-Z])/).map(x => x.trim()).filter(Boolean);
+        for (const line of sourceLines) {
+          const head = line.match(/^([A-Za-z][A-Za-z0-9_ -]{0,55}?)\s+(?:must\s+be|should\s+be|is\s+required\s+to\s+be|needs\s+to\s+be)\s+(.+)$/i);
+          if (!head) continue;
+          const varName = head[1].trim().replace(/[_]+/g, ' ');
+          const body = head[2];
+          const precisionMatch = line.match(/input\s+precision\s*:\s*([^,;)]+)(?:,\s*step\s*=\s*([0-9]+(?:\.[0-9]+)?))?/i)
+            || line.match(/precision\s*:\s*([^,;)]+)(?:,\s*step\s*=\s*([0-9]+(?:\.[0-9]+)?))?/i);
+          let step = precisionMatch && precisionMatch[2] ? Number(precisionMatch[2]) : inferPrecisionStep(line, currentStep);
+          if (/integer|whole\s+years?|whole\s+number/i.test(precisionMatch?.[1] || '')) step = 1;
+          if (!(step > 0) || !Number.isFinite(step)) step = currentStep || 1;
+          const unitMatch = (precisionMatch?.[1] || '').match(/%|\b(?:years?|months?|days?|percent(?:age)?|bar|kg|°?c)\b/i)
+            || body.match(/%|\b(?:years?|months?|days?|percent(?:age)?|bar|kg|°?c)\b/i);
+          let unit = unitMatch ? unitMatch[0] : '';
+          if (/^percent/i.test(unit)) unit = '%';
+          if (/^c$/i.test(unit)) unit = '°C';
+          const bounds = [];
+          const opPattern = /(greater\s+than\s+or\s+equal\s+to|greater\s+than|more\s+than|at\s+least|no\s+less\s+than|less\s+than\s+or\s+equal\s+to|less\s+than|at\s+most|up\s+to|no\s+more\s+than|>=|<=|≥|≤|>|<)\s*(-?\d[\d,]*(?:\.\d+)?)/gi;
+          for (const m of body.matchAll(opPattern)) {
+            const phrase = m[1].toLowerCase().replace(/\s+/g, ' ');
+            const value = Number(m[2].replace(/,/g, ''));
+            const inclusiveLower = ['at least','no less than','greater than or equal to','>=','≥'].includes(phrase);
+            const strictLower = ['greater than','more than','>'].includes(phrase);
+            const inclusiveUpper = ['at most','up to','no more than','less than or equal to','<=','≤'].includes(phrase);
+            const strictUpper = ['less than','<'].includes(phrase);
+            if (inclusiveLower || strictLower) bounds.push({side:'lower', value, inclusive:inclusiveLower});
+            if (inclusiveUpper || strictUpper) bounds.push({side:'upper', value, inclusive:inclusiveUpper});
+          }
+          if (!bounds.length) continue;
+          const lowerBound = bounds.filter(b=>b.side==='lower').sort((a,b)=>b.value-a.value)[0];
+          const upperBound = bounds.filter(b=>b.side==='upper').sort((a,b)=>a.value-b.value)[0];
+          let min = lowerBound ? (lowerBound.inclusive ? lowerBound.value : addStep(lowerBound.value,1,step)) : null;
+          let max = upperBound ? (upperBound.inclusive ? upperBound.value : addStep(upperBound.value,-1,step)) : null;
+          if (min !== null) min = Number(min.toFixed(getDecimals(step)));
+          if (max !== null) max = Number(max.toFixed(getDecimals(step)));
+          if (min !== null && max !== null && min > max) {
+            structuredDimensions.push({parseError:`Invalid or empty range for ${varName}: minimum ${min} exceeds maximum ${max}.`});
+            continue;
+          }
+          const conditionText = `${varName}: ${body.replace(/\([^)]*input\s+precision[^)]*\)/ig,'').trim()}`;
+          structuredDimensions.push({varName, unit, step, rules:[{min,max,output:`Condition satisfied: ${conditionText}`}], predicate:{operator:'between',threshold:[min,max],step,source:line}});
+        }
+        if (structuredDimensions.length >= 2) {
+          const errors = structuredDimensions.filter(d=>d.parseError).map(d=>d.parseError);
+          if (errors.length) return {rules:[],dimensions:[],metaUpdates,andRule:null,parseError:errors.join('; ')};
+          const conditions = structuredDimensions.map(d=>({varName:d.varName,unit:d.unit,operator:'between',threshold:[d.rules[0].min,d.rules[0].max],step:d.step,source:d.predicate.source}));
+          const first = structuredDimensions[0];
+          metaUpdates.varName=first.varName; metaUpdates.unit=first.unit; metaUpdates.step=first.step;
+          return {rules:first.rules,dimensions:structuredDimensions,metaUpdates,andRule:{conditions,expression:conditions.map(c=>c.source).join(' AND ')}};
+        }
+
+        // Generic conjunction parser: supports independent numeric dimensions joined by AND.
+        // Example: Monthly_Salary > 10,000 EGP AND Credit_Score >= 650.
+        const expressionText = cleanText.replace(/(?:assume\s+)?[A-Za-z][A-Za-z0-9_ ]*?\s+precision\s+(?:is|=)\s*\d+(?:\.\d+)?\s*[A-Za-z%$€£]*/gi, ' ');
+        const andParts = expressionText.split(/\s+AND\s+(?!up\s+to\b|at\s+most\b|not\s+more\s+than\b|or\s+less\b)/i).map(x => x.trim().replace(/^\(+|\)+$/g, '').trim()).filter(Boolean);
+        if (andParts.length >= 2) {
+          const precisionLines = [...cleanText.matchAll(/(?:assume\s+)?([A-Za-z][A-Za-z0-9_ ]*?)\s+precision\s+(?:is|=)\s*(\d+(?:\.\d+)?)\s*([A-Za-z%$€£]+)?/gi)];
+          const dimensions = [];
+          const conditions = [];
+          for (const part of andParts) {
+            // Remove introductory prose so labels such as "A banking rule is defined as:" or
+            // "Water valve opens when" do not become part of the input variable name.
+            const expressionPart = part.replace(/^.*(?:defined\s+as|when|if)\s*:?\s*/i, '').replace(/^[\s(:]+|[\s).;]+$/g, '');
+            let m = expressionPart.match(/(-?\d[\d,]*(?:\.\d+)?)\s*(<=|<)\s*([A-Za-z][A-Za-z0-9_ ]*?)\s*(<=|<)\s*(-?\d[\d,]*(?:\.\d+)?)/);
+            let varName, min, max, operator, threshold, unit = '';
+            if (m) {
+              const low = Number(m[1].replace(/,/g,''));
+              const high = Number(m[5].replace(/,/g,''));
+              varName = m[3].trim().replace(/_/g,' ');
+              min = m[2] === '<' ? null : low;
+              max = m[4] === '<' ? null : high;
+              if (m[2] === '<') min = low;
+              if (m[4] === '<') max = high;
+              operator = 'between'; threshold = [low,high];
+            } else {
+              // Supports symbolic operators and common verbal forms (greater than, at least, etc.).
+              m = expressionPart.match(/^([A-Za-z][A-Za-z0-9_ ]*?)\s*(>=|>|<=|<|=|greater than or equal to|at least|more than|greater than|above|over|less than or equal to|at most|less than|below|under|equals?)\s*(-?\d[\d,]*(?:\.\d+)?)\s*([A-Za-z%$€£]+)?$/i);
+              if (!m) { dimensions.push({ parseError: `Could not parse condition: ${part}` }); continue; }
+              varName = m[1].trim().replace(/_/g,' ');
+              const opText = m[2].toLowerCase();
+              operator = ({'greater than or equal to':'>=','at least':'>=','more than':'>','greater than':'>','above':'>','over':'>','less than or equal to':'<=','at most':'<=','less than':'<','below':'<','under':'<','equals':'=','equal':'='})[opText] || opText;
+              threshold = Number(m[3].replace(/,/g,'')); unit = m[4] || '';
+              min = (operator === '>=' || operator === '>') ? threshold : null;
+              max = (operator === '<=' || operator === '<') ? threshold : null;
+            }
+            const norm = varName.toLowerCase().replace(/[_\s]+/g,' ').trim();
+            const precision = precisionLines.find(x => {
+              const pName = x[1].toLowerCase().replace(/[_\s]+/g,' ').trim();
+              return pName === norm || norm.includes(pName) || pName.includes(norm) ||
+                pName.split(' ').some(w => w.length > 3 && norm.split(' ').includes(w));
+            });
+            let step = precision ? Number(precision[2]) : inferPrecisionStep(part, currentStep);
+            if (!precision && operator === '>' && Number.isInteger(threshold)) step = 1;
+            if (!precision && operator === '>=' && Number.isInteger(threshold)) step = 1;
+            if (operator === '>') min = Number((threshold + step).toFixed(getDecimals(step)));
+            if (operator === '<') max = Number((threshold - step).toFixed(getDecimals(step)));
+            if (operator === '=') { min = threshold; max = threshold; }
+            if (operator === 'between') {
+              if (part.match(/\b\d[\d,]*(?:\.\d+)?\s*<\s*[A-Za-z]/)) min = Number((threshold[0] + step).toFixed(getDecimals(step)));
+              if (part.match(/[A-Za-z][A-Za-z0-9_]*\s*<\s*\d/)) max = Number((threshold[1] - step).toFixed(getDecimals(step)));
+            }
+            const unitMatch = expressionPart.match(/(?:\d[\d,]*(?:\.\d+)?)\s*([A-Za-z%$€£]+)\s*$/);
+            if (!unit && unitMatch) unit = unitMatch[1] === 'C' ? '°C' : unitMatch[1];
+            const output = `Condition satisfied: ${part}`;
+            const rules = [{ min, max, output }];
+            dimensions.push({ varName, unit, step, rules, predicate: { operator, threshold, step, source: part } });
+            conditions.push({ varName, unit, operator, threshold, step, source: part });
+          }
+          if (dimensions.some(d => d.parseError)) {
+            const errors = dimensions.filter(d => d.parseError).map(d => d.parseError);
+            return { rules: [], dimensions: [], metaUpdates, andRule: null, parseError: errors.join('; ') };
+          }
+          if (dimensions.length >= 2 && conditions.length === andParts.length) {
+            const firstDim = dimensions[0];
+            metaUpdates.varName = firstDim.varName; metaUpdates.unit = firstDim.unit; metaUpdates.step = firstDim.step;
+            return { rules: firstDim.rules, dimensions, metaUpdates, andRule: { conditions, expression: andParts.join(' AND ') } };
+          }
+        }
+
+        // 1. Check for Progressive Tax Bracket Pattern ("has X tax free ... next Y at Z% ... any further at W%")
+        const freeMatch = cleanText.match(/([\d,]+(?:\.\d+)?)\s*(USD|EUR|GBP|EGP|\$)?\s*(?:of\s+salary\s+)?tax[\s-]*free/i);
+        const nextMatches = [...cleanText.matchAll(/next\s+([\d,]+(?:\.\d+)?)\s*(USD|EUR|GBP|EGP|\$)?\s*(?:is\s+)?taxed\s+at\s+([\d.]+%)/gi)];
+        if (freeMatch && nextMatches.length > 0) {
+          const freeLimit = parseFloat(freeMatch[1].replace(/,/g, ''));
+          const unit = freeMatch[2] || nextMatches[0][2] || 'USD';
+          const rules = [];
+          rules.push({
+            min: 0,
+            max: freeLimit,
+            output: `System accepts value; 0% tax applied (Tax-free up to ${freeLimit.toLocaleString()} ${unit})`
+          });
+          let cursor = freeLimit;
+          nextMatches.forEach(m => {
+            const span = parseFloat(m[1].replace(/,/g, ''));
+            const rate = m[3];
+            const minVal = addStep(cursor, 1, detectedStep);
+            const maxVal = Number((cursor + span).toFixed(getDecimals(detectedStep)));
+            rules.push({
+              min: minVal,
+              max: maxVal,
+              output: `System accepts value; ${rate} tax applied on portion over ${cursor.toLocaleString()} ${unit}`
+            });
+            cursor = maxVal;
+          });
+          const furtherMatch = cleanText.match(/(?:any\s+further|remaining|excess|above\s+that)[^.%\n]*?([\d.]+%)/i);
+          if (furtherMatch) {
+            rules.push({
+              min: addStep(cursor, 1, detectedStep),
+              max: null,
+              output: `System accepts value; ${furtherMatch[1]} tax applied on amount over ${cursor.toLocaleString()} ${unit}`
+            });
+          }
+          metaUpdates.varName = 'Salary';
+          metaUpdates.unit = unit;
+          return {
+            rules,
+            dimensions: [{ varName: 'Salary', unit, step: detectedStep, rules }],
+            metaUpdates
+          };
+        }
+
+        // 2. Check for Multi-Dimensional or Inline Relational Expressions (e.g., "0 USD: 0.0 < W <= 23.0 kg 72 USD: 23.0 < W <= 32.0 kg")
+        const inlineRelRegex = /(?:([^:\n;]+?)\s*:\s*)?(-?\d[\d,]*(?:\.\d+)?)\s*(<=|<|>=|>)\s*([A-Za-z][A-Za-z0-9_]*)\s*(<=|<|>=|>)\s*(-?\d[\d,]*(?:\.\d+)?)(?:\s*([A-Za-z%$€£]+))?/g;
+        const inlineMatches = [...cleanText.matchAll(inlineRelRegex)];
+        if (inlineMatches.length > 0) {
+          const dimMap = new Map();
+          inlineMatches.forEach(m => {
+            let label = (m[1] || '').trim();
+            // Strip any trailing clause from previous match if colon wasn't used cleanly
+            if (label.length > 45) {
+              const tailMatch = label.match(/([^\s]+(?:\s+[^\s]+){0,3})$/);
+              if (tailMatch) label = tailMatch[1];
+            }
+            const lowNum = parseFloat(m[2].replace(/,/g, ''));
+            const op1 = m[3];
+            const varSym = m[4];
+            const op2 = m[5];
+            const highNum = parseFloat(m[6].replace(/,/g, ''));
+            let unitStr = (m[7] || '').trim();
+            if (unitStr.toLowerCase() === 'k') unitStr = 'kg';
+
+            let minVal;
+            let maxVal;
+            if (['<', '<='].includes(op1) && ['<', '<='].includes(op2)) {
+              // Ascending: lower < / <= variable < / <= upper.
+              minVal = op1 === '<' ? addStep(lowNum, 1, detectedStep) : lowNum;
+              maxVal = op2 === '<' ? addStep(highNum, -1, detectedStep) : highNum;
+            } else if (['>', '>='].includes(op1) && ['>', '>='].includes(op2)) {
+              // Descending: upper > / >= variable > / >= lower.
+              minVal = op2 === '>' ? addStep(highNum, 1, detectedStep) : highNum;
+              maxVal = op1 === '>' ? addStep(lowNum, -1, detectedStep) : lowNum;
+            } else {
+              return; // Mixed-direction chained expressions are not a single interval.
+            }
+
+            if (!dimMap.has(varSym)) {
+              dimMap.set(varSym, {
+                varName: varSym,
+                unit: unitStr,
+                step: detectedStep,
+                rules: []
+              });
+            }
+            const dimEntry = dimMap.get(varSym);
+            if (unitStr && (!dimEntry.unit || unitStr.length > dimEntry.unit.length)) {
+              dimEntry.unit = unitStr;
+            }
+            dimEntry.rules.push({
+              min: minVal,
+              max: maxVal,
+              output: label ? `Fee / Outcome: ${label}` : `Valid ${varSym} (${minVal} to ${maxVal}${unitStr ? ' ' + unitStr : ''})`
+            });
+          });
+
+          const dimensions = Array.from(dimMap.values());
+          const firstDim = dimensions[0];
+          metaUpdates.varName = firstDim.varName;
+          metaUpdates.unit = firstDim.unit;
+          return {
+            rules: firstDim.rules,
+            dimensions,
+            metaUpdates
+          };
+        }
+
+        // 3. General Line / Sentence Parser (From..to, Relational Operators, Natural Language)
+        const rules = [];
+        // Infer variable & unit hints
+        if (/\bsalary\b|\bincome\b/i.test(lower)) metaUpdates.varName = 'Salary';
+        else if (/\bweight\b|\bparcel\b|\bkg\b/i.test(lower)) metaUpdates.varName = 'Weight';
+        else if (/\bspeed\b|\bkm\/h\b|\bmph\b/i.test(lower)) metaUpdates.varName = 'Speed';
+        else if (/\bage\b|\byears\b|\byrs\b/i.test(lower)) metaUpdates.varName = 'Age';
+        else if (/\bquestion\b|\bmark\b|\bscore\b/i.test(lower)) metaUpdates.varName = 'Score';
+        else if (/\border\s+total\b/i.test(lower)) metaUpdates.varName = 'Order Total';
+        else if (/\bticket\b|\bprice\b|\bamount\b/i.test(lower)) metaUpdates.varName = 'Amount';
+
+        const unitMatch = cleanText.match(/\b(USD|EUR|GBP|EGP|kg|km\/h|mph|cm|mm|yrs|years|questions|marks|%)\b/i);
+        if (unitMatch) metaUpdates.unit = unitMatch[1];
+
+        // Check Exam / Threshold Cap Pattern ("exam with 40 questions ... at least 25 ... 32 or above")
+        const totalCapMatch = cleanText.match(/(?:exam\s+with|out\s+of|maximum\s+(?:of|is))\s+(\d+)\s+(questions|marks|points)/i);
+        if (totalCapMatch) {
+          const cap = parseInt(totalCapMatch[1], 10);
+          const unitWord = totalCapMatch[2];
+          const thresholds = [];
+          const sentenceParts = cleanText.split(/(?<=[.!?])\s+|\n+/);
+          sentenceParts.forEach(sent => {
+            const numM = sent.match(/(?:at\s+least|minimum\s+of|mark\s+of|score\s+of|>=|≥)\s*(\d+)|\b(\d+)\s+(?:or\s+above|or\s+more|and\s+above)/i);
+            if (numM && !/exam\s+with/i.test(sent)) {
+              const val = parseInt(numM[1] || numM[2], 10);
+              let label = 'Pass';
+              if (/distinction/i.test(sent)) label = 'Distinction';
+              else if (/merit/i.test(sent)) label = 'Merit';
+              else if (/pass/i.test(sent)) label = 'Pass';
+              thresholds.push({ min: val, output: label });
+            }
+          });
+          if (thresholds.length > 0) {
+            thresholds.sort((a, b) => a.min - b.min);
+            if (thresholds[0].min > 0) {
+              rules.push({ min: 0, max: thresholds[0].min - 1, output: 'Fail' });
+            }
+            for (let i = 0; i < thresholds.length; i++) {
+              const maxVal = i + 1 < thresholds.length ? thresholds[i + 1].min - 1 : cap;
+              rules.push({ min: thresholds[i].min, max: maxVal, output: thresholds[i].output });
+            }
+            metaUpdates.varName = 'Correct Answers';
+            metaUpdates.unit = unitWord;
+            return {
+              rules,
+              dimensions: [{ varName: 'Correct Answers', unit: unitWord, step: 1, rules }],
+              metaUpdates
+            };
+          }
+        }
+
+        // Split into candidate lines/sentences
+        const segments = cleanText
+          .split(/\n+|;\s*|(?<=[.!?])\s+(?=[A-Z0-9"'])/)
+          .map(s => s.replace(/^[\s\-*•\d.)]+/, '').trim())
+          .filter(Boolean);
+
+        const nonNegativeDomain = /\b(speed|weight|salary|income|age|question|mark|score|ticket|price|km\/h|kg|usd|egp)\b/i.test(lower);
+
+        for (const seg of segments) {
+          let condPart = seg;
+          let outPart = '';
+
+          // Natural-language rule form: "If order total is more than 50 and up to 200 then free shipment".
+          // Keep the interval's AND connector inside one dimension; extract the outcome separately.
+          const thenMatch = condPart.match(/^if\s+(.+?)\s+then\s+(.+)$/i);
+          if (thenMatch) {
+            condPart = thenMatch[1].trim();
+            outPart = thenMatch[2].trim().replace(/[.;]+$/, '');
+          }
+          // Also support a direct condition without the leading "If".
+          if (!outPart) {
+            const directThen = condPart.match(/^(.+?)\s+then\s+(.+)$/i);
+            if (directThen) {
+              condPart = directThen[1].trim();
+              outPart = directThen[2].trim().replace(/[.;]+$/, '');
+            }
+          }
+          condPart = condPart.replace(/^if\s+/i, '').trim();
+
+          // Split by arrow (->, =>)
+          if (/->|=>/.test(seg)) {
+            const parts = seg.split(/->|=>/);
+            condPart = parts[0].trim();
+            outPart = parts.slice(1).join(' ').trim();
+          } else if (seg.includes(':')) {
+            const idx = seg.indexOf(':');
+            const left = seg.slice(0, idx).trim();
+            const right = seg.slice(idx + 1).trim();
+            // Handle "Label: from 100 to 1000 EGP" vs "Condition: Output" vs "Intro: If ..."
+            if (/^if\b/i.test(right) && !/\d/.test(left)) {
+              condPart = right;
+            } else if (!/\d/.test(left) && /\d/.test(right)) {
+              outPart = left;
+              condPart = right;
+            } else {
+              condPart = left;
+              outPart = right;
+            }
+          }
+
+          // Handle "If <condition>, <outcome>"
+          if (!outPart && /^if\b/i.test(condPart)) {
+            // Avoid splitting on ", but ..." inside the condition
+            const commaMatch = condPart.match(/^if\s+(.+?),\s*(?!but\b|and\b|or\b)(.+)$/i);
+            if (commaMatch) {
+              condPart = commaMatch[1].trim();
+              outPart = commaMatch[2].replace(/\.$/, '').trim();
+            }
+          }
+
+          const parsedRange = parseConditionRange(condPart, detectedStep, nonNegativeDomain);
+          if (parsedRange) {
+            rules.push({
+              min: parsedRange.min,
+              max: parsedRange.max,
+              output: outPart || `Valid partition (${parsedRange.min === null ? '-∞' : parsedRange.min} to ${parsedRange.max === null ? '+∞' : parsedRange.max})`
+            });
+          }
+        }
+
+        const finalVar = metaUpdates.varName || document.getElementById('inputVarName').value.trim() || 'Input';
+        const finalUnit = metaUpdates.unit !== undefined ? metaUpdates.unit : document.getElementById('inputUnit').value.trim();
+
+        return {
+          rules,
+          dimensions: rules.length > 0 ? [{ varName: finalVar, unit: finalUnit, step: detectedStep, rules }] : [],
+          metaUpdates
+        };
+      }
+
+      function parseConditionRange(cond, step, nonNegativeDomain) {
+        const s = cond.trim();
+        // 1. Compound "faster than / greater than / over X ... but not more than / or less / up to Y"
+        const compoundMatch = s.match(/(?:faster than|greater than|more than|over|above|>)\s*(-?\d[\d,]*(?:\.\d+)?)\s*(?:[a-zA-Z/%$€£]*)\s*(?:,?\s*(?:but|and)\s*)(?:not more than|or less|at most|up to|<=|≤)\s*(-?\d[\d,]*(?:\.\d+)?)/i);
+        if (compoundMatch) {
+          const low = parseFloat(compoundMatch[1].replace(/,/g, ''));
+          const high = parseFloat(compoundMatch[2].replace(/,/g, ''));
+          return { min: addStep(low, 1, step), max: high };
+        }
+
+        // 2. "From X to Y" or "Between X and Y"
+        const fromToMatch = s.match(/(?:from|between)\s*(-?\d[\d,]*(?:\.\d+)?)\s*(?:[a-zA-Z/%$€£]*)\s*(?:to|through|until|and|-)\s*(-?\d[\d,]*(?:\.\d+)?|infinity|inf|∞)/i);
+        if (fromToMatch) {
+          const minVal = parseFloat(fromToMatch[1].replace(/,/g, ''));
+          const rawMax = fromToMatch[2].toLowerCase();
+          const maxVal = /inf|∞/.test(rawMax) ? null : parseFloat(rawMax.replace(/,/g, ''));
+          return { min: minVal, max: maxVal };
+        }
+
+        // 3. "Over X up to Y"
+        const overUpTo = s.match(/(?:over|above|more than|greater than)\s*(-?\d[\d,]*(?:\.\d+)?)\s*(?:[a-zA-Z/%$€£]*)\s*(?:up to|to|through)\s*(-?\d[\d,]*(?:\.\d+)?)/i);
+        if (overUpTo) {
+          const low = parseFloat(overUpTo[1].replace(/,/g, ''));
+          const high = parseFloat(overUpTo[2].replace(/,/g, ''));
+          return { min: addStep(low, 1, step), max: high };
+        }
+
+        // 4. Chained symbolic: ascending or descending interval notation.
+        const descendingMatch = s.match(/(-?\d[\d,]*(?:\.\d+)?)\s*(>=|>)\s*[a-zA-Z_]+\s*(>=|>)\s*(-?\d[\d,]*(?:\.\d+)?)/);
+        if (descendingMatch) {
+          const upper = parseFloat(descendingMatch[1].replace(/,/g, ''));
+          const lower = parseFloat(descendingMatch[4].replace(/,/g, ''));
+          return {
+            min: descendingMatch[3] === '>' ? addStep(lower, 1, step) : lower,
+            max: descendingMatch[2] === '>' ? addStep(upper, -1, step) : upper
+          };
+        }
+
+        const chainedMatch = s.match(/(-?\d[\d,]*(?:\.\d+)?)\s*(<=|<)\s*[a-zA-Z_]+\s*(<=|<)\s*(-?\d[\d,]*(?:\.\d+)?)/);
+        if (chainedMatch) {
+          const low = parseFloat(chainedMatch[1].replace(/,/g, ''));
+          const high = parseFloat(chainedMatch[4].replace(/,/g, ''));
+          return {
+            min: chainedMatch[2] === '<' ? addStep(low, 1, step) : low,
+            max: chainedMatch[3] === '<' ? addStep(high, -1, step) : high
+          };
+        }
+
+        // 5. Simple hyphen range "10 - 50"
+        const dashMatch = s.match(/^(-?\d[\d,]*(?:\.\d+)?)\s*-\s*(-?\d[\d,]*(?:\.\d+)?)$/);
+        if (dashMatch) {
+          return {
+            min: parseFloat(dashMatch[1].replace(/,/g, '')),
+            max: parseFloat(dashMatch[2].replace(/,/g, ''))
+          };
+        }
+
+        // 6. Upper-bounded only: "<= 50", "50 or less", "at most 50", "not more than 50", "less than 50"
+        const upperIncl = s.match(/(?:<=|≤|at most|not more than|no more than|up to)\s*(-?\d[\d,]*(?:\.\d+)?)|(-?\d[\d,]*(?:\.\d+)?)\s*(?:[a-zA-Z/%$€£]*)\s*(?:or less|or fewer|or below)/i);
+        if (upperIncl) {
+          const val = parseFloat((upperIncl[1] || upperIncl[2]).replace(/,/g, ''));
+          return { min: nonNegativeDomain && val >= 0 ? 0 : null, max: val };
+        }
+
+        const upperStrict = s.match(/(?:<|less than|below|under|slower than)\s*(-?\d[\d,]*(?:\.\d+)?)/i);
+        if (upperStrict) {
+          const val = parseFloat(upperStrict[1].replace(/,/g, ''));
+          return { min: nonNegativeDomain && val > 0 ? 0 : null, max: addStep(val, -1, step) };
+        }
+
+        // 7. Lower-bounded only: ">= 60", "at least 60", "60 or more", "faster than 60", "> 60"
+        const lowerIncl = s.match(/(?:>=|≥|at least|no less than|not less than)\s*(-?\d[\d,]*(?:\.\d+)?)|(-?\d[\d,]*(?:\.\d+)?)\s*(?:[a-zA-Z/%$€£]*)\s*(?:or more|or above|or greater)/i);
+        if (lowerIncl) {
+          const val = parseFloat((lowerIncl[1] || lowerIncl[2]).replace(/,/g, ''));
+          return { min: val, max: null };
+        }
+
+        const lowerStrict = s.match(/(?:>|faster than|greater than|more than|over|above|exceeds)\s*(-?\d[\d,]*(?:\.\d+)?)/i);
+        if (lowerStrict) {
+          const val = parseFloat(lowerStrict[1].replace(/,/g, ''));
+          return { min: addStep(val, 1, step), max: null };
+        }
+
+        return null;
+      }
+
+      /* ===================================================================== */
+      /* PARTITION, BVA & DOMAIN COMPUTATION ENGINES                           */
+      /* ===================================================================== */
+      function buildPartitionsFromRules(rules, step, varName, unit) {
+        if (!rules || rules.length === 0) return [];
+        const validation = validateRules(rules, step, varName);
+        if (validation.errors.length) return [];
+        const sorted = [...rules]
+          .filter(r => r.min !== null || r.max !== null)
+          .sort((a, b) => {
+            const aMin = a.min === null ? -Infinity : a.min;
+            const bMin = b.min === null ? -Infinity : b.min;
+            return aMin - bMin;
+          });
+
+        if (sorted.length === 0) return [];
+        const rawParts = [];
+
+        // Lower Invalid Partition
+        const firstMin = sorted[0].min;
+        if (firstMin !== null && firstMin !== -Infinity) {
+          const invMax = addStep(firstMin, -1, step);
+          rawParts.push({
+            type: 'Invalid',
+            min: null,
+            max: invMax,
+            recValue: addStep(invMax, -10, step),
+            output: 'System rejects input (Below minimum valid range)'
+          });
+        }
+
+        for (let i = 0; i < sorted.length; i++) {
+          const curr = sorted[i];
+          let rec = 0;
+          if (curr.min !== null && curr.max !== null) {
+            rec = snapToStep((curr.min + curr.max) / 2, step);
+          } else if (curr.min !== null) {
+            rec = addStep(curr.min, 10, step);
+          } else if (curr.max !== null) {
+            rec = addStep(curr.max, -10, step);
+          }
+
+          rawParts.push({
+            type: 'Valid',
+            min: curr.min,
+            max: curr.max,
+            recValue: rec,
+            output: curr.output || 'System accepts input'
+          });
+
+          // Check for Gap Invalid Partition before next valid rule
+          if (i + 1 < sorted.length && curr.max !== null && sorted[i + 1].min !== null) {
+            const expectedNextMin = addStep(curr.max, 1, step);
+            if (sorted[i + 1].min > expectedNextMin) {
+              const gapMin = expectedNextMin;
+              const gapMax = addStep(sorted[i + 1].min, -1, step);
+              rawParts.push({
+                type: 'Invalid',
+                min: gapMin,
+                max: gapMax,
+                recValue: snapToStep((gapMin + gapMax) / 2, step),
+                output: 'System rejects input (Falls within undefined gap between valid ranges)'
+              });
+            }
+          }
+        }
+
+        // Upper Invalid Partition
+        const lastMax = sorted[sorted.length - 1].max;
+        if (lastMax !== null && lastMax !== Infinity) {
+          const invMin = addStep(lastMax, 1, step);
+          rawParts.push({
+            type: 'Invalid',
+            min: invMin,
+            max: null,
+            recValue: addStep(invMin, 10, step),
+            output: 'System rejects input (Exceeds maximum valid range)'
+          });
+        }
+
+        return rawParts.map((p, idx) => {
+          const id = `EP-${String(idx + 1).padStart(2, '0')}`;
+          let condition = '';
+          if (p.min === null && p.max !== null) {
+            condition = `${varName} ≤ ${formatVal(p.max, unit, step)}`;
+          } else if (p.min !== null && p.max === null) {
+            condition = `${varName} ≥ ${formatVal(p.min, unit, step)}`;
+          } else if (p.min !== null && p.max !== null) {
+            condition = `${formatVal(p.min, unit, step)} ≤ ${varName} ≤ ${formatVal(p.max, unit, step)}`;
+          }
+          return { ...p, id, condition };
+        });
+      }
+
+      function findPartitionForValue(val, partitions) {
+        for (const p of partitions) {
+          const aboveMin = p.min === null || val >= p.min - 1e-9;
+          const belowMax = p.max === null || val <= p.max + 1e-9;
+          if (aboveMin && belowMax) return p;
+        }
+        return { id: 'N/A', type: 'Invalid', output: 'Out of defined domain' };
+      }
+
+      function buildBvaCases(partitions, mode, dedupe, step) {
+        const validParts = partitions.filter(p => p.type === 'Valid');
+        const rawPoints = [];
+
+        validParts.forEach(vp => {
+          if (vp.min !== null) {
+            rawPoints.push({ val: addStep(vp.min, -1, step), role: 'Lower - 1 Step', isEdge: false });
+            rawPoints.push({ val: vp.min, role: 'Lower Boundary (min)', isEdge: true });
+            if (mode === 3) {
+              rawPoints.push({ val: addStep(vp.min, 1, step), role: 'Lower + 1 Step', isEdge: false });
+            }
+          }
+          if (vp.max !== null) {
+            if (mode === 3) {
+              rawPoints.push({ val: addStep(vp.max, -1, step), role: 'Upper - 1 Step', isEdge: false });
+            }
+            rawPoints.push({ val: vp.max, role: 'Upper Boundary (max)', isEdge: true });
+            rawPoints.push({ val: addStep(vp.max, 1, step), role: 'Upper + 1 Step', isEdge: false });
+          }
+        });
+
+        rawPoints.sort((a, b) => a.val - b.val);
+        const filtered = [];
+        const seen = new Set();
+
+        rawPoints.forEach(pt => {
+          const key = String(pt.val);
+          if (dedupe && seen.has(key)) {
+            const existing = filtered.find(f => String(f.val) === key);
+            if (existing && pt.isEdge) {
+              existing.isEdge = true;
+              existing.role = 'Shared Boundary Edge';
+            }
+            return;
+          }
+          seen.add(key);
+          const owner = findPartitionForValue(pt.val, partitions);
+          filtered.push({
+            ...pt,
+            partitionId: owner.id,
+            partitionCase: owner.condition || owner.id,
+            validity: owner.type,
+            output: owner.output
+          });
+        });
+
+        return filtered.map((item, idx) => ({
+          ...item,
+          id: `BVA-${String(idx + 1).padStart(2, '0')}`
+        }));
+      }
+
+      function buildDomainCases(partitions, mode, dedupe, step) {
+        const rawPoints = [];
+        partitions.forEach(p => {
+          const isValid = p.type === 'Valid';
+          if (isValid) {
+            if (p.min !== null) {
+              rawPoints.push({ val: addStep(p.min, -1, step), pointType: 'OFF', role: `Lower OFF (${p.id} min - Δ)`, isEdge: false });
+              rawPoints.push({ val: p.min, pointType: 'ON', role: `Lower ON (${p.id} min)`, isEdge: true });
+              if (mode === 'Nx1') {
+                rawPoints.push({ val: addStep(p.min, 1, step), pointType: 'IN', role: `Inner Guard (${p.id} min + Δ)`, isEdge: false });
+              }
+            }
+            rawPoints.push({ val: p.recValue, pointType: 'IN', role: `Interior IN (${p.id} center)`, isEdge: false });
+            if (p.max !== null) {
+              if (mode === 'Nx1') {
+                rawPoints.push({ val: addStep(p.max, -1, step), pointType: 'IN', role: `Inner Guard (${p.id} max - Δ)`, isEdge: false });
+              }
+              rawPoints.push({ val: p.max, pointType: 'ON', role: `Upper ON (${p.id} max)`, isEdge: true });
+              rawPoints.push({ val: addStep(p.max, 1, step), pointType: 'OFF', role: `Upper OFF (${p.id} max + Δ)`, isEdge: false });
+            }
+          } else {
+            rawPoints.push({ val: p.recValue, pointType: 'OUT', role: `Exterior OUT (${p.id} invalid)`, isEdge: false });
+          }
+        });
+
+        rawPoints.sort((a, b) => a.val - b.val);
+        const filtered = [];
+        const seen = new Set();
+
+        rawPoints.forEach(pt => {
+          const key = String(pt.val);
+          if (dedupe && seen.has(key)) {
+            const existing = filtered.find(f => String(f.val) === key);
+            if (existing && pt.pointType === 'ON') {
+              existing.pointType = 'ON';
+              existing.role = `Boundary ON (${existing.partitionId})`;
+            }
+            return;
+          }
+          seen.add(key);
+          const owner = findPartitionForValue(pt.val, partitions);
+          filtered.push({
+            ...pt,
+            partitionId: owner.id,
+            partitionCase: owner.condition || owner.id,
+            validity: owner.type,
+            output: owner.output
+          });
+        });
+
+        return filtered.map((item, idx) => ({
+          ...item,
+          id: `DOM-${String(idx + 1).padStart(2, '0')}`
+        }));
+      }
+
+      /* ===================================================================== */
+      /* RENDERERS FOR EP, BVA & DOMAIN TESTING TABS                           */
+      /* ===================================================================== */
+      function renderRulesEditor() {
+        const tbody = document.getElementById('rulesEditorBody');
+        if (!tbody) return;
+        if (state.rules.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="4" style="text-align: center; color: var(--slate-500); padding: 14px;">
+                No valid ranges extracted yet. Paste a case study above or click <strong>+ Add Range</strong>.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = state.rules.map((r, idx) => `
+          <tr>
+            <td>
+              <input type="number" step="${state.step}" data-rule-idx="${idx}" data-rule-field="min"
+                value="${r.min === null ? '' : r.min}" placeholder="-∞" />
+            </td>
+            <td>
+              <input type="number" step="${state.step}" data-rule-idx="${idx}" data-rule-field="max"
+                value="${r.max === null ? '' : r.max}" placeholder="+∞" />
+            </td>
+            <td>
+              <input type="text" data-rule-idx="${idx}" data-rule-field="output"
+                value="${escapeHtml(r.output)}" placeholder="Expected system behavior..." />
+            </td>
+            <td style="text-align: center;">
+              <button type="button" class="btn btn-danger-soft" data-del-rule="${idx}" style="padding: 5px 10px;">&times;</button>
+            </td>
+          </tr>
+        `).join('');
+
+        tbody.querySelectorAll('input[data-rule-idx]').forEach(inp => {
+          inp.addEventListener('change', (e) => {
+            const idx = Number(e.target.getAttribute('data-rule-idx'));
+            const field = e.target.getAttribute('data-rule-field');
+            if (!state.rules[idx]) return;
+            if (field === 'output') {
+              state.rules[idx].output = e.target.value;
+            } else {
+              const rawVal = e.target.value.trim();
+              state.rules[idx][field] = rawVal === '' ? null : Number(rawVal);
+            }
+            recomputeAndRenderAll();
+          });
+        });
+
+        tbody.querySelectorAll('[data-del-rule]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const idx = Number(e.currentTarget.getAttribute('data-del-rule'));
+            state.rules.splice(idx, 1);
+            renderRulesEditor();
+            recomputeAndRenderAll();
+          });
+        });
+      }
+
+      function renderEpVisualAndTable() {
+        const visualBox = document.getElementById('visualPartitionContainer');
+        const tbody = document.getElementById('epTableBody');
+        const kpiStrip = document.getElementById('epKpiStrip');
+        const pillEp = document.getElementById('pillEpCount');
+
+        const count = state.partitions.length;
+        if (pillEp) pillEp.textContent = `${count} ${count === 1 ? 'Partition' : 'Partitions'}`;
+
+        if (count === 0) {
+          visualBox.innerHTML = `
+            <div class="empty-diagram">
+              Paste a case study above and click <strong>Analyze Case &amp; Draw Partitions</strong> (or select one of the available presets) to render the visual partition bar.
+            </div>
+          `;
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="6" style="text-align: center; color: var(--slate-500); padding: 20px;">
+                No partitions generated yet. Analyze a case study above to populate the table.
+              </td>
+            </tr>
+          `;
+          kpiStrip.innerHTML = '';
+          return;
+        }
+
+        const validCount = state.partitions.filter(p => p.type === 'Valid').length;
+        const invalidCount = count - validCount;
+        kpiStrip.innerHTML = `
+          <span class="kpi-badge">Total: ${count}</span>
+          <span class="kpi-badge valid">Valid: ${validCount}</span>
+          <span class="kpi-badge invalid">Invalid: ${invalidCount}</span>
+        `;
+
+        // Render Visual Number Line
+        const segmentsHtml = state.partitions.map((p, i) => {
+          const isValid = p.type === 'Valid';
+          const leftBound = p.min === null ? '-∞' : formatVal(p.min, '', state.step);
+          const rightBound = p.max === null ? '+∞' : formatVal(p.max, '', state.step);
+          const recLabel = formatVal(p.recValue, state.unit, state.step);
+          const gapHtml = i < state.partitions.length - 1
+            ? `<div class="ep-gap"><span class="ep-step-tag">Δ${state.step}</span></div>`
+            : '';
+
+          return `
+            <div class="ep-segment">
+              <div class="ep-rec-pill" title="Recommended Representative Value">${escapeHtml(recLabel)}</div>
+              <div class="ep-bounds-row">
+                <span>${escapeHtml(leftBound)}</span>
+                <span>${escapeHtml(rightBound)}</span>
+              </div>
+              <div class="ep-bar-block ${isValid ? 'valid' : 'invalid'}" title="${escapeHtml(p.condition)}"></div>
+              <div class="ep-id-label">${p.id}</div>
+              <div class="ep-type-sub ${isValid ? 'valid' : 'invalid'}">${p.type}</div>
+            </div>
+            ${gapHtml}
+          `;
+        }).join('');
+
+        visualBox.innerHTML = `
+          <div class="ep-track-wrapper">
+            <div class="ep-axis-line"></div>
+            ${segmentsHtml}
+          </div>
+        `;
+
+        // Render EP Table
+        tbody.innerHTML = state.partitions.map((p, idx) => {
+          const isValid = p.type === 'Valid';
+          return `
+            <tr>
+              <td style="min-width: 220px;"><strong>${escapeHtml(p.condition || p.id)}</strong></td>
+              <td><span class="type-pill ${isValid ? 'valid' : 'invalid'}">${p.type}</span></td>
+              <td class="font-mono" style="font-size: 0.8rem; font-weight: 600;">${escapeHtml(p.condition)}</td>
+              <td>
+                <input type="number" class="rec-input" step="${state.step}" data-rec-idx="${idx}" value="${p.recValue}" />
+              </td>
+              <td>${escapeHtml(p.output)}</td>
+              <td style="text-align: center;">
+                <button type="button" class="btn btn-outline" data-copy-val="${p.recValue}" style="padding: 4px 10px; font-size: 0.75rem;">Copy</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        tbody.querySelectorAll('input[data-rec-idx]').forEach(inp => {
+          inp.addEventListener('change', (e) => {
+            const idx = Number(e.target.getAttribute('data-rec-idx'));
+            const val = Number(e.target.value);
+            if (!Number.isNaN(val) && state.partitions[idx]) {
+              state.partitions[idx].recValue = snapToStep(val, state.step);
+              state.domainCases = buildDomainCases(state.partitions, state.domMode, state.domDedupe, state.step);
+              renderEpVisualAndTable();
+              renderDomainTab();
+            }
+          });
+        });
+
+        tbody.querySelectorAll('[data-copy-val]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            copyTextToClipboard(e.currentTarget.getAttribute('data-copy-val'), 'Copied test value');
+          });
+        });
+      }
+
+      function renderBvaTab() {
+        const visualBox = document.getElementById('bvaVisualContainer');
+        const tbody = document.getElementById('bvaTableBody');
+        const kpiStrip = document.getElementById('bvaKpiStrip');
+        const pillBva = document.getElementById('pillBvaCount');
+        const banner = document.getElementById('bvaContextBanner');
+
+        if (banner) {
+          banner.innerHTML = state.bvaMode === 2
+            ? `<strong>2-Value BVA Rule:</strong> For each boundary edge of a valid partition, test the <strong>exact boundary value</strong> (<code>min</code>, <code>max</code>) and its <strong>adjacent neighbor</strong> just outside the partition (<code>min - step</code>, <code>max + step</code>).`
+            : `<strong>3-Value BVA Rule:</strong> For each boundary edge of a valid partition, test <strong>three points</strong>: <code>boundary - step</code>, <code>boundary</code>, and <code>boundary + step</code>.`;
+        }
+
+        const count = state.bvaCases.length;
+        if (pillBva) pillBva.textContent = `${count} ${count === 1 ? 'Value' : 'Values'}`;
+
+        if (count === 0) {
+          visualBox.innerHTML = `
+            <div class="empty-diagram">
+              Analyze a case study in <strong>Tab 1 (Equivalence Partitioning)</strong> first — your boundary neighborhoods will render here automatically.
+            </div>
+          `;
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="7" style="text-align: center; color: var(--slate-500); padding: 20px;">
+                No boundary values generated yet. Analyze a case study in Tab 1 to populate BVA test cases.
+              </td>
+            </tr>
+          `;
+          kpiStrip.innerHTML = '';
+          return;
+        }
+
+        const validCount = state.bvaCases.filter(c => c.validity === 'Valid').length;
+        const invalidCount = count - validCount;
+        kpiStrip.innerHTML = `
+          <span class="kpi-badge">Total: ${count}</span>
+          <span class="kpi-badge valid">Valid: ${validCount}</span>
+          <span class="kpi-badge invalid">Invalid: ${invalidCount}</span>
+        `;
+
+        const nodesHtml = state.bvaCases.map((c, idx) => {
+          const isValid = c.validity === 'Valid';
+          const shortRole = c.role.replace('Boundary ', '').replace(' Step', '');
+          const sep = idx < state.bvaCases.length - 1 ? `<div class="bva-line-sep">•</div>` : '';
+          return `
+            <div class="bva-line-node ${isValid ? 'valid' : 'invalid'} ${c.isEdge ? 'exact-edge' : ''}">
+              <span class="bva-line-role">${escapeHtml(shortRole)}</span>
+              <span class="bva-line-val">${escapeHtml(formatVal(c.val, state.unit, state.step))}</span>
+              <span class="bva-line-part">${c.partitionId}</span>
+            </div>
+            ${sep}
+          `;
+        }).join('');
+
+        visualBox.innerHTML = `
+          <div class="bva-line-wrapper">
+            <div class="bva-line-axis"></div>
+            ${nodesHtml}
+          </div>
+        `;
+
+        tbody.innerHTML = state.bvaCases.map(c => {
+          const isValid = c.validity === 'Valid';
+          return `
+            <tr>
+              <td><strong class="font-mono">${c.id}</strong></td>
+              <td class="font-mono" style="font-weight: 800;">${escapeHtml(formatVal(c.val, state.unit, state.step))}</td>
+              <td><span class="role-badge ${c.isEdge ? 'on-edge' : ''}">${escapeHtml(c.role)}</span></td>
+              <td class="font-mono">${c.partitionId}</td>
+              <td><span class="type-pill ${isValid ? 'valid' : 'invalid'}">${c.validity}</span></td>
+              <td>${escapeHtml(c.output)}</td>
+              <td style="text-align: center;">
+                <button type="button" class="btn btn-outline" data-copy-bva="${c.val}" style="padding: 4px 10px; font-size: 0.75rem;">Copy</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        tbody.querySelectorAll('[data-copy-bva]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            copyTextToClipboard(e.currentTarget.getAttribute('data-copy-bva'), 'Copied BVA value');
+          });
+        });
+      }
+
+      function renderDomainTab() {
+        const visualBox = document.getElementById('domVisualContainer');
+        const tbody = document.getElementById('domTableBody');
+        const kpiStrip = document.getElementById('domKpiStrip');
+        const pillDom = document.getElementById('pillDomainCount');
+        const banner = document.getElementById('domContextBanner');
+
+        if (banner) {
+          banner.innerHTML = state.domMode === '1x1'
+            ? `<strong>Simplified Domain Coverage:</strong> Tests each domain boundary independently using <strong>1 ON point</strong> (on the boundary) and <strong>1 OFF point</strong> (adjacent step outside the boundary), plus representative <strong>IN</strong> and <strong>OUT</strong> interior domain points.`
+            : `<strong>Reliable Domain Coverage:</strong> Adds inner guard points (<code>min + Δ</code>, <code>max - Δ</code>) alongside <strong>ON</strong>, <strong>OFF</strong>, <strong>IN</strong>, and <strong>OUT</strong> points to isolate multi-dimensional domain boundaries.`;
+        }
+
+        const count = state.domCases.length;
+        if (pillDom) pillDom.textContent = `${count} ${count === 1 ? 'Point' : 'Points'}`;
+
+        if (count === 0) {
+          visualBox.innerHTML = `
+            <div class="empty-diagram">
+              Analyze a case study in <strong>Tab 1 (Equivalence Partitioning)</strong> first — your domain ON, OFF, IN, and OUT matrix table will render here automatically.
+            </div>
+          `;
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="8" style="text-align: center; color: var(--slate-500); padding: 20px;">
+                No domain test cases generated yet. Analyze a case study in Tab 1 to populate Domain Testing cases.
+              </td>
+            </tr>
+          `;
+          kpiStrip.innerHTML = '';
+          return;
+        }
+
+        const onCnt = state.domCases.filter(d => d.pointType === 'ON').length;
+        const offCnt = state.domCases.filter(d => d.pointType === 'OFF').length;
+        const inCnt = state.domCases.filter(d => d.pointType === 'IN').length;
+        const outCnt = state.domCases.filter(d => d.pointType === 'OUT').length;
+        kpiStrip.innerHTML = `
+          <span class="kpi-badge">Total: ${count}</span>
+          <span class="kpi-badge">ON: ${onCnt}</span>
+          <span class="kpi-badge">OFF: ${offCnt}</span>
+          <span class="kpi-badge valid">IN: ${inCnt}</span>
+          <span class="kpi-badge invalid">OUT: ${outCnt}</span>
+        `;
+
+        // Matrix Table by Partition
+        const matrixRows = state.partitions.map(p => {
+          const isValid = p.type === 'Valid';
+          const lowOff = isValid && p.min !== null ? formatVal(addStep(p.min, -1, state.step), state.unit, state.step) : '—';
+          const lowOn = isValid && p.min !== null ? formatVal(p.min, state.unit, state.step) : '—';
+          const centerPt = formatVal(p.recValue, state.unit, state.step);
+          const upOn = isValid && p.max !== null ? formatVal(p.max, state.unit, state.step) : '—';
+          const upOff = isValid && p.max !== null ? formatVal(addStep(p.max, 1, state.step), state.unit, state.step) : '—';
+
+          return `
+            <tr>
+              <td style="min-width: 220px;"><strong>${escapeHtml(p.condition || p.id)}</strong></td>
+              <td><span class="type-pill ${isValid ? 'valid' : 'invalid'}">${p.type}</span></td>
+              <td class="font-mono">${lowOff !== '—' ? `<span class="dom-point-badge off">${escapeHtml(lowOff)}</span>` : '—'}</td>
+              <td class="font-mono">${lowOn !== '—' ? `<span class="dom-point-badge on">${escapeHtml(lowOn)}</span>` : '—'}</td>
+              <td class="font-mono"><span class="dom-point-badge ${isValid ? 'in' : 'out'}">${escapeHtml(centerPt)}</span></td>
+              <td class="font-mono">${upOn !== '—' ? `<span class="dom-point-badge on">${escapeHtml(upOn)}</span>` : '—'}</td>
+              <td class="font-mono">${upOff !== '—' ? `<span class="dom-point-badge off">${escapeHtml(upOff)}</span>` : '—'}</td>
+            </tr>
+          `;
+        }).join('');
+
+        visualBox.innerHTML = `
+          <div class="table-wrap" style="background: #ffffff;">
+            <table>
+              <thead>
+                <tr>
+                  <th>EP Case</th>
+                  <th>Domain Type</th>
+                  <th>Lower OFF (min − Δ)</th>
+                  <th>Lower ON (min)</th>
+                  <th>IN / OUT Interior</th>
+                  <th>Upper ON (max)</th>
+                  <th>Upper OFF (max + Δ)</th>
+                </tr>
+              </thead>
+              <tbody>${matrixRows}</tbody>
+            </table>
+          </div>
+        `;
+
+        tbody.innerHTML = state.domCases.map(d => {
+          const isValid = d.validity === 'Valid';
+          const cls = d.pointType.toLowerCase();
+          return `
+            <tr>
+              <td style="min-width: 220px;"><strong>${escapeHtml(d.partitionCase || d.partitionId)}</strong></td>
+              <td><strong class="font-mono">${d.id}</strong></td>
+              <td class="font-mono" style="font-weight: 800;">${escapeHtml(formatVal(d.val, state.unit, state.step))}</td>
+              <td><span class="dom-point-badge ${cls}">${d.pointType}</span></td>
+              <td style="font-size: 0.8rem; font-weight: 600;">${escapeHtml(d.role)}</td>
+              <td><span class="type-pill ${isValid ? 'valid' : 'invalid'}">${d.validity}</span></td>
+              <td>${escapeHtml(d.output)}</td>
+              <td style="text-align: center;">
+                <button type="button" class="btn btn-outline" data-copy-dom="${d.val}" style="padding: 4px 10px; font-size: 0.75rem;">Copy</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        tbody.querySelectorAll('[data-copy-dom]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            copyTextToClipboard(e.currentTarget.getAttribute('data-copy-dom'), 'Copied Domain point');
+          });
+        });
+      }
+
+      function recomputeAndRenderAll() {
+        state.varName = document.getElementById('inputVarName').value.trim() || 'Input';
+        state.unit = document.getElementById('inputUnit').value.trim();
+        state.step = Number(document.getElementById('inputStep').value) || 1;
+
+        state.validation = validateRules(state.rules, state.step, state.varName);
+        renderValidationPanel(state.validation);
+        state.partitions = state.validation.errors.length ? [] : buildPartitionsFromRules(state.rules, state.step, state.varName, state.unit);
+        state.bvaCases = state.validation.errors.length ? [] : buildBvaCases(state.partitions, state.bvaMode, state.bvaDedupe, state.step);
+        state.domCases = state.validation.errors.length ? [] : buildDomainCases(state.partitions, state.domMode, state.domDedupe, state.step);
+
+        renderEpVisualAndTable();
+        renderBvaTab();
+        renderDomainTab();
+      }
+
+      function copyTextToClipboard(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = String(text);
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg || 'Copied to clipboard');
+        } catch (err) {
+          showToast('Unable to auto-copy');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function downloadCsvFile(filename, headers, rows) {
+        if (!rows || rows.length === 0) {
+          showToast('No data available to export');
+          return;
+        }
+        const escCsv = (val) => {
+          const isFiniteNumber = typeof val === 'number' && Number.isFinite(val);
+          let text = String(val === null || val === undefined ? '' : val);
+          // Prevent spreadsheet formula execution in user-controlled text fields.
+          if (!isFiniteNumber && (/^[\s\u0000-\u001F]*[-=+@]/.test(text) || /^[\t\r]/.test(text))) text = "'" + text;
+          return `"${text.replace(/"/g, '""')}"`;
+        };
+        const csvLines = [
+          headers.map(escCsv).join(','),
+          ...rows.map(r => r.map(escCsv).join(','))
+        ];
+        const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`Exported ${filename}`);
+      }
+
+      /* ===================================================================== */
+      /* MULTI-DIMENSIONAL SWITCHER & CASE ANALYSIS ORCHESTRATOR               */
+      /* ===================================================================== */
+      function renderDimensionSwitcher() {
+        const bar = document.getElementById('dimensionSwitcherBar');
+        const list = document.getElementById('dimensionTabsList');
+        if (!bar || !list) return;
+
+        const activeLabel = document.getElementById('activeDimensionEditorLabel');
+        if (!state.dimensions || state.dimensions.length === 0) {
+          bar.style.display = 'none';
+          list.innerHTML = '';
+          if (activeLabel) { activeLabel.style.display = 'none'; activeLabel.textContent = ''; }
+          return;
+        }
+
+        const activeDim = state.dimensions[state.activeDimIndex];
+        if (activeLabel && activeDim) {
+          activeLabel.style.display = 'block';
+          activeLabel.innerHTML = `<strong>Editing domain:</strong> ${escapeHtml(activeDim.varName)}${activeDim.unit ? ` (${escapeHtml(activeDim.unit)})` : ''} · <strong>Precision:</strong> Δ = ${escapeHtml(activeDim.step)} · <strong>Valid ranges:</strong> ${activeDim.rules.length}`;
+        }
+        if (state.dimensions.length <= 1) { bar.style.display = 'none'; list.innerHTML = ''; return; }
+
+        bar.style.display = 'flex';
+        list.innerHTML = state.dimensions.map((dim, idx) => {
+          const isActive = idx === state.activeDimIndex;
+          const unitBadge = dim.unit ? ` (${escapeHtml(dim.unit)})` : '';
+          return `
+            <button type="button" class="btn ${isActive ? 'btn-navy' : 'btn-outline'}"
+              data-dim-idx="${idx}" style="padding: 6px 12px; font-size: 0.78rem;">
+              Dimension ${idx + 1}: <strong>${escapeHtml(dim.varName)}</strong>${unitBadge} · ${dim.rules.length} ranges
+            </button>
+          `;
+        }).join('');
+
+        list.querySelectorAll('[data-dim-idx]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const idx = Number(e.currentTarget.getAttribute('data-dim-idx'));
+            switchActiveDimension(idx);
+          });
+        });
+      }
+
+      function switchActiveDimension(idx) {
+        if (!state.dimensions || !state.dimensions[idx]) return;
+        // Persist any manual edits made to the currently active dimension before switching
+        if (state.dimensions[state.activeDimIndex]) {
+          state.dimensions[state.activeDimIndex].rules = state.rules.map(r => ({ ...r }));
+          state.dimensions[state.activeDimIndex].varName = document.getElementById('inputVarName').value.trim() || state.dimensions[state.activeDimIndex].varName;
+          state.dimensions[state.activeDimIndex].unit = document.getElementById('inputUnit').value.trim();
+          state.dimensions[state.activeDimIndex].step = Number(document.getElementById('inputStep').value) || 1;
+        }
+
+        state.activeDimIndex = idx;
+        const targetDim = state.dimensions[idx];
+        state.rules = targetDim.rules.map(r => ({ ...r }));
+        document.getElementById('inputVarName').value = targetDim.varName || '';
+        document.getElementById('inputUnit').value = targetDim.unit || '';
+        syncStepDropdown(targetDim.step || 1);
+
+        renderDimensionSwitcher();
+        renderRulesEditor();
+        recomputeAndRenderAll();
+        showToast(`Switched to dimension "${targetDim.varName}"`);
+      }
+
+      function validateRules(rules, step, varName) {
+        const errors = [];
+        const warnings = [];
+        const delta = Number(step);
+        const label = varName || 'Input';
+        if (!Number.isFinite(delta) || delta <= 0) {
+          errors.push(`${label}: precision step must be a finite number greater than zero`);
+          return { errors, warnings };
+        }
+        const source = Array.isArray(rules) ? rules : [];
+
+        source.forEach((rule, index) => {
+          const row = index + 1;
+          ['min', 'max'].forEach((field) => {
+            const value = rule[field];
+            if (value !== null && value !== undefined && !Number.isFinite(Number(value))) {
+              errors.push(`${label}, range ${row}: ${field} must be numeric or unbounded`);
+            }
+          });
+          const min = rule.min === undefined ? null : rule.min;
+          const max = rule.max === undefined ? null : rule.max;
+          if (min !== null && max !== null && Number(min) > Number(max)) {
+            errors.push(`${label}, range ${row}: minimum exceeds maximum`);
+          }
+          [ ['minimum', min], ['maximum', max] ].forEach(([field, value]) => {
+            if (value === null || value === undefined || !Number.isFinite(Number(value))) return;
+            const quotient = Number(value) / delta;
+            const distance = Math.abs(quotient - Math.round(quotient));
+            if (distance > 1e-7) {
+              errors.push(`${label}, range ${row}: ${field} ${value} is not aligned to step ${delta}`);
+            }
+          });
+          if (!String(rule.output || '').trim()) warnings.push(`${label}, range ${row}: expected behavior is empty`);
+        });
+
+        const sorted = source.map((rule, index) => ({ ...rule, _row: index + 1 }))
+          .filter(rule => rule.min !== null || rule.max !== null)
+          .sort((a, b) => (a.min === null ? -Infinity : Number(a.min)) - (b.min === null ? -Infinity : Number(b.min)));
+        let furthestMax = -Infinity;
+        let furthestRow = null;
+        sorted.forEach((rule) => {
+          const currentMin = rule.min === null ? -Infinity : Number(rule.min);
+          const currentMax = rule.max === null ? Infinity : Number(rule.max);
+          if (furthestRow !== null && furthestMax >= currentMin) {
+            errors.push(`${label}: ranges ${furthestRow} and ${rule._row} overlap; a value would belong to more than one partition`);
+          }
+          if (currentMax > furthestMax) {
+            furthestMax = currentMax;
+            furthestRow = rule._row;
+          }
+        });
+
+        const unbounded = source.filter(rule => rule.min === null && rule.max === null);
+        if (unbounded.length && source.length > 1) {
+          errors.push(`${label}: an unbounded range cannot coexist with other valid ranges`);
+        }
+        return { errors: [...new Set(errors)], warnings: [...new Set(warnings)] };
+      }
+
+      function validateParsedDimensions(dimensions) {
+        const errors = [];
+        const warnings = [];
+        (dimensions || []).forEach((dimension) => {
+          const result = validateRules(dimension.rules, dimension.step, dimension.varName);
+          errors.push(...result.errors);
+          warnings.push(...result.warnings);
+        });
+        return { errors: [...new Set(errors)], warnings: [...new Set(warnings)] };
+      }
+
+      function renderValidationPanel(result) {
+        const panel = document.getElementById('epValidationPanel');
+        if (!panel) return;
+        const errors = result && result.errors ? result.errors : [];
+        const warnings = result && result.warnings ? result.warnings : [];
+        if (!errors.length && !warnings.length) {
+          panel.style.display = state.rules.length ? 'block' : 'none';
+          panel.style.background = '#f0fdf4';
+          panel.style.border = '1px solid #bbf7d0';
+          panel.style.color = '#166534';
+          panel.textContent = state.rules.length ? 'Range validation passed. Review the extracted rules against the source requirement before using generated cases.' : '';
+          return;
+        }
+        panel.style.display = 'block';
+        panel.style.background = errors.length ? '#fef2f2' : '#fffbeb';
+        panel.style.border = errors.length ? '1px solid #fecaca' : '1px solid #fde68a';
+        panel.style.color = errors.length ? '#991b1b' : '#92400e';
+        const heading = errors.length ? 'Cannot generate test points until these range errors are fixed:' : 'Review these range warnings:';
+        panel.innerHTML = `<strong>${heading}</strong><ul style="margin:6px 0 0 20px;">${[...errors, ...warnings].map(item => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`;
+      }
+
+      function renderAndRuleCases(rule) {
+        const panel = document.getElementById('andRuleResults');
+        const body = document.getElementById('andRuleCasesBody');
+        const head = document.getElementById('andRuleCasesHead');
+        if (!panel || !body || !head) return;
+        if (!rule || !Array.isArray(rule.conditions) || rule.conditions.length < 2) {
+          panel.style.display = 'none'; body.innerHTML = ''; state.andRuleCases = []; return;
+        }
+        const samples = rule.conditions.map(c => {
+          const t = Array.isArray(c.threshold) ? c.threshold : [c.threshold];
+          const vals = [];
+          t.forEach(v => {
+            vals.push(Number((v-c.step).toFixed(getDecimals(c.step))), Number(v.toFixed(getDecimals(c.step))), Number((v+c.step).toFixed(getDecimals(c.step))));
+          });
+          return [...new Set(vals)].sort((a,b)=>a-b);
+        });
+        let combinations = [[]];
+        for (const values of samples) {
+          const next = [];
+          combinations.forEach(prefix => values.forEach(value => { if (next.length < 500) next.push([...prefix,value]); }));
+          combinations = next;
+        }
+        const passes = (c,v) => {
+          if (c.operator === 'between') return v >= c.threshold[0] && v <= c.threshold[1];
+          if (c.operator === '>') return v > c.threshold;
+          if (c.operator === '>=') return v >= c.threshold;
+          if (c.operator === '<') return v < c.threshold;
+          if (c.operator === '<=') return v <= c.threshold;
+          if (c.operator === '=') return v === c.threshold;
+          return false;
+        };
+        state.andRuleCases = combinations.map(values => {
+          const checks = rule.conditions.map((c,i)=>passes(c,values[i]));
+          return { values, checks, expected: checks.every(Boolean) ? 'TRUE' : 'FALSE' };
+        });
+        head.innerHTML = `<tr><th>Test ID</th>${rule.conditions.map(c=>`<th>${escapeHtml(c.varName)}${c.unit ? ` (${escapeHtml(c.unit)})`:''}</th>`).join('')}<th>Individual conditions</th><th>Overall AND result</th></tr>`;
+        body.innerHTML = state.andRuleCases.map((r,i)=>`<tr><td class="font-mono">AND-${String(i+1).padStart(2,'0')}</td>${r.values.map((v,j)=>`<td class="font-mono">${v.toFixed(getDecimals(rule.conditions[j].step))}</td>`).join('')}<td>${r.checks.map((ok,j)=>`<span class="type-pill ${ok?'valid':'invalid'}">${ok?'PASS':'FAIL'}: ${escapeHtml(rule.conditions[j].varName)}</span>`).join(' ')}</td><td><strong style="color:${r.expected==='TRUE'?'#15803d':'#b91c1c'}">${r.expected}</strong></td></tr>`).join('');
+        document.getElementById('andRuleCount').textContent = `${state.andRuleCases.length} Cases${combinations.length >= 500 ? ' (capped)' : ''}`;
+        panel.style.display = 'block';
+      }
+
+      function runCaseAnalysis() {
+        const rawText = document.getElementById('caseText').value.trim();
+        if (!rawText) {
+          showToast('Please enter a specification or select a preset first');
+          return;
+        }
+
+        const currentStep = Number(document.getElementById('inputStep').value) || 1;
+        const parsed = parseCaseStudyText(rawText, currentStep);
+        renderAndRuleCases(parsed.andRule || null);
+
+        if (parsed.parseError) {
+          showToast(`Parsing incomplete: ${parsed.parseError}. Check the condition syntax; no partial multi-dimension analysis was loaded.`);
+          return;
+        }
+        if (!parsed.rules || parsed.rules.length === 0) {
+          showToast('No numeric intervals detected — use "+ Add Range" below');
+          return;
+        }
+
+        if (parsed.metaUpdates.step) syncStepDropdown(parsed.metaUpdates.step);
+        if (parsed.metaUpdates.varName) document.getElementById('inputVarName').value = parsed.metaUpdates.varName;
+        if (parsed.metaUpdates.unit !== undefined) document.getElementById('inputUnit').value = parsed.metaUpdates.unit;
+
+        state.dimensions = parsed.dimensions || [];
+        state.activeDimIndex = 0;
+        state.rules = parsed.rules.map(r => ({ ...r }));
+
+        renderDimensionSwitcher();
+        renderRulesEditor();
+        const dimensionValidation = validateParsedDimensions(state.dimensions);
+        recomputeAndRenderAll();
+
+        if (dimensionValidation.errors.length) {
+          showToast(`Found ${dimensionValidation.errors.length} range error(s). Generated points are blocked until corrected.`);
+        } else if (dimensionValidation.warnings.length) {
+          showToast(`Extracted with ${dimensionValidation.warnings.length} warning(s). Review the rules.`);
+        } else if (state.dimensions.length > 1) {
+          showToast(`Extracted ${state.dimensions.length} dimensions (${state.dimensions.map(d => d.varName).join(', ')})`);
+        } else {
+          showToast(`Extracted ${state.rules.length} valid range(s) & ${state.partitions.length} partitions`);
+        }
+      }
+
+      /* ===================================================================== */
+      /* EVENT LISTENERS                                                       */
+      /* ===================================================================== */
+      document.getElementById('btnAnalyzeCase').addEventListener('click', runCaseAnalysis);
+
+      document.querySelectorAll('.preset-chip').forEach(chip => {
+        chip.addEventListener('click', (e) => {
+          const key = e.currentTarget.getAttribute('data-preset');
+          const preset = PRESETS[key];
+          if (!preset) return;
+          document.getElementById('caseText').value = preset.text;
+          document.getElementById('inputVarName').value = preset.varName;
+          document.getElementById('inputUnit').value = preset.unit;
+          syncStepDropdown(preset.step);
+          runCaseAnalysis();
+        });
+      });
+
+      document.getElementById('btnAddRule').addEventListener('click', () => {
+        const lastRule = state.rules[state.rules.length - 1];
+        const step = Number(document.getElementById('inputStep').value) || 1;
+        const nextMin = lastRule && lastRule.max !== null ? addStep(lastRule.max, 1, step) : 0;
+        const nextMax = addStep(nextMin, 10, step);
+        state.rules.push({
+          min: nextMin,
+          max: nextMax,
+          output: 'System accepts input'
+        });
+        renderRulesEditor();
+        recomputeAndRenderAll();
+      });
+
+      ['inputVarName', 'inputUnit', 'inputStep'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.addEventListener('change', () => {
+            if (id === 'inputStep') renderRulesEditor();
+            recomputeAndRenderAll();
+          });
+        }
+      });
+
+      // Top Navigation Tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-tab');
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          const panel = document.getElementById(targetId);
+          if (panel) panel.classList.add('active');
+        });
+      });
+
+      // BVA Mode & Dedupe Controls
+      document.querySelectorAll('[data-bva-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.bvaMode = Number(btn.getAttribute('data-bva-mode')) || 2;
+          document.querySelectorAll('[data-bva-mode]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          recomputeAndRenderAll();
+        });
+      });
+
+      document.getElementById('chkBvaDedupe').addEventListener('change', (e) => {
+        state.bvaDedupe = e.target.checked;
+        recomputeAndRenderAll();
+      });
+
+      // Domain Mode & Dedupe Controls
+      document.querySelectorAll('[data-dom-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.domMode = btn.getAttribute('data-dom-mode') || '1x1';
+          document.querySelectorAll('[data-dom-mode]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          recomputeAndRenderAll();
+        });
+      });
+
+      document.getElementById('chkDomDedupe').addEventListener('change', (e) => {
+        state.domDedupe = e.target.checked;
+        recomputeAndRenderAll();
+      });
+
+      // Copy & Export Actions
+      document.getElementById('btnCopyEpTable').addEventListener('click', () => {
+        if (state.partitions.length === 0) return showToast('No EP partitions to copy');
+        const lines = state.partitions.map(p => `${p.id} [${p.type}] | ${p.condition} | Rec: ${formatVal(p.recValue, state.unit, state.step)} -> ${p.output}`);
+        copyTextToClipboard(lines.join('\n'), 'Copied EP summary to clipboard');
+      });
+
+      document.getElementById('btnExportEpCsv').addEventListener('click', () => {
+        downloadCsvFile(
+          'TestPRO_EP_Partitions.csv',
+          ['Partition ID', 'Type', 'Condition', 'Recommended Value', 'Expected Output'],
+          state.partitions.map(p => [p.id, p.type, p.condition, formatVal(p.recValue, state.unit, state.step), p.output])
+        );
+      });
+
+      document.getElementById('btnCopyBvaTable').addEventListener('click', () => {
+        if (state.bvaCases.length === 0) return showToast('No BVA values to copy');
+        const lines = state.bvaCases.map(c => `${c.id} | ${formatVal(c.val, state.unit, state.step)} (${c.role}) | ${c.partitionId} [${c.validity}] -> ${c.output}`);
+        copyTextToClipboard(lines.join('\n'), 'Copied BVA summary to clipboard');
+      });
+
+      document.getElementById('btnExportBvaCsv').addEventListener('click', () => {
+        downloadCsvFile(
+          `TestPRO_BVA_${state.bvaMode}Val.csv`,
+          ['BVA ID', 'Test Value', 'Boundary Role', 'Partition ID', 'Validity', 'Expected Output'],
+          state.bvaCases.map(c => [c.id, formatVal(c.val, state.unit, state.step), c.role, c.partitionId, c.validity, c.output])
+        );
+      });
+
+      document.getElementById('btnCopyDomTable').addEventListener('click', () => {
+        if (state.domCases.length === 0) return showToast('No Domain points to copy');
+        const lines = state.domCases.map(d => `${d.partitionCase || d.partitionId} | ${d.id} | ${formatVal(d.val, state.unit, state.step)} [${d.pointType}] | ${d.role} -> ${d.output}`);
+        copyTextToClipboard(lines.join('\n'), 'Copied Domain summary to clipboard');
+      });
+
+      document.getElementById('btnExportDomCsv').addEventListener('click', () => {
+        downloadCsvFile(
+          `TestPRO_Domain_${state.domMode}.csv`,
+          ['EP Case', 'DOM ID', 'Test Value', 'Point Type', 'Domain Role', 'Validity', 'Expected Output'],
+          state.domCases.map(d => [d.partitionCase || d.partitionId, d.id, formatVal(d.val, state.unit, state.step), d.pointType, d.role, d.validity, d.output])
+        );
+      });
+
+      // Reset & Offline Save
+      document.getElementById('btnResetLab').addEventListener('click', () => {
+        if (!confirm('Reset the lab and clear the current dimensions, rules and inputs?')) return;
+        document.getElementById('caseText').value = '';
+        document.getElementById('inputVarName').value = '';
+        document.getElementById('inputUnit').value = '';
+        syncStepDropdown(1);
+        state.dimensions = [];
+        state.activeDimIndex = 0;
+        state.rules = [];
+        renderDimensionSwitcher();
+        renderRulesEditor();
+        recomputeAndRenderAll();
+        showToast('Workspace reset');
+      });
+
+      document.getElementById('btnSaveHtml').addEventListener('click', () => {
+        try {
+          const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+          const blob = new Blob([html], { type: 'text/html;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'TestPRO_BlackBox_EP_BVA_Domain_Lab.html';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('Saved TestPRO_BlackBox_EP_BVA_Domain_Lab.html');
+        } catch (err) {
+          showToast('Use Ctrl+S in your browser to save locally');
+        }
+      });
+
+      // Initial Clean State Render
+      renderRulesEditor();
+      recomputeAndRenderAll();
+    })();
+  </script>
+<style id="testpro-global-toolbar-style">
+#testpro-sticky-toolbar{position:sticky;top:var(--tp-sticky-offset,0px);z-index:990;background:#fff;border-bottom:1px solid #d9e2ed;box-shadow:0 5px 16px rgba(15,35,60,.09);padding:9px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;font:600 13px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;color:#17365d}
+#testpro-sticky-toolbar .tp-version-tag{display:inline-flex;align-items:center;padding:7px 10px;border:1px solid #f3b27f;border-radius:999px;background:#fff7ed;color:#9a3412;font:800 11px/1.2 system-ui,-apple-system,\"Segoe UI\",sans-serif;letter-spacing:.04em;white-space:nowrap}\n#testpro-sticky-toolbar .tp-toolbar-title{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38%;}
+#testpro-sticky-toolbar .tp-toolbar-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+#testpro-sticky-toolbar button,#testpro-sticky-toolbar summary{font:700 12px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;border:1px solid #cbd7e6;border-radius:7px;padding:8px 11px;background:#f4f7fb;color:#17365d;cursor:pointer;list-style:none}
+#testpro-sticky-toolbar button:hover,#testpro-sticky-toolbar summary:hover{background:#e8eff8}
+#testpro-sticky-toolbar .tp-primary{background:#17365d;color:#fff;border-color:#17365d}
+#testpro-sticky-toolbar details{position:relative}
+#testpro-sticky-toolbar details[open] .tp-menu{display:flex}
+#testpro-sticky-toolbar .tp-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);min-width:230px;max-width:min(340px,85vw);max-height:55vh;overflow:auto;flex-direction:column;gap:5px;padding:8px;background:#fff;border:1px solid #d9e2ed;border-radius:9px;box-shadow:0 12px 28px rgba(15,35,60,.18)}
+#testpro-sticky-toolbar .tp-menu button{text-align:left!important;justify-content:flex-start!important;width:100%;white-space:normal;background:#fff}
+.tp-source-preset{display:none!important}
+@media(max-width:650px){#testpro-sticky-toolbar{align-items:flex-start;padding:8px 10px;flex-direction:column;gap:7px}#testpro-sticky-toolbar .tp-toolbar-title{max-width:100%}#testpro-sticky-toolbar .tp-toolbar-actions{justify-content:flex-start;width:100%}#testpro-sticky-toolbar button,#testpro-sticky-toolbar summary{padding:7px 9px;font-size:11px}}
+
+#testpro-sticky-toolbar .tp-toolbar-actions{justify-content:flex-start!important}
+#testpro-sticky-toolbar .tp-export-dropdown .tp-menu{left:0!important;right:auto!important;text-align:left!important}
+#testpro-sticky-toolbar .tp-preset-dropdown .tp-menu{left:0!important;right:auto!important;text-align:left!important}
+#testpro-sticky-toolbar .tp-export-menu button{display:flex!important;text-align:left!important;justify-content:flex-start!important;align-items:center!important;width:100%!important}
+#testpro-sticky-toolbar .tp-export-menu button:disabled{opacity:.45;cursor:not-allowed}
+</style>
+<script id="testpro-global-toolbar-script">
+(function(){
+ 'use strict';
+ const cfg={"clear":[],"reset":["btnResetLab"],"export":["btnExportEpCsv","btnExportBvaCsv","btnExportDomCsv"]};
+ const header=document.querySelector('body > header, body > .sub-header');
+ const title=(document.querySelector('h1')?.textContent||document.title||'TestPRO Workbench').trim();
+ const bar=document.createElement('div');bar.id='testpro-sticky-toolbar';
+ const label=document.createElement('div');label.className='tp-toolbar-title';label.textContent=title;
+ const actions=document.createElement('div');actions.className='tp-toolbar-actions';
+ bar.append(label,actions);
+ const versionTag=document.createElement('span');versionTag.className='tp-version-tag';versionTag.textContent='TA v7.3.41';actions.appendChild(versionTag);
+ if(header){header.insertAdjacentElement('afterend',bar);header.style.position='sticky';header.style.top='0';header.style.zIndex='991';header.style.background=header.style.background||'#fff';}
+ else document.body.insertBefore(bar,document.body.firstChild);
+ function updateOffset(){bar.style.setProperty('--tp-sticky-offset',(header?Math.ceil(header.getBoundingClientRect().height):0)+'px');}
+ updateOffset();window.addEventListener('resize',updateOffset);
+ function sourceButton(id){return document.getElementById(id);}
+ function addAction(text,ids,cls){const available=ids.filter(id=>sourceButton(id));if(!available.length)return;const b=document.createElement('button');b.type='button';b.textContent=text;b.className=cls||'';b.addEventListener('click',()=>available.forEach(id=>sourceButton(id)?.click()));actions.appendChild(b);}
+ const presetSources=[...document.querySelectorAll('button')].filter(b=>!b.closest('#testpro-sticky-toolbar')&&(/preset\s*$/i.test((b.textContent||'').trim())||b.hasAttribute('data-preset')));
+ const unique=[];const seen=new Set();
+ presetSources.forEach(src=>{
+   const label=(src.textContent||src.getAttribute('data-preset')||'Example').trim().replace(/\s+/g,' ');
+   const key=(src.getAttribute('data-preset')||label).trim().toLowerCase();
+   src.classList.add('tp-source-preset');
+   src.setAttribute('aria-hidden','true');
+   if(!seen.has(key)){seen.add(key);unique.push({src,label});}
+ });
+ if(unique.length){
+   const presetDetails=document.createElement('details');presetDetails.className='tp-preset-dropdown';
+   const presetSummary=document.createElement('summary');presetSummary.textContent='Presets ('+unique.length+')';presetDetails.appendChild(presetSummary);
+   const presetMenu=document.createElement('div');presetMenu.className='tp-menu tp-preset-menu';
+   unique.forEach(item=>{const option=document.createElement('button');option.type='button';option.textContent=item.label;option.addEventListener('click',()=>{item.src.click();presetDetails.open=false;});presetMenu.appendChild(option);});
+   presetDetails.appendChild(presetMenu);actions.appendChild(presetDetails);
+   document.addEventListener('click',event=>{if(!presetDetails.contains(event.target))presetDetails.open=false;});
+   document.addEventListener('keydown',event=>{if(event.key==='Escape')presetDetails.open=false;});
+ }
+
+ addAction('Clear',[...(cfg.clear||[]),...(cfg.reset||[])].filter((id,i,a)=>a.indexOf(id)===i));
+ const sources=(cfg.export||[]).map(id=>sourceButton(id)).filter(Boolean);
+ const fmt=src=>{const text=((src.textContent||'')+' '+src.id+' '+(src.getAttribute('aria-label')||'')).toLowerCase();return /json|download.file/.test(text)?'json':/csv|excel|spreadsheet/.test(text)?'csv':null;};
+ const csvSources=sources.filter(s=>fmt(s)==='csv');
+ const jsonSources=sources.filter(s=>fmt(s)==='json');
+ // Hide original export controls so all export actions live in this single menu.
+ sources.forEach(s=>{s.style.display='none';s.setAttribute('aria-hidden','true');});
+ const d=document.createElement('details');d.className='tp-export-dropdown';
+ const summary=document.createElement('summary');summary.textContent='Export';d.appendChild(summary);
+ const menu=document.createElement('div');menu.className='tp-menu tp-export-menu';
+ function option(name,enabled,run){const b=document.createElement('button');b.type='button';b.textContent=name;b.disabled=!enabled;if(enabled)b.addEventListener('click',()=>{run();d.open=false;});menu.appendChild(b);}
+ option('CSV',csvSources.length>0,()=>csvSources.forEach(s=>s.click()));
+ option('JSON',jsonSources.length>0,()=>jsonSources.forEach(s=>s.click()));
+ option('Excel',!!document.querySelector('script[src*="testpro-export.js"]'),()=>{
+   if(typeof window.TestPROExport?.download!=='function'){alert('Excel export is not ready. Please reload this tool and try again.');return;}
+   window.TestPROExport.download();
+ });
+ d.appendChild(menu);actions.appendChild(d);
+ document.querySelectorAll('#btnSaveHtml,#btnSaveOffline').forEach(b=>{b.style.display='none';b.setAttribute('aria-hidden','true');});
+})();
+</script>
+</body>
+</html>

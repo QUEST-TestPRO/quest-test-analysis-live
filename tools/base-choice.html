@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<link href="../assets/favicon.ico" rel="icon" sizes="any"/>
+<link href="../assets/favicon-64.png" rel="icon" sizes="64x64" type="image/png"/>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>TestPRO | Base Choice Coverage Test Suite Generator</title>
+<style>
+    :root {
+      --tp-navy-950: #07111f;
+      --tp-navy-900: #0b192c;
+      --tp-navy-800: #132743;
+      --tp-navy-700: #1e3a5f;
+      --tp-orange-600: #ea580c;
+      --tp-orange-500: #f97316;
+      --tp-orange-100: #ffedd5;
+      --tp-orange-50: #fff7ed;
+      --emerald-600: #16a34a;
+      --emerald-50: #f0fdf4;
+      --emerald-200: #bbf7d0;
+      --rose-600: #dc2626;
+      --rose-50: #fef2f2;
+      --rose-200: #fecaca;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-400: #94a3b8;
+      --slate-500: #64748b;
+      --slate-600: #475569;
+      --slate-800: #1e293b;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --shadow-card: 0 4px 20px -2px rgba(11, 25, 44, 0.08);
+      --font-heading: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --font-body: 'IBM Plex Sans', 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-body);
+      background-color: var(--slate-50);
+      color: var(--slate-800);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    h1, h2, h3, .btn, .metric-val, .step-num { font-family: var(--font-heading); letter-spacing: -0.02em; }
+    code, .font-mono, .tc-id-cell, .formula-chip { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .container { max-width: 1400px; width: 100%; margin: 0 auto; padding: 0 20px; }
+    .sub-header {
+      background: linear-gradient(135deg, var(--tp-navy-950) 0%, var(--tp-navy-900) 100%);
+      color: #fff;
+      padding: 14px 0;
+      border-bottom: 3px solid var(--tp-orange-500);
+    }
+    .sub-header-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .sub-header h1 { font-size: 1.18rem; font-weight: 800; }
+    .sub-header p { font-size: 0.79rem; color: var(--slate-300); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      padding: 8px 14px; border-radius: var(--radius-md); font-size: 0.82rem; font-weight: 700;
+      border: 1px solid transparent; cursor: pointer; transition: all 0.16s ease; white-space: nowrap;
+    }
+    .btn-orange { background: var(--tp-orange-500); color: #ffffff; }
+    .btn-orange:hover { background: var(--tp-orange-600); }
+    .btn-navy { background: var(--tp-navy-900); color: #ffffff; }
+    .btn-navy:hover { background: var(--tp-navy-700); }
+    .btn-outline { background: #ffffff; color: var(--tp-navy-900); border-color: var(--slate-300); }
+    .btn-outline:hover { background: var(--slate-100); }
+    .btn-header { background: rgba(255, 255, 255, 0.1); color: #ffffff; border-color: rgba(255, 255, 255, 0.25); }
+    .btn-header:hover { background: rgba(249, 115, 22, 0.22); border-color: var(--tp-orange-500); }
+    .btn-danger-soft { background: var(--rose-50); color: var(--rose-600); border-color: var(--rose-200); }
+    main { flex: 1; padding: 20px 0 36px; display: flex; flex-direction: column; gap: 18px; }
+    .card { background: #ffffff; border-radius: var(--radius-lg); border: 1px solid var(--slate-200); box-shadow: var(--shadow-card); padding: 18px; }
+    .card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--slate-100); }
+    .card-title { font-size: 1rem; font-weight: 800; color: var(--tp-navy-900); display: flex; align-items: center; gap: 8px; }
+    .step-num { min-width: 24px; height: 24px; padding: 0 6px; border-radius: 6px; background: var(--tp-orange-500); color: #ffffff; font-size: 0.75rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; }
+    .step-num.navy { background: var(--tp-navy-900); }
+    .card-subtitle { font-size: 0.8rem; color: var(--slate-500); margin-top: 2px; }
+    .factors-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    @media (max-width: 900px) { .factors-grid { grid-template-columns: 1fr; } }
+    .factor-card { border: 1px solid var(--slate-200); border-top: 4px solid var(--tp-navy-800); border-radius: var(--radius-md); padding: 14px; background: var(--slate-50); }
+    .factor-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .factor-name-input { flex: 1; padding: 7px 10px; border: 1px solid var(--slate-300); border-radius: var(--radius-sm); font-family: var(--font-heading); font-size: 0.9rem; font-weight: 800; color: var(--tp-navy-900); background: #fff; }
+    .choices-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    .choice-row { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--slate-200); border-radius: 7px; padding: 6px 10px; }
+    .choice-row.is-base { border-color: var(--tp-orange-500); background: var(--tp-orange-50); }
+    .choice-radio { accent-color: var(--tp-orange-500); width: 16px; height: 16px; cursor: pointer; }
+    .choice-text { flex: 1; font-size: 0.84rem; font-weight: 600; color: var(--tp-navy-900); }
+    .base-pill { font-family: var(--font-mono); font-size: 0.68rem; font-weight: 800; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; background: var(--tp-orange-500); color: #fff; }
+    .add-choice-row { display: flex; gap: 8px; }
+    .add-choice-input { flex: 1; padding: 7px 10px; border: 1px solid var(--slate-300); border-radius: var(--radius-sm); font-size: 0.82rem; background: #fff; }
+    .add-factor-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--slate-200); }
+    .constraints-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; }
+    @media (max-width: 960px) { .constraints-grid { grid-template-columns: 1fr; } }
+    .rule-builder { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: var(--slate-50); padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--slate-200); margin-bottom: 12px; }
+    .rule-select { padding: 7px 10px; border: 1px solid var(--slate-300); border-radius: var(--radius-sm); font-size: 0.82rem; font-weight: 600; background: #fff; color: var(--tp-navy-900); }
+    .rules-list { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; }
+    .rule-chip { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--rose-50); border: 1px solid var(--rose-200); color: var(--tp-navy-900); padding: 8px 12px; border-radius: var(--radius-sm); font-size: 0.8rem; font-weight: 600; }
+    .base-summary-box { background: var(--tp-navy-900); color: #fff; border-radius: var(--radius-md); padding: 14px 16px; border-left: 4px solid var(--tp-orange-500); }
+    .base-kv-list { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem; }
+    .base-kv-item { display: flex; justify-content: space-between; gap: 10px; padding-bottom: 5px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    @media (max-width: 1024px) { .metrics-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .metrics-grid { grid-template-columns: 1fr; } }
+    .metric-card { background: #ffffff; border-radius: var(--radius-lg); border: 1px solid var(--slate-200); box-shadow: var(--shadow-card); padding: 15px 17px; display: flex; flex-direction: column; justify-content: space-between; }
+    .metric-card.navy-featured { background: linear-gradient(135deg, var(--tp-navy-950) 0%, var(--tp-navy-900) 100%); color: #ffffff; border-bottom: 4px solid var(--tp-orange-500); }
+    .metric-lbl { font-size: 0.71rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--slate-500); }
+    .metric-card.navy-featured .metric-lbl { color: var(--slate-300); }
+    .metric-main { display: flex; align-items: baseline; gap: 8px; margin: 6px 0; }
+    .metric-val { font-size: 1.75rem; font-weight: 800; color: var(--tp-navy-900); line-height: 1.1; }
+    .metric-card.navy-featured .metric-val { color: #ffffff; }
+    .metric-unit { font-size: 0.77rem; font-weight: 600; color: var(--slate-500); }
+    .metric-card.navy-featured .metric-unit { color: var(--tp-orange-500); }
+    .formula-chip { font-size: 0.75rem; font-weight: 600; color: var(--tp-navy-800); background: var(--slate-100); padding: 5px 9px; border-radius: 6px; display: inline-block; }
+    .formula-chip.orange { background: var(--tp-orange-50); color: var(--tp-navy-900); border: 1px solid var(--tp-orange-100); }
+    .table-wrapper { overflow-x: auto; border: 1px solid var(--slate-200); border-radius: var(--radius-md); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; text-align: left; }
+    thead { background: var(--tp-navy-900); color: #ffffff; }
+    th { padding: 10px 12px; font-family: var(--font-heading); font-size: 0.72rem; font-weight: 800; text-transform: uppercase; border-bottom: 3px solid var(--tp-orange-500); white-space: nowrap; }
+    td { padding: 9px 12px; border-bottom: 1px solid var(--slate-100); vertical-align: middle; }
+    tbody tr:hover { background: var(--slate-50); }
+    tbody tr.base-row { background: #fffbf5; }
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; white-space: nowrap; }
+    .badge-base { background: var(--tp-orange-500); color: #fff; }
+    .badge-var { background: var(--slate-100); color: var(--tp-navy-900); border: 1px solid var(--slate-300); }
+    .badge-valid { background: var(--emerald-50); color: var(--emerald-600); border: 1px solid var(--emerald-200); }
+    .badge-invalid { background: var(--rose-50); color: var(--rose-600); border: 1px solid var(--rose-200); }
+    .toast { position: fixed; bottom: 18px; right: 18px; background: var(--tp-navy-900); color: #ffffff; padding: 10px 16px; border-radius: var(--radius-md); border-left: 4px solid var(--tp-orange-500); font-size: 0.83rem; font-weight: 600; display: none; z-index: 999; box-shadow: 0 8px 20px rgba(0,0,0,0.25); }
+    .toast.show { display: block; }
+  
+/* QUEST standard header — aligned with State Transition Workbench */
+.sub-header { background:#fff !important; border-bottom:1px solid var(--slate-200,#d9e1eb) !important; padding:14px 22px !important; }
+.sub-header-inner { display:flex; align-items:center; justify-content:space-between; gap:18px; }
+.quest-brand { display:flex; align-items:center; gap:14px; min-width:0; }
+.quest-brand img { display:block; width:210px; max-width:32vw; height:auto; object-fit:contain; flex:0 0 auto; }
+.quest-brand .headcopy { border-left:1px solid var(--slate-300,#d9e1eb); padding-left:15px; min-width:0; }
+.quest-brand h1 { font-size:21px; line-height:1.25; margin:0; color:var(--tp-navy-900,#17365d); }
+.quest-brand p { margin:2px 0 0; color:var(--slate-500,#66758a); }
+@media(max-width:760px){ .sub-header { padding:10px 12px !important; } .sub-header-inner { flex-wrap:wrap; } .quest-brand { align-items:flex-start; } .quest-brand img { width:125px; max-width:30vw; } .quest-brand .headcopy { padding-left:10px; } .quest-brand h1 { font-size:18px; } }
+
+/* QUEST master header — matched to the State Transition page */
+.quest-master-header{background:#fff;border-bottom:1px solid var(--line,#d9e1eb);padding:14px 22px;display:flex;align-items:center;gap:14px;min-height:unset;box-sizing:border-box}
+.quest-master-header>.quest-master-logo{width:210px;max-width:32vw;height:auto;object-fit:contain;flex:0 0 auto;display:block}
+.quest-master-header>.quest-master-copy{border-left:1px solid var(--line,#d9e1eb);padding-left:15px;min-width:0;flex:1 1 auto}
+.quest-master-header .quest-master-copy h1{font-size:21px;line-height:1.25;margin:0;color:var(--navy,#17365d);font-weight:700}
+.quest-master-header .quest-master-copy p{margin:2px 0 0;color:var(--muted,#66758a);font-size:14px}
+.quest-master-header .header-actions,.quest-master-header .quest-master-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-left:auto}
+@media(max-width:760px){.quest-master-header{padding:10px 12px;gap:10px;flex-wrap:wrap}.quest-master-header>.quest-master-logo{width:125px;max-width:30vw}.quest-master-header>.quest-master-copy{padding-left:10px;flex:1 1 55%}.quest-master-header .quest-master-copy h1{font-size:18px}.quest-master-header .quest-master-copy p{font-size:12px}.quest-master-header .header-actions,.quest-master-header .quest-master-actions{width:100%;margin-left:0;justify-content:flex-start}}
+</style>
+<header class="quest-master-header"><img alt="QUEST — Powered by TestPRO" class="quest-master-logo" src="../assets/quest-logo-v1.webp"/><div class="quest-master-copy"><h1>Base Choice Coverage Test Suite Generator</h1><p>Input Space Partitioning — One-Factor-at-a-Time (OFAT) Base Choice Coverage &amp; Reduction Analytics</p></div><div class="quest-master-actions">
+<button class="btn btn-header" id="btnLoadHotelPreset" type="button">Hotel Booking Preset</button>
+<button class="btn btn-header" id="btnClearAll" type="button">Clear All</button>
+</div></header>
+<main class="container">
+<section class="card">
+<div class="card-header">
+<div>
+<h2 class="card-title"><span class="step-num navy">1</span> Define Factors, Choices &amp; Base Choice per Factor</h2>
+<p class="card-subtitle">Select the <strong>Base Choice</strong> radio button for each factor. The Base Test Case combines all selected Base Choices.</p>
+</div>
+<span class="badge badge-var" id="factorCountBadge">0 Factors</span>
+</div>
+<div class="factors-grid" id="factorsGrid"></div>
+<div class="add-factor-bar">
+<input id="newFactorNameInput" placeholder="New factor name (e.g., Payment Method, Room Type)..." style="max-width:320px; padding:8px 12px; border:1px solid var(--slate-300); border-radius:var(--radius-sm); font-size:0.84rem;" type="text"/>
+<button class="btn btn-orange" id="btnAddFactor" type="button">+ Add Factor</button>
+</div>
+</section>
+<section class="constraints-grid">
+<div class="card">
+<div class="card-header">
+<div>
+<h2 class="card-title"><span class="step-num">2</span> Infeasible Combination Constraints</h2>
+<p class="card-subtitle">Flag combinations that violate business or domain rules as <strong>Infeasible / Invalid</strong>.</p>
+</div>
+</div>
+<div class="rule-builder">
+<select class="rule-select" id="ruleFactorA"></select>
+<select class="rule-select" id="ruleChoiceA"></select>
+<span style="font-weight:800; color:var(--tp-orange-600); font-size:0.8rem;">CONFLICTS WITH</span>
+<select class="rule-select" id="ruleFactorB"></select>
+<select class="rule-select" id="ruleChoiceB"></select>
+<button class="btn btn-navy" id="btnAddRule" style="padding:7px 12px;" type="button">+ Add Rule</button>
+</div>
+<div class="rules-list" id="rulesList"></div>
+</div>
+<div class="card">
+<div class="card-header">
+<h2 class="card-title"><span class="step-num navy">3</span> Active Base Choice Vector</h2>
+</div>
+<div class="base-summary-box">
+<div style="font-size:0.72rem; text-transform:uppercase; letter-spacing:0.05em; color:var(--tp-orange-500); font-weight:800;">Base Choice Test Case (TC-01)</div>
+<div class="base-kv-list" id="baseVectorList"></div>
+</div>
+</div>
+</section>
+<section class="metrics-grid">
+<div class="metric-card navy-featured">
+<div>
+<div class="metric-lbl">Base Choice Test Cases</div>
+<div class="metric-main">
+<span class="metric-val" id="metricBaseTotal">0</span>
+<span class="metric-unit">test cases</span>
+</div>
+</div>
+<div class="formula-chip orange" id="metricFormulaText">1 + Σ(Vi - 1) = 1</div>
+</div>
+<div class="metric-card">
+<div>
+<div class="metric-lbl">Full Cartesian Product</div>
+<div class="metric-main">
+<span class="metric-val" id="metricCartesianTotal">0</span>
+<span class="metric-unit">combinations</span>
+</div>
+</div>
+<div class="formula-chip" id="metricCartesianFormula">Π Vi = 0</div>
+</div>
+<div class="metric-card">
+<div>
+<div class="metric-lbl">Suite Size Reduction</div>
+<div class="metric-main">
+<span class="metric-val" id="metricReductionPct" style="color:var(--emerald-600);">0%</span>
+<span class="metricSavedCount" id="metricSavedCount">0 saved</span>
+</div>
+</div>
+<div class="formula-chip">vs. Exhaustive All-Combinations</div>
+</div>
+<div class="metric-card">
+<div>
+<div class="metric-lbl">Choice Coverage</div>
+<div class="metric-main">
+<span class="metric-val" id="metricChoiceCov" style="color:var(--tp-orange-600);">100%</span>
+<span class="metric-unit" id="metricChoiceRatio">0 / 0 choices</span>
+</div>
+</div>
+<div class="formula-chip" id="metricConstraintStatus">0 Infeasible Flagged</div>
+</div>
+</section>
+<section class="card">
+<div class="card-header">
+<div>
+<h2 class="card-title"><span class="step-num">4</span> Generated Base Choice Test Suite</h2>
+<p class="card-subtitle">Each non-base choice is exercised once while holding all other factors at their Base Choice.</p>
+</div>
+<div style="display:flex; flex-wrap:wrap; gap:8px;">
+<button class="btn btn-navy" id="btnCopyTsv" type="button">Copy Table (Excel / Sheets)</button>
+<button class="btn btn-outline" id="btnCopyJson" type="button">Copy JSON</button>
+<button class="btn btn-orange" id="btnDownloadCsv" type="button">Download CSV</button>
+</div>
+</div>
+<div class="table-wrapper">
+<table>
+<thead id="suiteTableHead"></thead>
+<tbody id="suiteTableBody"></tbody>
+</table>
+</div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+<script defer="" src="../shared/testpro-export.js"></script>
+<script>
+    (function () {
+      let nextId = 1;
+      const uid = (p) => `${p}_${nextId++}`;
+
+      let state = {
+        factors: [],
+        rules: []
+      };
+
+      function showToast(msg) {
+        const toastEl = document.getElementById('toast');
+        toastEl.textContent = '✓ ' + msg;
+        toastEl.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => toastEl.classList.remove('show'), 2500);
+      }
+
+      function esc(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function loadHotelPreset() {
+        nextId = 1;
+        const fRoom = { id: uid('f'), name: 'Room Type', choices: [] };
+        const rStd = { id: uid('c'), label: 'Standard Room' };
+        const rDlx = { id: uid('c'), label: 'Deluxe Suite' };
+        const rPen = { id: uid('c'), label: 'Penthouse' };
+        fRoom.choices = [rStd, rDlx, rPen];
+        fRoom.baseChoiceId = rStd.id;
+
+        const fGuests = { id: uid('f'), name: 'Guests', choices: [] };
+        const g1 = { id: uid('c'), label: '1 Adult' };
+        const g2 = { id: uid('c'), label: '2 Adults' };
+        const gFam = { id: uid('c'), label: 'Family (2A + 2C)' };
+        fGuests.choices = [g1, g2, gFam];
+        fGuests.baseChoiceId = g2.id;
+
+        const fBoard = { id: uid('f'), name: 'Meal Plan', choices: [] };
+        const bRO = { id: uid('c'), label: 'Room Only' };
+        const bBB = { id: uid('c'), label: 'Bed & Breakfast' };
+        const bAI = { id: uid('c'), label: 'All-Inclusive' };
+        fBoard.choices = [bRO, bBB, bAI];
+        fBoard.baseChoiceId = bBB.id;
+
+        const fPay = { id: uid('f'), name: 'Payment Method', choices: [] };
+        const pCard = { id: uid('c'), label: 'Credit Card' };
+        const pCash = { id: uid('c'), label: 'Pay at Hotel' };
+        const pCorp = { id: uid('c'), label: 'Corporate Invoice' };
+        fPay.choices = [pCard, pCash, pCorp];
+        fPay.baseChoiceId = pCard.id;
+
+        state.factors = [fRoom, fGuests, fBoard, fPay];
+        state.rules = [
+          {
+            id: uid('r'),
+            factorAId: fRoom.id,
+            choiceAId: rPen.id,
+            factorBId: fPay.id,
+            choiceBId: pCash.id
+          }
+        ];
+
+        renderAll();
+        showToast('Loaded Hotel Booking Preset');
+      }
+
+      function clearAll() {
+        if (!confirm('Clear all factors and rules? This will remove the current design.')) return;
+        state.factors = [];
+        state.rules = [];
+        renderAll();
+        showToast('Cleared all factors and rules');
+      }
+
+      function getBaseVector() {
+        const vec = {};
+        state.factors.forEach((f) => {
+          const base = f.choices.find((c) => c.id === f.baseChoiceId) || f.choices[0];
+          if (base) vec[f.id] = base.id;
+        });
+        return vec;
+      }
+
+      function checkConflicts(comboMap) {
+        const conflicts = [];
+        state.rules.forEach((rule) => {
+          if (comboMap[rule.factorAId] === rule.choiceAId && comboMap[rule.factorBId] === rule.choiceBId) {
+            const fA = state.factors.find((x) => x.id === rule.factorAId);
+            const cA = fA ? fA.choices.find((x) => x.id === rule.choiceAId) : null;
+            const fB = state.factors.find((x) => x.id === rule.factorBId);
+            const cB = fB ? fB.choices.find((x) => x.id === rule.choiceBId) : null;
+            if (fA && cA && fB && cB) {
+              conflicts.push(`${fA.name}: ${cA.label} × ${fB.name}: ${cB.label}`);
+            }
+          }
+        });
+        return conflicts;
+      }
+
+      function generateBaseChoiceSuite() {
+        if (!state.factors.length) return [];
+        const baseVec = getBaseVector();
+        const suite = [];
+
+        const baseConflicts = checkConflicts(baseVec);
+        suite.push({
+          tcId: 'TC-01',
+          type: 'Base Choice',
+          variedFactor: 'All Base Choices',
+          selections: { ...baseVec },
+          isValid: baseConflicts.length === 0,
+          conflicts: baseConflicts
+        });
+
+        let tcNum = 2;
+        state.factors.forEach((f) => {
+          f.choices.forEach((ch) => {
+            if (ch.id === baseVec[f.id]) return;
+            const rowMap = { ...baseVec, [f.id]: ch.id };
+            const conflicts = checkConflicts(rowMap);
+            suite.push({
+              tcId: `TC-${String(tcNum++).padStart(2, '0')}`,
+              type: 'Single-Factor Variation',
+              variedFactor: `${f.name} → ${ch.label}`,
+              selections: rowMap,
+              isValid: conflicts.length === 0,
+              conflicts
+            });
+          });
+        });
+
+        return suite;
+      }
+
+      function renderFactors() {
+        const grid = document.getElementById('factorsGrid');
+        document.getElementById('factorCountBadge').textContent = `${state.factors.length} Factor${state.factors.length === 1 ? '' : 's'}`;
+
+        if (!state.factors.length) {
+          grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:26px; color:var(--slate-500); border:1px dashed var(--slate-300); border-radius:var(--radius-md);">No factors defined yet. Add a factor below or click <strong>Hotel Booking Preset</strong>.</div>`;
+          return;
+        }
+
+        grid.innerHTML = state.factors.map((f) => `
+          <div class="factor-card" data-factor-id="${f.id}">
+            <div class="factor-top">
+              <input type="text" class="factor-name-input" data-factor-name="${f.id}" value="${esc(f.name)}" />
+              <button type="button" class="btn btn-danger-soft" style="padding:5px 10px; font-size:0.74rem;" data-del-factor="${f.id}">Remove</button>
+            </div>
+            <div class="choices-list">
+              ${f.choices.map((c) => {
+                const isBase = c.id === f.baseChoiceId;
+                return `
+                  <div class="choice-row ${isBase ? 'is-base' : ''}">
+                    <input type="radio" class="choice-radio" name="base_${f.id}" data-base-radio="${f.id}:${c.id}" ${isBase ? 'checked' : ''} title="Set as Base Choice" />
+                    <span class="choice-text">${esc(c.label)}</span>
+                    ${isBase ? '<span class="base-pill">Base</span>' : ''}
+                    ${f.choices.length > 1 ? `<button type="button" class="btn btn-outline" style="padding:2px 7px; font-size:0.72rem;" data-del-choice="${f.id}:${c.id}">×</button>` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <div class="add-choice-row">
+              <input type="text" class="add-choice-input" data-new-choice-input="${f.id}" placeholder="Add choice to ${esc(f.name)}..." />
+              <button type="button" class="btn btn-outline" style="padding:6px 11px; font-size:0.78rem;" data-add-choice="${f.id}">+ Choice</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function syncRuleSelectors() {
+        const fA = document.getElementById('ruleFactorA');
+        const fB = document.getElementById('ruleFactorB');
+        const cA = document.getElementById('ruleChoiceA');
+        const cB = document.getElementById('ruleChoiceB');
+
+        if (state.factors.length < 2) {
+          fA.innerHTML = '<option value="">Need ≥ 2 factors</option>';
+          fB.innerHTML = '<option value="">Need ≥ 2 factors</option>';
+          cA.innerHTML = '';
+          cB.innerHTML = '';
+          return;
+        }
+
+        const prevA = fA.value;
+        const prevB = fB.value;
+
+        fA.innerHTML = state.factors.map((f) => `<option value="${f.id}">${esc(f.name)}</option>`).join('');
+        fB.innerHTML = state.factors.map((f) => `<option value="${f.id}">${esc(f.name)}</option>`).join('');
+
+        if (prevA && state.factors.some((x) => x.id === prevA)) fA.value = prevA;
+        if (prevB && state.factors.some((x) => x.id === prevB)) fB.value = prevB;
+        else if (state.factors.length > 1) fB.value = state.factors[1].id;
+
+        const facObjA = state.factors.find((x) => x.id === fA.value) || state.factors[0];
+        const facObjB = state.factors.find((x) => x.id === fB.value) || state.factors[1] || state.factors[0];
+
+        cA.innerHTML = facObjA.choices.map((c) => `<option value="${c.id}">${esc(c.label)}</option>`).join('');
+        cB.innerHTML = facObjB.choices.map((c) => `<option value="${c.id}">${esc(c.label)}</option>`).join('');
+      }
+
+      function renderRulesAndBaseVector() {
+        const rulesList = document.getElementById('rulesList');
+        if (!state.rules.length) {
+          rulesList.innerHTML = `<div style="font-size:0.8rem; color:var(--slate-500); padding:10px;">No infeasible combination constraints added.</div>`;
+        } else {
+          rulesList.innerHTML = state.rules.map((r) => {
+            const fA = state.factors.find((x) => x.id === r.factorAId);
+            const cA = fA ? fA.choices.find((x) => x.id === r.choiceAId) : null;
+            const fB = state.factors.find((x) => x.id === r.factorBId);
+            const cB = fB ? fB.choices.find((x) => x.id === r.choiceBId) : null;
+            if (!fA || !cA || !fB || !cB) return '';
+            return `
+              <div class="rule-chip">
+                <span><strong>${esc(fA.name)}</strong>: ${esc(cA.label)} <strong>×</strong> <strong>${esc(fB.name)}</strong>: ${esc(cB.label)}</span>
+                <button type="button" class="btn btn-danger-soft" style="padding:3px 8px; font-size:0.72rem;" data-del-rule="${r.id}">Remove</button>
+              </div>
+            `;
+          }).join('');
+        }
+
+        const baseVec = getBaseVector();
+        const vecBox = document.getElementById('baseVectorList');
+        if (!state.factors.length) {
+          vecBox.innerHTML = `<div style="color:var(--slate-300); font-size:0.8rem;">No factors available.</div>`;
+          return;
+        }
+        vecBox.innerHTML = state.factors.map((f) => {
+          const ch = f.choices.find((c) => c.id === baseVec[f.id]);
+          return `
+            <div class="base-kv-item">
+              <span style="color:var(--slate-300); font-weight:600;">${esc(f.name)}</span>
+              <span class="font-mono" style="color:var(--tp-orange-500); font-weight:800;">${esc(ch ? ch.label : '-')}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderMetricsAndSuite() {
+        const suite = generateBaseChoiceSuite();
+        const baseCount = suite.length;
+
+        const vCounts = state.factors.map((f) => Math.max(1, f.choices.length));
+        const cartesianTotal = state.factors.length ? vCounts.reduce((acc, n) => acc * n, 1) : 0;
+        const saved = Math.max(0, cartesianTotal - baseCount);
+        const reductionPct = cartesianTotal > 0 ? ((saved / cartesianTotal) * 100).toFixed(1) : '0.0';
+
+        const formulaParts = vCounts.map((v) => `(${v}-1)`).join('+');
+        document.getElementById('metricBaseTotal').textContent = baseCount;
+        document.getElementById('metricFormulaText').textContent = state.factors.length
+          ? `1 + ${formulaParts} = ${baseCount}`
+          : '1 + Σ(Vi - 1) = 0';
+
+        document.getElementById('metricCartesianTotal').textContent = cartesianTotal.toLocaleString();
+        document.getElementById('metricCartesianFormula').textContent = state.factors.length
+          ? `${vCounts.join(' × ')} = ${cartesianTotal.toLocaleString()}`
+          : 'Π Vi = 0';
+
+        document.getElementById('metricReductionPct').textContent = `${reductionPct}%`;
+        document.getElementById('metricSavedCount').textContent = `${saved.toLocaleString()} saved`;
+
+        const totalChoices = state.factors.reduce((sum, f) => sum + f.choices.length, 0);
+        const coveredChoicesSet = new Set();
+        suite.filter((row) => row.isValid).forEach((row) => {
+          Object.entries(row.selections).forEach(([fId, cId]) => {
+            coveredChoicesSet.add(`${fId}:${cId}`);
+          });
+        });
+        const choicePct = totalChoices > 0 ? ((coveredChoicesSet.size / totalChoices) * 100).toFixed(0) : '0';
+        document.getElementById('metricChoiceCov').textContent = `${choicePct}%`;
+        document.getElementById('metricChoiceRatio').textContent = `${coveredChoicesSet.size} / ${totalChoices} choices`;
+
+        const invalidRows = suite.filter((r) => !r.isValid).length;
+        document.getElementById('metricConstraintStatus').textContent = `${invalidRows} Infeasible Flagged`;
+
+        const thead = document.getElementById('suiteTableHead');
+        const tbody = document.getElementById('suiteTableBody');
+
+        if (!suite.length) {
+          thead.innerHTML = '';
+          tbody.innerHTML = `<tr><td style="text-align:center; padding:26px; color:var(--slate-500);">Add factors to generate Base Choice test cases.</td></tr>`;
+          return;
+        }
+
+        thead.innerHTML = `
+          <tr>
+            <th>TC ID</th>
+            <th>Case Type</th>
+            <th>Varied Dimension</th>
+            ${state.factors.map((f) => `<th>${esc(f.name)}</th>`).join('')}
+            <th>Feasibility</th>
+          </tr>
+        `;
+
+        tbody.innerHTML = suite.map((row) => {
+          const isBaseRow = row.type === 'Base Choice';
+          return `
+            <tr class="${isBaseRow ? 'base-row' : ''}">
+              <td class="tc-id-cell" style="font-weight:800; color:var(--tp-navy-900);">${row.tcId}</td>
+              <td><span class="badge ${isBaseRow ? 'badge-base' : 'badge-var'}">${esc(row.type)}</span></td>
+              <td style="font-weight:700; color:var(--tp-navy-900);">${esc(row.variedFactor)}</td>
+              ${state.factors.map((f) => {
+                const ch = f.choices.find((c) => c.id === row.selections[f.id]);
+                const isBaseChoice = ch && ch.id === f.baseChoiceId;
+                return `<td style="${isBaseChoice ? 'font-weight:700; color:var(--tp-orange-600);' : 'font-weight:500;'}">${esc(ch ? ch.label : '-')}</td>`;
+              }).join('')}
+              <td>
+                ${
+                  row.isValid
+                    ? '<span class="badge badge-valid">Valid / Feasible</span>'
+                    : `<span class="badge badge-invalid" title="${esc(row.conflicts.join('; '))}">Infeasible (${row.conflicts.length})</span>`
+                }
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function renderAll() {
+        renderFactors();
+        syncRuleSelectors();
+        renderRulesAndBaseVector();
+        renderMetricsAndSuite();
+      }
+
+      document.getElementById('btnAddFactor').addEventListener('click', () => {
+        const input = document.getElementById('newFactorNameInput');
+        const name = input.value.trim();
+        if (!name) return;
+        const c1 = { id: uid('c'), label: `${name} — Base` };
+        const c2 = { id: uid('c'), label: `${name} — Alt 1` };
+        state.factors.push({
+          id: uid('f'),
+          name,
+          choices: [c1, c2],
+          baseChoiceId: c1.id
+        });
+        input.value = '';
+        renderAll();
+        showToast(`Added factor "${name}"`);
+      });
+
+      document.getElementById('factorsGrid').addEventListener('input', (e) => {
+        const fId = e.target.getAttribute('data-factor-name');
+        if (!fId) return;
+        const f = state.factors.find((x) => x.id === fId);
+        if (f) {
+          f.name = e.target.value;
+          syncRuleSelectors();
+          renderRulesAndBaseVector();
+          renderMetricsAndSuite();
+        }
+      });
+
+      document.getElementById('factorsGrid').addEventListener('change', (e) => {
+        const radioSpec = e.target.getAttribute('data-base-radio');
+        if (!radioSpec) return;
+        const [fId, cId] = radioSpec.split(':');
+        const f = state.factors.find((x) => x.id === fId);
+        if (f) {
+          f.baseChoiceId = cId;
+          renderAll();
+          showToast(`Updated Base Choice for ${f.name}`);
+        }
+      });
+
+      document.getElementById('factorsGrid').addEventListener('click', (e) => {
+        const delFacId = e.target.getAttribute('data-del-factor');
+        if (delFacId) {
+          state.factors = state.factors.filter((x) => x.id !== delFacId);
+          state.rules = state.rules.filter((r) => r.factorAId !== delFacId && r.factorBId !== delFacId);
+          renderAll();
+          showToast('Removed factor');
+          return;
+        }
+
+        const addChoiceFacId = e.target.getAttribute('data-add-choice');
+        if (addChoiceFacId) {
+          const inp = document.querySelector(`[data-new-choice-input="${addChoiceFacId}"]`);
+          const label = inp ? inp.value.trim() : '';
+          if (!label) return;
+          const f = state.factors.find((x) => x.id === addChoiceFacId);
+          if (f) {
+            f.choices.push({ id: uid('c'), label });
+            inp.value = '';
+            renderAll();
+            showToast(`Added choice "${label}"`);
+          }
+          return;
+        }
+
+        const delChoiceSpec = e.target.getAttribute('data-del-choice');
+        if (delChoiceSpec) {
+          const [fId, cId] = delChoiceSpec.split(':');
+          const f = state.factors.find((x) => x.id === fId);
+          if (f && f.choices.length > 1) {
+            f.choices = f.choices.filter((x) => x.id !== cId);
+            if (f.baseChoiceId === cId) f.baseChoiceId = f.choices[0].id;
+            state.rules = state.rules.filter((r) => r.choiceAId !== cId && r.choiceBId !== cId);
+            renderAll();
+            showToast('Removed choice');
+          }
+        }
+      });
+
+      document.getElementById('ruleFactorA').addEventListener('change', syncRuleSelectors);
+      document.getElementById('ruleFactorB').addEventListener('change', syncRuleSelectors);
+
+      document.getElementById('btnAddRule').addEventListener('click', () => {
+        const fA = document.getElementById('ruleFactorA').value;
+        const cA = document.getElementById('ruleChoiceA').value;
+        const fB = document.getElementById('ruleFactorB').value;
+        const cB = document.getElementById('ruleChoiceB').value;
+        if (!fA || !fB || !cA || !cB || fA === fB) {
+          showToast('Select two distinct factors for a constraint rule');
+          return;
+        }
+        state.rules.push({ id: uid('r'), factorAId: fA, choiceAId: cA, factorBId: fB, choiceBId: cB });
+        renderRulesAndBaseVector();
+        renderMetricsAndSuite();
+        showToast('Added infeasible combination rule');
+      });
+
+      document.getElementById('rulesList').addEventListener('click', (e) => {
+        const ruleId = e.target.getAttribute('data-del-rule');
+        if (!ruleId) return;
+        state.rules = state.rules.filter((r) => r.id !== ruleId);
+        renderRulesAndBaseVector();
+        renderMetricsAndSuite();
+      });
+
+      document.getElementById('btnLoadHotelPreset').addEventListener('click', loadHotelPreset);
+      document.getElementById('btnClearAll').addEventListener('click', clearAll);
+
+      function buildExportRows() {
+        const suite = generateBaseChoiceSuite();
+        const headers = ['TC ID', 'Case Type', 'Varied Dimension', ...state.factors.map((f) => f.name), 'Feasibility'];
+        const rows = suite.map((row) => [
+          row.tcId,
+          row.type,
+          row.variedFactor,
+          ...state.factors.map((f) => {
+            const ch = f.choices.find((c) => c.id === row.selections[f.id]);
+            return ch ? ch.label : '';
+          }),
+          row.isValid ? 'Valid / Feasible' : `Infeasible: ${row.conflicts.join(' | ')}`
+        ]);
+        return { headers, rows, suite };
+      }
+
+      document.getElementById('btnCopyTsv').addEventListener('click', () => {
+        const { headers, rows } = buildExportRows();
+        if (!rows.length) return;
+        const tsv = [
+          headers.map((v) => safeSpreadsheetCell(v).replace(/[\t\r\n]/g, ' ')).join('\t'),
+          ...rows.map((r) => r.map((v) => safeSpreadsheetCell(v).replace(/[\t\r\n]/g, ' ')).join('\t'))
+        ].join('\\n');
+        const ta = document.createElement('textarea');
+        ta.value = tsv;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Copied Base Choice suite (TSV) for Excel / Sheets!');
+      });
+
+      document.getElementById('btnCopyJson').addEventListener('click', () => {
+        const { suite } = buildExportRows();
+        if (!suite.length) return;
+        const formatted = suite.map((row) => {
+          const obj = { tcId: row.tcId, type: row.type, variedDimension: row.variedFactor };
+          state.factors.forEach((f) => {
+            const ch = f.choices.find((c) => c.id === row.selections[f.id]);
+            obj[f.name] = ch ? ch.label : null;
+          });
+          obj.feasible = row.isValid;
+          obj.conflicts = row.conflicts;
+          return obj;
+        });
+        const ta = document.createElement('textarea');
+        ta.value = JSON.stringify(formatted, null, 2);
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Copied Base Choice suite (JSON)!');
+      });
+
+      function safeSpreadsheetCell(value) {
+        const text = String(value == null ? '' : value);
+        return (/^[\s\u0000-\u001F]*[=+\-@]/.test(text) || /^[\t\r]/.test(text)) ? "'" + text : text;
+      }
+
+      document.getElementById('btnDownloadCsv').addEventListener('click', () => {
+        const { headers, rows } = buildExportRows();
+        if (!rows.length) return;
+        const csv = [
+          headers.map((v) => `"${safeSpreadsheetCell(v).replace(/"/g, '""')}"`).join(','),
+          ...rows.map((r) => r.map((v) => `"${safeSpreadsheetCell(v).replace(/"/g, '""')}"`).join(','))
+        ].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'TestPRO_Base_Choice_TestSuite.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Downloaded TestPRO_Base_Choice_TestSuite.csv');
+      });
+
+      loadHotelPreset();
+    })();
+  </script>
+<style id="testpro-global-toolbar-style">
+#testpro-sticky-toolbar{position:sticky;top:var(--tp-sticky-offset,0px);z-index:990;background:#fff;border-bottom:1px solid #d9e2ed;box-shadow:0 5px 16px rgba(15,35,60,.09);padding:9px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;font:600 13px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;color:#17365d}
+#testpro-sticky-toolbar .tp-version-tag{display:inline-flex;align-items:center;padding:7px 10px;border:1px solid #f3b27f;border-radius:999px;background:#fff7ed;color:#9a3412;font:800 11px/1.2 system-ui,-apple-system,\"Segoe UI\",sans-serif;letter-spacing:.04em;white-space:nowrap}\n#testpro-sticky-toolbar .tp-toolbar-title{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38%;}
+#testpro-sticky-toolbar .tp-toolbar-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+#testpro-sticky-toolbar button,#testpro-sticky-toolbar summary{font:700 12px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;border:1px solid #cbd7e6;border-radius:7px;padding:8px 11px;background:#f4f7fb;color:#17365d;cursor:pointer;list-style:none}
+#testpro-sticky-toolbar button:hover,#testpro-sticky-toolbar summary:hover{background:#e8eff8}
+#testpro-sticky-toolbar .tp-primary{background:#17365d;color:#fff;border-color:#17365d}
+#testpro-sticky-toolbar details{position:relative}
+#testpro-sticky-toolbar details[open] .tp-menu{display:flex}
+#testpro-sticky-toolbar .tp-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);min-width:230px;max-width:min(340px,85vw);max-height:55vh;overflow:auto;flex-direction:column;gap:5px;padding:8px;background:#fff;border:1px solid #d9e2ed;border-radius:9px;box-shadow:0 12px 28px rgba(15,35,60,.18)}
+#testpro-sticky-toolbar .tp-menu button{text-align:left!important;justify-content:flex-start!important;width:100%;white-space:normal;background:#fff}
+.tp-source-preset{display:none!important}
+@media(max-width:650px){#testpro-sticky-toolbar{align-items:flex-start;padding:8px 10px;flex-direction:column;gap:7px}#testpro-sticky-toolbar .tp-toolbar-title{max-width:100%}#testpro-sticky-toolbar .tp-toolbar-actions{justify-content:flex-start;width:100%}#testpro-sticky-toolbar button,#testpro-sticky-toolbar summary{padding:7px 9px;font-size:11px}}
+
+#testpro-sticky-toolbar .tp-toolbar-actions{justify-content:flex-start!important}
+#testpro-sticky-toolbar .tp-export-dropdown .tp-menu{left:0!important;right:auto!important;text-align:left!important}
+#testpro-sticky-toolbar .tp-preset-dropdown .tp-menu{left:0!important;right:auto!important;text-align:left!important}
+#testpro-sticky-toolbar .tp-export-menu button{display:flex!important;text-align:left!important;justify-content:flex-start!important;align-items:center!important;width:100%!important}
+#testpro-sticky-toolbar .tp-export-menu button:disabled{opacity:.45;cursor:not-allowed}
+</style>
+<script id="testpro-global-toolbar-script">
+(function(){
+ 'use strict';
+ const cfg={"clear":["btnClearAll"],"reset":[],"export":["btnDownloadCsv"]};
+ const header=document.querySelector('body > header, body > .sub-header');
+ const title=(document.querySelector('h1')?.textContent||document.title||'TestPRO Workbench').trim();
+ const bar=document.createElement('div');bar.id='testpro-sticky-toolbar';
+ const label=document.createElement('div');label.className='tp-toolbar-title';label.textContent=title;
+ const actions=document.createElement('div');actions.className='tp-toolbar-actions';
+ bar.append(label,actions);
+ const versionTag=document.createElement('span');versionTag.className='tp-version-tag';versionTag.textContent='TA v7.3.41';actions.appendChild(versionTag);
+ if(header){header.insertAdjacentElement('afterend',bar);header.style.position='sticky';header.style.top='0';header.style.zIndex='991';header.style.background=header.style.background||'#fff';}
+ else document.body.insertBefore(bar,document.body.firstChild);
+ function updateOffset(){bar.style.setProperty('--tp-sticky-offset',(header?Math.ceil(header.getBoundingClientRect().height):0)+'px');}
+ updateOffset();window.addEventListener('resize',updateOffset);
+ function sourceButton(id){return document.getElementById(id);}
+ function addAction(text,ids,cls){const available=ids.filter(id=>sourceButton(id));if(!available.length)return;const b=document.createElement('button');b.type='button';b.textContent=text;b.className=cls||'';b.addEventListener('click',()=>available.forEach(id=>sourceButton(id)?.click()));actions.appendChild(b);}
+ const presetSources=[...document.querySelectorAll('button')].filter(b=>!b.closest('#testpro-sticky-toolbar')&&(/preset\s*$/i.test((b.textContent||'').trim())||b.hasAttribute('data-preset')));
+ const unique=[];const seen=new Set();
+ presetSources.forEach(src=>{
+   const label=(src.textContent||src.getAttribute('data-preset')||'Example').trim().replace(/\s+/g,' ');
+   const key=(src.getAttribute('data-preset')||label).trim().toLowerCase();
+   src.classList.add('tp-source-preset');
+   src.setAttribute('aria-hidden','true');
+   if(!seen.has(key)){seen.add(key);unique.push({src,label});}
+ });
+ if(unique.length){
+   const presetDetails=document.createElement('details');presetDetails.className='tp-preset-dropdown';
+   const presetSummary=document.createElement('summary');presetSummary.textContent='Presets ('+unique.length+')';presetDetails.appendChild(presetSummary);
+   const presetMenu=document.createElement('div');presetMenu.className='tp-menu tp-preset-menu';
+   unique.forEach(item=>{const option=document.createElement('button');option.type='button';option.textContent=item.label;option.addEventListener('click',()=>{item.src.click();presetDetails.open=false;});presetMenu.appendChild(option);});
+   presetDetails.appendChild(presetMenu);actions.appendChild(presetDetails);
+   document.addEventListener('click',event=>{if(!presetDetails.contains(event.target))presetDetails.open=false;});
+   document.addEventListener('keydown',event=>{if(event.key==='Escape')presetDetails.open=false;});
+ }
+
+ addAction('Clear',[...(cfg.clear||[]),...(cfg.reset||[])].filter((id,i,a)=>a.indexOf(id)===i));
+ const sources=(cfg.export||[]).map(id=>sourceButton(id)).filter(Boolean);
+ const fmt=src=>{const text=((src.textContent||'')+' '+src.id+' '+(src.getAttribute('aria-label')||'')).toLowerCase();return /json|download.file/.test(text)?'json':/csv|excel|spreadsheet/.test(text)?'csv':null;};
+ const csvSources=sources.filter(s=>fmt(s)==='csv');
+ const jsonSources=sources.filter(s=>fmt(s)==='json');
+ // Hide original export controls so all export actions live in this single menu.
+ sources.forEach(s=>{s.style.display='none';s.setAttribute('aria-hidden','true');});
+ const d=document.createElement('details');d.className='tp-export-dropdown';
+ const summary=document.createElement('summary');summary.textContent='Export';d.appendChild(summary);
+ const menu=document.createElement('div');menu.className='tp-menu tp-export-menu';
+ function option(name,enabled,run){const b=document.createElement('button');b.type='button';b.textContent=name;b.disabled=!enabled;if(enabled)b.addEventListener('click',()=>{run();d.open=false;});menu.appendChild(b);}
+ option('CSV',csvSources.length>0,()=>csvSources.forEach(s=>s.click()));
+ option('JSON',jsonSources.length>0,()=>jsonSources.forEach(s=>s.click()));
+ option('Excel',!!document.querySelector('script[src*="testpro-export.js"]'),()=>{
+   if(typeof window.TestPROExport?.download!=='function'){alert('Excel export is not ready. Please reload this tool and try again.');return;}
+   window.TestPROExport.download();
+ });
+ d.appendChild(menu);actions.appendChild(d);
+ document.querySelectorAll('#btnSaveHtml,#btnSaveOffline').forEach(b=>{b.style.display='none';b.setAttribute('aria-hidden','true');});
+})();
+</script>
+</html>

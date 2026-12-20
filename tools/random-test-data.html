@@ -1,0 +1,2595 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>TestPRO | Random Testing Simulator &amp; Data Generator (TestPRO)</title>
+<!-- Google Fonts with full system font fallbacks for 100% offline reliability -->
+<style>
+    :root {
+      --tp-navy-950: #07111f;
+      --tp-navy-900: #0b192c;
+      --tp-navy-800: #132743;
+      --tp-navy-700: #1e3a5f;
+      --tp-orange-600: #ea580c;
+      --tp-orange-500: #f97316;
+      --tp-orange-100: #ffedd5;
+      --tp-orange-50: #fff7ed;
+      --blue-600: #0284c7;
+      --blue-50: #f0f9ff;
+      --emerald-600: #16a34a;
+      --emerald-50: #f0fdf4;
+      --emerald-200: #bbf7d0;
+      --amber-600: #d97706;
+      --amber-50: #fffbeb;
+      --rose-600: #dc2626;
+      --rose-50: #fef2f2;
+      --rose-200: #fecaca;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-400: #94a3b8;
+      --slate-500: #64748b;
+      --slate-600: #475569;
+      --slate-800: #1e293b;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --shadow-card: 0 4px 20px -2px rgba(11, 25, 44, 0.08);
+      --font-heading: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'IBM Plex Sans', 'Segoe UI', Roboto, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--slate-50);
+      color: var(--slate-800);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    h1, h2, h3, h4, .brand-logo, .btn, .metric-value, .step-badge, .tab-btn, .num {
+      font-family: var(--font-heading);
+      letter-spacing: -0.02em;
+    }
+
+    code, .font-mono, .mono-num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Unified TestPRO Header */
+    header {
+      background: linear-gradient(135deg, var(--tp-navy-950) 0%, var(--tp-navy-900) 55%, var(--tp-navy-800) 100%);
+      color: #ffffff;
+      border-bottom: 4px solid var(--tp-orange-500);
+      box-shadow: 0 4px 16px rgba(7, 17, 31, 0.22);
+    }
+
+    .container {
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .brand-badge {
+      background: #ffffff;
+      color: var(--tp-navy-900);
+      font-weight: 800;
+      font-size: 1.38rem;
+      padding: 7px 15px;
+      border-radius: 10px;
+      letter-spacing: -0.03em;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+      user-select: none;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .brand-badge span {
+      color: var(--tp-orange-500);
+    }
+
+    .header-titles h1 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .header-titles p {
+      font-size: 0.83rem;
+      color: var(--slate-300);
+      margin-top: 2px;
+    }
+
+    /* Unified Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: var(--radius-md);
+      font-size: 0.84rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+      letter-spacing: -0.01em;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-orange {
+      background: var(--tp-orange-500);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(249, 115, 22, 0.32);
+    }
+    .btn-orange:hover:not(:disabled) {
+      background: var(--tp-orange-600);
+    }
+
+    .btn-navy {
+      background: var(--tp-navy-900);
+      color: #ffffff;
+    }
+    .btn-navy:hover:not(:disabled) {
+      background: var(--tp-navy-700);
+    }
+
+    .btn-emerald {
+      background: var(--emerald-600);
+      color: #ffffff;
+    }
+    .btn-emerald:hover:not(:disabled) {
+      background: #15803d;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--tp-navy-900);
+      border-color: var(--slate-300);
+    }
+    .btn-outline:hover:not(:disabled) {
+      background: var(--slate-100);
+      border-color: var(--slate-400);
+    }
+
+    .btn-rose-soft {
+      background: var(--rose-50);
+      color: var(--rose-600);
+      border-color: var(--rose-200);
+    }
+    .btn-rose-soft:hover:not(:disabled) {
+      background: #fee2e2;
+    }
+
+    /* Navigation Tabs */
+    .tabs-bar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--slate-200);
+      padding-top: 10px;
+      box-shadow: 0 1px 4px rgba(11, 25, 44, 0.04);
+    }
+
+    .tabs-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      padding: 11px 18px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--slate-600);
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.16s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--tp-navy-900);
+      background: var(--slate-50);
+      border-radius: 8px 8px 0 0;
+    }
+
+    .tab-btn.active {
+      color: var(--tp-orange-600);
+      border-bottom-color: var(--tp-orange-500);
+      background: var(--tp-orange-50);
+      border-radius: 8px 8px 0 0;
+    }
+
+    .tab-pill {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--slate-200);
+      color: var(--slate-700);
+      font-weight: 700;
+      font-family: var(--font-body);
+    }
+
+    .tab-btn.active .tab-pill {
+      background: var(--tp-orange-500);
+      color: #ffffff;
+    }
+
+    /* Main Content */
+    main {
+      flex: 1;
+      padding: 22px 0 36px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Cards & Layout Grids */
+    .card {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--slate-200);
+      box-shadow: var(--shadow-card);
+      padding: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 13px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--slate-100);
+    }
+
+    .card-title {
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--tp-navy-900);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .step-badge {
+      min-width: 26px;
+      height: 26px;
+      padding: 0 7px;
+      border-radius: 7px;
+      background: var(--tp-orange-500);
+      color: #ffffff;
+      font-size: 0.76rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-badge.navy {
+      background: var(--tp-navy-900);
+    }
+
+    .card-subtitle {
+      font-size: 0.81rem;
+      color: var(--slate-500);
+      margin-top: 3px;
+    }
+
+    .grid-visualizer {
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1040px) {
+      .grid-visualizer {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Form Controls */
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--tp-navy-900);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .strategy-cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 9px;
+    }
+
+    .strategy-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 12px;
+      border: 2px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: #ffffff;
+    }
+
+    .strategy-option:hover {
+      border-color: var(--slate-300);
+    }
+
+    .strategy-option.selected-unguided {
+      border-color: var(--tp-orange-500);
+      background: var(--tp-orange-50);
+    }
+
+    .strategy-option.selected-guided {
+      border-color: var(--tp-navy-800);
+      background: var(--blue-50);
+    }
+
+    .strategy-option input[type="radio"] {
+      margin-top: 3px;
+      accent-color: var(--tp-orange-500);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .strategy-title {
+      font-family: var(--font-heading);
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--tp-navy-900);
+    }
+
+    .strategy-desc {
+      font-size: 0.77rem;
+      color: var(--slate-600);
+      margin-top: 2px;
+    }
+
+    .segmented-group {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .segmented-group-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .seg-btn {
+      padding: 7px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--slate-300);
+      background: #ffffff;
+      color: var(--slate-700);
+      font-family: var(--font-heading);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .seg-btn:hover {
+      background: var(--slate-100);
+    }
+
+    .seg-btn.active {
+      background: var(--tp-navy-900);
+      color: #ffffff;
+      border-color: var(--tp-navy-900);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-row .btn {
+      flex: 1;
+    }
+
+    /* Canvas Container */
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      background: #ffffff;
+      border: 2px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .canvas-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: var(--slate-50);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--slate-200);
+      font-size: 0.78rem;
+      color: var(--slate-600);
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .dot-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Metrics Strip */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 768px) {
+      .metrics-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .metric-box {
+      background: #ffffff;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .metric-box.featured-navy {
+      background: linear-gradient(135deg, var(--tp-navy-950) 0%, var(--tp-navy-900) 100%);
+      color: #ffffff;
+      border-color: var(--tp-navy-900);
+      border-bottom: 4px solid var(--tp-orange-500);
+    }
+
+    .metric-box.highlight-rose {
+      border-bottom: 3px solid var(--rose-600);
+    }
+
+    .metric-box.highlight-emerald {
+      border-bottom: 3px solid var(--emerald-600);
+    }
+
+    .metric-label {
+      font-size: 0.71rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--slate-500);
+    }
+
+    .metric-box.featured-navy .metric-label {
+      color: var(--slate-300);
+    }
+
+    .metric-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--tp-navy-900);
+      margin-top: 3px;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-box.featured-navy .metric-value {
+      color: #ffffff;
+    }
+
+    .metric-sub {
+      font-size: 0.73rem;
+      color: var(--slate-500);
+      margin-top: 3px;
+    }
+
+    .metric-box.featured-navy .metric-sub {
+      color: var(--tp-orange-500);
+      font-weight: 600;
+    }
+
+    /* Side-by-Side Comparison Banner */
+    .comparison-panel {
+      display: none;
+      margin-top: 18px;
+      padding: 18px;
+      background: linear-gradient(to right, #ffffff, var(--tp-orange-50));
+      border: 2px solid var(--tp-orange-500);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+    }
+
+    .comparison-panel.visible {
+      display: block;
+    }
+
+    .comp-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 768px) {
+      .comp-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .comp-card {
+      background: #ffffff;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--slate-200);
+      padding: 14px;
+    }
+
+    .comp-card h4 {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--tp-navy-900);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .comp-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .comp-stat-item {
+      background: var(--slate-50);
+      padding: 8px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--slate-200);
+    }
+
+    .comp-stat-item .num {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--tp-navy-900);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .comp-stat-item .lbl {
+      font-size: 0.7rem;
+      color: var(--slate-500);
+      font-weight: 600;
+    }
+
+    /* Tab 2: Data Generator Styles */
+    .mode-switcher {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 700px) {
+      .mode-switcher {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mode-card {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--slate-200);
+      background: #ffffff;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: left;
+    }
+
+    .mode-card.active-validation {
+      border-color: var(--emerald-600);
+      background: var(--emerald-50);
+    }
+
+    .mode-card.active-verification {
+      border-color: var(--tp-orange-500);
+      background: var(--tp-orange-50);
+    }
+
+    .mode-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    .mode-card-title {
+      font-family: var(--font-heading);
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--tp-navy-900);
+    }
+
+    .mode-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    .tag-emerald {
+      background: var(--emerald-600);
+      color: #ffffff;
+    }
+
+    .tag-orange {
+      background: var(--tp-orange-500);
+      color: #ffffff;
+    }
+
+    .config-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 900px) {
+      .config-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .param-box {
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-top: 4px solid var(--tp-navy-800);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .param-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .param-box-title {
+      font-family: var(--font-heading);
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--tp-navy-900);
+    }
+
+    .weight-sum-badge {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .sum-ok {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .sum-warn {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .weight-row {
+      display: grid;
+      grid-template-columns: 120px 1fr 68px;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 0.83rem;
+    }
+
+    .weight-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .weight-name {
+      font-weight: 600;
+      color: var(--slate-700);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--tp-orange-500);
+      cursor: pointer;
+    }
+
+    input[type="number"], select {
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--slate-300);
+      border-radius: var(--radius-sm);
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--tp-navy-900);
+      background: #ffffff;
+      font-family: var(--font-body);
+    }
+
+    input[type="number"]:focus, select:focus {
+      outline: none;
+      border-color: var(--tp-orange-500);
+    }
+
+    input[type="number"]:disabled {
+      background: var(--slate-100);
+      color: var(--slate-500);
+    }
+
+    .oracle-rules-box {
+      background: linear-gradient(135deg, var(--tp-navy-950) 0%, var(--tp-navy-900) 100%);
+      color: #e2e8f0;
+      border-left: 4px solid var(--tp-orange-500);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+      font-size: 0.8rem;
+      margin-top: 14px;
+    }
+
+    .oracle-rules-box strong {
+      color: #ffffff;
+    }
+
+    .oracle-rules-box code {
+      color: var(--tp-orange-500);
+      font-weight: 700;
+    }
+
+    .oracle-rules-box ul {
+      margin-top: 6px;
+      padding-left: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 4px 16px;
+    }
+
+    /* Distribution Summary Bar */
+    .dist-summary {
+      margin-top: 18px;
+      padding: 14px 16px;
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+    }
+
+    .dist-bars-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 768px) {
+      .dist-bars-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stacked-bar {
+      height: 22px;
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      background: var(--slate-200);
+      margin-top: 6px;
+    }
+
+    .bar-seg {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #ffffff;
+      transition: width 0.3s ease;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .dist-legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 6px;
+      font-size: 0.76rem;
+      color: var(--slate-600);
+    }
+
+    /* Data Table */
+    .table-wrapper {
+      margin-top: 16px;
+      overflow-x: auto;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      text-align: left;
+    }
+
+    thead {
+      background: var(--tp-navy-900);
+      color: #ffffff;
+    }
+
+    th {
+      padding: 11px 14px;
+      font-family: var(--font-heading);
+      font-size: 0.73rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      border-bottom: 3px solid var(--tp-orange-500);
+    }
+
+    td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--slate-100);
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background: var(--slate-50);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .badge-regular { background: #e2e8f0; color: #334155; }
+    .badge-vip { background: #fef3c7; color: #92400e; }
+    .badge-corp { background: #dbeafe; color: #1e40af; }
+    .badge-local { background: #ecfdf5; color: #065f46; }
+    .badge-intl { background: #f3e8ff; color: #6b21a8; }
+    .badge-flag { background: var(--rose-50); color: var(--rose-600); border: 1px solid var(--rose-200); }
+    .badge-ok { background: var(--emerald-50); color: var(--emerald-600); border: 1px solid var(--emerald-200); }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--tp-navy-900);
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      border-left: 4px solid var(--tp-orange-500);
+      box-shadow: 0 10px 25px rgba(7, 17, 31, 0.28);
+      font-size: 0.85rem;
+      font-weight: 600;
+      z-index: 999;
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toast.show {
+      display: flex;
+    }
+
+    /* Unified TestPRO Footer */
+    footer {
+      background: var(--tp-navy-950);
+      color: var(--slate-300);
+      border-top: 3px solid var(--tp-orange-500);
+      padding: 15px 0;
+      font-size: 0.79rem;
+      margin-top: auto;
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+  
+    .brand-logo-image { width: 176px; min-width: 150px; padding: 5px 8px; background: #ffffff; border-radius: 9px; box-shadow: 0 3px 10px rgba(0,0,0,.22); }
+    .brand-logo-image img { display: block; width: 100%; height: auto; }
+  
+  
+/* QUEST standard header — aligned with State Transition Workbench */
+header { background:#fff !important; border-bottom:1px solid var(--line, #d9e1eb) !important; padding:14px 22px !important; display:flex; align-items:center; gap:14px; }
+header .container.header-inner { width:100%; display:flex; align-items:center; justify-content:space-between; gap:18px; }
+header .brand-group { display:flex; align-items:center; gap:14px; min-width:0; }
+header .brand-logo-image { display:flex; align-items:center; flex:0 0 auto; }
+header .brand-logo-image img { display:block; width:210px; max-width:32vw; height:auto; object-fit:contain; }
+header .header-titles, header .headcopy { border-left:1px solid var(--line, #d9e1eb); padding-left:15px; min-width:0; }
+header .header-titles h1, header .headcopy h1, header h1 { font-size:21px; line-height:1.25; margin:0; color:var(--navy, #17365d); }
+header .header-titles p, header .headcopy p, header p { margin:2px 0 0; color:var(--muted, #66758a); }
+header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:7px; }
+@media(max-width:760px){ header { padding:10px 12px !important; align-items:flex-start; } header .container.header-inner { flex-wrap:wrap; } header .brand-group { align-items:flex-start; } header .brand-logo-image img { width:125px; max-width:30vw; } header .header-titles, header .headcopy { padding-left:10px; } header .header-titles h1, header .headcopy h1, header h1 { font-size:18px; } header .header-actions { justify-content:flex-start; width:100%; padding-left:0; } }
+
+/* QUEST master header — matched to the State Transition page */
+.quest-master-header{background:#fff;border-bottom:1px solid var(--line,#d9e1eb);padding:14px 22px;display:flex;align-items:center;gap:14px;min-height:unset;box-sizing:border-box}
+.quest-master-header>.quest-master-logo{width:210px;max-width:32vw;height:auto;object-fit:contain;flex:0 0 auto;display:block}
+.quest-master-header>.quest-master-copy{border-left:1px solid var(--line,#d9e1eb);padding-left:15px;min-width:0;flex:1 1 auto}
+.quest-master-header .quest-master-copy h1{font-size:21px;line-height:1.25;margin:0;color:var(--navy,#17365d);font-weight:700}
+.quest-master-header .quest-master-copy p{margin:2px 0 0;color:var(--muted,#66758a);font-size:14px}
+.quest-master-header .header-actions,.quest-master-header .quest-master-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-left:auto}
+@media(max-width:760px){.quest-master-header{padding:10px 12px;gap:10px;flex-wrap:wrap}.quest-master-header>.quest-master-logo{width:125px;max-width:30vw}.quest-master-header>.quest-master-copy{padding-left:10px;flex:1 1 55%}.quest-master-header .quest-master-copy h1{font-size:18px}.quest-master-header .quest-master-copy p{font-size:12px}.quest-master-header .header-actions,.quest-master-header .quest-master-actions{width:100%;margin-left:0;justify-content:flex-start}}
+</style>
+</head>
+<!-- Unified TestPRO Header -->
+<header class="quest-master-header">
+<link rel="icon" href="../assets/favicon.ico" sizes="any"/>
+<link rel="icon" type="image/png" sizes="64x64" href="../assets/favicon-64.png"/>
+<img alt="QUEST — Powered by TestPRO" class="quest-master-logo" src="../assets/quest-logo-v1.webp"/><div class="quest-master-copy"><h1>Random Testing Simulator &amp; Data Generator</h1><p>TestPRO Interactive Workshop Tool — Offline Standalone Edition</p></div></header>
+<!-- Navigation Tabs -->
+<nav class="tabs-bar">
+<div class="container tabs-list">
+<button class="tab-btn active" data-tab="tabVisualizer" type="button">
+<span>1. 2D Domain &amp; Defect Clustering Visualizer</span>
+<span class="tab-pill">Unguided vs. Guided ART</span>
+</button>
+<button class="tab-btn" data-tab="tabDataGen" type="button">
+<span>2. Random Test Data &amp; Oracle Generator</span>
+<span class="tab-pill">Validation vs. Verification</span>
+</button>
+</div>
+</nav>
+<!-- Main Workspace -->
+<main class="container">
+<!-- ===================================================================== -->
+<!-- TAB 1: 2D DOMAIN & DEFECT CLUSTERING VISUALIZER                       -->
+<!-- ===================================================================== -->
+<section class="tab-panel active" id="tabVisualizer">
+<div class="grid-visualizer">
+<!-- Left Controls Column -->
+<div class="card">
+<div class="card-header">
+<div>
+<h2 class="card-title"><span class="step-badge navy">1</span> Simulation Controls</h2>
+<p class="card-subtitle">Compare unguided sampling with distance-based Adaptive Random Testing (ART). Individual runs are stochastic; use repeated trials to compare detection performance fairly.</p>
+</div>
+</div>
+<!-- Strategy Selector -->
+<div class="form-group">
+<label class="form-label">Sampling Strategy</label>
+<div class="strategy-cards">
+<label class="strategy-option selected-unguided" id="lblStrategyUnguided">
+<input checked="" name="samplingStrategy" type="radio" value="unguided"/>
+<div>
+<div class="strategy-title">Unguided Random Testing</div>
+<div class="strategy-desc">Fixed uniform probability distribution. Independent draws can clump together and leave large untested domain gaps.</div>
+</div>
+</label>
+<label class="strategy-option" id="lblStrategyGuided">
+<input name="samplingStrategy" type="radio" value="guided"/>
+<div>
+<div class="strategy-title">Guided / Adaptive Random Testing (ART)</div>
+<div class="strategy-desc">Generates <em>k = 10</em> random candidates per step and selects the one <strong>furthest</strong> from all prior tests to spread coverage evenly.</div>
+</div>
+</label>
+</div>
+</div>
+<!-- Defect Cluster Size & Location -->
+<div class="form-group">
+<label class="form-label">Clustered Defect Region Size</label>
+<div class="segmented-group-3" id="defectSizeGroup">
+<button class="seg-btn" data-size="small" type="button">Small (r=8)</button>
+<button class="seg-btn active" data-size="medium" type="button">Medium (r=13)</button>
+<button class="seg-btn" data-size="large" type="button">Large (r=19)</button>
+</div>
+<div style="margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+<span style="font-size: 0.75rem; color: var(--slate-500);">Tip: Drag the red circle on the canvas!</span>
+<button class="btn btn-outline" id="btnRandomizeDefect" style="padding: 5px 10px; font-size: 0.76rem;" type="button">
+                Move Defect Zone
+              </button>
+</div>
+</div>
+<!-- Exit Criterion Control -->
+<div class="form-group">
+<label class="form-label">Exit Criterion (Max Tests to Execute)</label>
+<div class="segmented-group" id="exitLimitGroup">
+<button class="seg-btn" data-limit="10" type="button">10</button>
+<button class="seg-btn" data-limit="25" type="button">25</button>
+<button class="seg-btn active" data-limit="50" type="button">50</button>
+<button class="seg-btn" data-limit="100" type="button">100</button>
+</div>
+</div>
+<!-- Execution Controls -->
+<div class="form-group">
+<label class="form-label">Execution Controls</label>
+<div class="btn-row" style="margin-bottom: 8px;">
+<button class="btn btn-outline" id="btnStep1" type="button">+1 Test</button>
+<button class="btn btn-outline" id="btnStep5" type="button">+5 Tests</button>
+<button class="btn btn-orange" id="btnRunAll" type="button">Run to Exit</button>
+</div>
+<div class="btn-row">
+<button class="btn btn-navy" id="btnCompareBoth" type="button">
+                Compare Both (25 Tests)
+              </button>
+<button class="btn btn-rose-soft" id="btnResetViz" type="button">
+                Reset
+              </button>
+</div>
+</div>
+<!-- Syllabus Callout -->
+<div style="background: var(--tp-orange-50); border-left: 3px solid var(--tp-orange-500); padding: 10px 12px; border-radius: 6px; font-size: 0.77rem; color: var(--slate-600);">
+<strong style="color: var(--tp-navy-900);">TestPRO Insight:</strong><br/>
+            Random testing lacks recognized coverage criteria; therefore, exit criteria rely on <strong>number of tests executed</strong> or <strong>testing time</strong>. Guided ART accounts for <strong>defect clustering</strong> in specific domain regions.
+          </div>
+</div>
+<!-- Right Canvas & Metrics Column -->
+<div>
+<!-- Live Metrics -->
+<div class="metrics-grid">
+<div class="metric-box featured-navy">
+<div class="metric-label">Tests Executed</div>
+<div class="metric-value" id="vizMetricExecuted">10 / 10</div>
+<div class="metric-sub" id="vizMetricStatus">Exit criterion reached</div>
+</div>
+<div class="metric-box highlight-rose">
+<div class="metric-label">Defects Caught</div>
+<div class="metric-value" id="vizMetricHits" style="color: var(--rose-600);">0</div>
+<div class="metric-sub" id="vizMetricHitRate">0.0% hit rate</div>
+</div>
+<div class="metric-box highlight-emerald">
+<div class="metric-label">First Defect Found</div>
+<div class="metric-value" id="vizMetricFirstHit" style="color: var(--emerald-600);">—</div>
+<div class="metric-sub">Test # of initial detection</div>
+</div>
+<div class="metric-box">
+<div class="metric-label">Domain Spread Score</div>
+<div class="metric-value" id="vizMetricSpread">31.7</div>
+<div class="metric-sub">Avg nearest-neighbor dist.</div>
+</div>
+</div>
+<!-- 2D Canvas Card -->
+<div class="card">
+<div class="card-header" style="margin-bottom: 12px; padding-bottom: 10px;">
+<div>
+<h2 class="card-title">2D Input Domain Space (X: 0–100, Y: 0–100)</h2>
+<p class="card-subtitle">Each point represents a generated test input pair <code>(X, Y)</code>. Red zone = clustered defect region.</p>
+</div>
+<span class="mono-num" id="vizDefectCoords" style="font-size: 0.78rem; font-weight: 700; color: var(--rose-600); background: var(--rose-50); padding: 4px 10px; border-radius: 999px; border: 1px solid var(--rose-200);">Defect Center: (68, 35)</span>
+</div>
+<div class="canvas-wrapper">
+<canvas height="460" id="domainCanvas" width="760"></canvas>
+</div>
+<div class="canvas-legend">
+<div class="legend-items">
+<span class="legend-item">
+<span class="dot-swatch" style="background: rgba(239, 68, 68, 0.25); border: 2px solid #ef4444;"></span>
+                  Clustered Defect Zone (Draggable)
+                </span>
+<span class="legend-item">
+<span class="dot-swatch" style="background: #0284c7;"></span>
+                  Passed Test (Outside Defect)
+                </span>
+<span class="legend-item">
+<span class="dot-swatch" style="background: #dc2626; border: 2px solid #fff; box-shadow: 0 0 0 1px #dc2626;"></span>
+                  Defect Detected (Hit!)
+                </span>
+</div>
+<div class="mono-num" id="vizLastPoint" style="font-weight: 700; color: var(--tp-navy-900);">Last Point #10: (89.2, 64.1) [Pass]</div>
+</div>
+</div>
+<!-- Side-by-Side Comparison Results Panel -->
+<div class="comparison-panel" id="comparisonPanel">
+<div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+<div>
+<h3 style="font-size: 1rem; font-weight: 800; color: var(--tp-navy-900);">
+                  Repeated-Trial Benchmark: Unguided vs. Guided ART
+                </h3>
+<p style="font-size: 0.78rem; color: var(--slate-600);">
+                  Both strategies receive the same test budget and defect region at <strong id="compDefectLoc">(68, 35)</strong>. The summary aggregates 100 independent trials; the plotted points show one representative trial.
+                </p>
+</div>
+<button class="btn btn-outline" id="btnCloseComparison" style="padding: 5px 10px; font-size: 0.75rem;" type="button">
+                Close Benchmark
+              </button>
+</div>
+<div class="comp-grid">
+<!-- Unguided Card -->
+<div class="comp-card" style="border-top: 4px solid var(--tp-orange-500);">
+<h4>
+<span>Unguided Random Testing</span>
+<span class="badge" style="background: var(--tp-orange-50); color: var(--tp-orange-600);">Fixed Distribution</span>
+</h4>
+<canvas height="210" id="compCanvasUnguided" style="border: 1px solid var(--slate-200); border-radius: 8px;" width="340"></canvas>
+<div class="comp-stats">
+<div class="comp-stat-item">
+<div class="num" id="compUnguidedHits" style="color: var(--rose-600);">0</div>
+<div class="lbl">Trials Detecting a Defect</div>
+</div>
+<div class="comp-stat-item">
+<div class="num" id="compUnguidedFirst">Missed</div>
+<div class="lbl">Avg. Tests to First Hit</div>
+</div>
+<div class="comp-stat-item">
+<div class="num" id="compUnguidedSpread">10.0</div>
+<div class="lbl">Domain Spread</div>
+</div>
+</div>
+</div>
+<!-- Guided ART Card -->
+<div class="comp-card" style="border-top: 4px solid var(--tp-navy-800);">
+<h4>
+<span>Guided / Adaptive Random (ART)</span>
+<span class="badge" style="background: var(--blue-50); color: var(--blue-600);">Distance-Guided</span>
+</h4>
+<canvas height="210" id="compCanvasGuided" style="border: 1px solid var(--slate-200); border-radius: 8px;" width="340"></canvas>
+<div class="comp-stats">
+<div class="comp-stat-item">
+<div class="num" id="compGuidedHits" style="color: var(--rose-600);">1</div>
+<div class="lbl">Trials Detecting a Defect</div>
+</div>
+<div class="comp-stat-item">
+<div class="num" id="compGuidedFirst" style="color: var(--emerald-600);">#22</div>
+<div class="lbl">Avg. Tests to First Hit</div>
+</div>
+<div class="comp-stat-item">
+<div class="num" id="compGuidedSpread" style="color: var(--blue-600);">16.5</div>
+<div class="lbl">Domain Spread</div>
+</div>
+</div>
+</div>
+<p class="card-subtitle" style="margin-top: 12px;">Interpretation: detection rate is the percentage of trials with at least one defect hit. Average tests to first hit is calculated only among trials that detected a defect. ART improves spatial dispersion, but it is not guaranteed to outperform unguided random testing for every defect shape, location, or random run.</p>
+</div>
+</div>
+</div>
+</div>
+
+</section>
+<!-- ===================================================================== -->
+<!-- TAB 2: RANDOM TEST DATA & ORACLE GENERATOR                            -->
+<!-- ===================================================================== -->
+<section class="tab-panel" id="tabDataGen">
+<div class="card">
+<div class="card-header">
+<div>
+<h2 class="card-title"><span class="step-badge">2</span> Probability Distribution &amp; Automated Oracle Configuration</h2>
+<p class="card-subtitle">Demonstrate <strong>Validation (Operational Profile)</strong> vs. <strong>Verification (Usage-Agnostic)</strong> random data generation.</p>
+</div>
+</div>
+<!-- Mode Switcher -->
+<div class="mode-switcher">
+<div class="mode-card active-validation" id="modeCardValidation" role="button" tabindex="0">
+<div class="mode-card-header">
+<span class="mode-card-title">Validation Mode (Operational Profile)</span>
+<span class="mode-tag tag-emerald">Real-World Usage</span>
+</div>
+<p style="font-size: 0.8rem; color: var(--slate-600);">
+              Weights mirror actual production traffic (e.g., 70% Regular, 20% VIP, 10% Corporate) to evaluate system reliability under realistic conditions.
+            </p>
+</div>
+<div class="mode-card" id="modeCardVerification" role="button" tabindex="0">
+<div class="mode-card-header">
+<span class="mode-card-title">Verification Mode (Usage-Agnostic)</span>
+<span class="mode-tag tag-orange">Unbiased / Uniform</span>
+</div>
+<p style="font-size: 0.8rem; color: var(--slate-600);">
+              Locks all category probabilities to equal weights (33.3% / 50%) to eliminate human or operational bias and exercise rare code paths equally.
+            </p>
+</div>
+</div>
+<!-- Parameter Weights Configuration -->
+<div class="config-grid-2">
+<!-- Parameter 1: Customer Tier -->
+<div class="param-box">
+<div class="param-box-header">
+<span class="param-box-title">Parameter 1: Customer Tier</span>
+<span class="weight-sum-badge sum-ok" id="sumBadgeTier">Total: 100%</span>
+</div>
+<div class="weight-row">
+<span class="weight-name">Regular</span>
+<input id="rangeTierRegular" max="100" min="0" type="range" value="70"/>
+<input id="numTierRegular" max="100" min="0" type="number" value="70"/>
+</div>
+<div class="weight-row">
+<span class="weight-name">VIP</span>
+<input id="rangeTierVIP" max="100" min="0" type="range" value="20"/>
+<input id="numTierVIP" max="100" min="0" type="number" value="20"/>
+</div>
+<div class="weight-row">
+<span class="weight-name">Corporate</span>
+<input id="rangeTierCorp" max="100" min="0" type="range" value="10"/>
+<input id="numTierCorp" max="100" min="0" type="number" value="10"/>
+</div>
+</div>
+<!-- Parameter 2: Transfer Type & Numeric Amount Range -->
+<div class="param-box">
+<div class="param-box-header">
+<span class="param-box-title">Parameter 2: Transfer Type &amp; Amount Domain</span>
+<span class="weight-sum-badge sum-ok" id="sumBadgeTransfer">Total: 100%</span>
+</div>
+<div class="weight-row">
+<span class="weight-name">Local</span>
+<input id="rangeTransLocal" max="100" min="0" type="range" value="80"/>
+<input id="numTransLocal" max="100" min="0" type="number" value="80"/>
+</div>
+<div class="weight-row">
+<span class="weight-name">International</span>
+<input id="rangeTransIntl" max="100" min="0" type="range" value="20"/>
+<input id="numTransIntl" max="100" min="0" type="number" value="20"/>
+</div>
+<div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--slate-200);">
+<div>
+<label style="font-size: 0.72rem; font-weight: 700; color: var(--slate-600); display: block; margin-bottom: 3px;">Min Amount (EGP)</label>
+<input id="inputMinAmount" max="49999" min="1" type="number" value="100"/>
+</div>
+<div>
+<label style="font-size: 0.72rem; font-weight: 700; color: var(--slate-600); display: block; margin-bottom: 3px;">Max Amount (EGP)</label>
+<input id="inputMaxAmount" max="1000000" min="10" type="number" value="50000"/>
+</div>
+<div>
+<label style="font-size: 0.72rem; font-weight: 700; color: var(--tp-orange-600); display: block; margin-bottom: 3px;">Exit Criterion (Tests)</label>
+<select id="selectSuiteCount">
+<option value="15">15 Tests</option>
+<option selected="" value="30">30 Tests</option>
+<option value="50">50 Tests</option>
+<option value="100">100 Tests</option>
+</select>
+</div>
+</div>
+</div>
+</div>
+<!-- Editable oracle configuration -->
+<div class="oracle-rules-box" style="margin-top:14px;">
+<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+<div><strong>Automated Oracle</strong><div style="font-size:.76rem;margin-top:3px;color:#cbd5e1;">When ON, each generated row is evaluated against the rules below. When OFF, no expected result is asserted.</div></div>
+<label style="display:flex;align-items:center;gap:8px;font-weight:800;color:#fff;cursor:pointer;"><input checked="" id="oracleEnabled" style="width:18px;height:18px;accent-color:var(--tp-orange-500);" type="checkbox"/> Oracle ON</label>
+</div>
+<div id="oracleRuleEditor" style="margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.2);">
+<strong>Editable business rules — Banking Transfer Example</strong>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:10px;">
+<label style="font-size:.74rem;color:#e2e8f0;">Local fee threshold (EGP)<input id="ruleLocalThreshold" min="0" step="1" type="number" value="10000"/></label>
+<label style="font-size:.74rem;color:#e2e8f0;">Local standard fee (EGP)<input id="ruleLocalStandardFee" min="0" step="0.01" type="number" value="5"/></label>
+<label style="font-size:.74rem;color:#e2e8f0;">Local high-value fee (EGP)<input id="ruleLocalHighFee" min="0" step="0.01" type="number" value="15"/></label>
+<label style="font-size:.74rem;color:#e2e8f0;">VIP fee (EGP)<input id="ruleVipFee" min="0" step="0.01" type="number" value="0"/></label>
+<label style="font-size:.74rem;color:#e2e8f0;">International fee (USD)<input id="ruleIntlFee" min="0" step="0.01" type="number" value="25"/></label>
+<label style="font-size:.74rem;color:#e2e8f0;">AML review threshold (EGP)<input id="ruleAmlThreshold" min="0" step="1" type="number" value="40000"/></label>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:10px;font-size:.78rem;color:#fff;">
+<label><input checked="" id="ruleVipWaiver" type="checkbox"/> VIP fee waiver applies</label>
+<label><input checked="" id="ruleSwiftRequired" type="checkbox"/> SWIFT required for international</label>
+<label><input checked="" id="ruleAmlEnabled" type="checkbox"/> Enable AML semantic rule</label>
+</div>
+<p hidden="" id="oracleOffNote" style="margin-top:10px;color:#fde68a;font-weight:700;">Oracle is OFF: expected results will show “Not evaluated”. Generated inputs remain available for manual assessment.</p>
+</div>
+</div>
+<!-- Generate Action Bar -->
+<div style="margin-top: 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
+<button class="btn btn-orange" id="btnGenerateSuite" style="padding: 11px 22px; font-size: 0.9rem;" type="button">
+<svg fill="none" height="17" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24" width="17">
+<path d="M13 10V3L4 14h7v7l9-11h-7z" stroke-linecap="round" stroke-linejoin="round"></path>
+</svg>
+            Generate Random Test Suite
+          </button>
+<div class="btn-row" style="flex: 0 1 auto;">
+<button class="btn btn-navy" id="btnCopySuiteTSV" type="button">
+              Copy Table (Excel / PPT)
+            </button>
+<button class="btn btn-outline" id="btnDownloadSuiteCSV" type="button">
+              Download CSV
+            </button>
+</div>
+</div>
+<!-- Distribution Breakdown Summary Bar -->
+<div class="dist-summary">
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;">
+<strong style="font-family: var(--font-heading); font-size: 0.85rem; color: var(--tp-navy-900);">Actual Generated Distribution vs. Target Probability Profile</strong>
+<span class="badge badge-ok" id="distModeIndicator">Mode: Validation (Operational Profile)</span>
+</div>
+<div class="dist-bars-grid">
+<!-- Tier Distribution -->
+<div>
+<div style="font-size: 0.78rem; font-weight: 700; color: var(--slate-700);">Customer Tier Distribution</div>
+<div class="stacked-bar" id="barTierActual"><div class="bar-seg" style="width: 66.7%; background-color: rgb(71, 85, 105);">66.7%</div><div class="bar-seg" style="width: 26.7%; background-color: rgb(234, 88, 12);">26.7%</div><div class="bar-seg" style="width: 6.7%; background-color: rgb(2, 132, 199);"></div></div>
+<div class="dist-legend-row" id="legendTierActual"><span><strong style="color:#475569;">■ Regular:</strong> 20/30 (66.7% vs target 70%)</span><span><strong style="color:#ea580c;">■ VIP:</strong> 8/30 (26.7% vs target 20%)</span><span><strong style="color:#0284c7;">■ Corporate:</strong> 2/30 (6.7% vs target 10%)</span></div>
+</div>
+<!-- Transfer Distribution -->
+<div>
+<div style="font-size: 0.78rem; font-weight: 700; color: var(--slate-700);">Transfer Type Distribution</div>
+<div class="stacked-bar" id="barTransferActual"><div class="bar-seg" style="width: 76.7%; background-color: rgb(22, 163, 74);">76.7%</div><div class="bar-seg" style="width: 23.3%; background-color: rgb(124, 58, 237);">23.3%</div></div>
+<div class="dist-legend-row" id="legendTransferActual"><span><strong style="color:#16a34a;">■ Local:</strong> 23/30 (76.7% vs target 80%)</span><span><strong style="color:#7c3aed;">■ International:</strong> 7/30 (23.3% vs target 20%)</span></div>
+</div>
+</div>
+</div>
+<!-- Generated Suite Table -->
+<div class="table-wrapper">
+<table>
+<thead>
+<tr>
+<th>Test ID</th>
+<th>Customer Tier</th>
+<th>Transfer Type</th>
+<th>Amount (EGP)</th>
+<th>Oracle Result / Evaluation Status</th>
+<th>Semantic / Risk Note</th>
+</tr>
+</thead>
+<tbody id="suiteTableBody">
+<tr>
+<td class="mono-num" style="font-weight: 800; color: var(--tp-navy-900);">RT-001</td>
+<td><span class="badge badge-regular">Regular</span></td>
+<td><span class="badge badge-local">Local</span></td>
+<td class="mono-num" style="font-weight: 700;">11,351 EGP</td>
+<td style="color: var(--slate-800); font-weight: 500;">Approved — Fee: 15 EGP (High-Value Local)</td>
+<td><span class="badge badge-ok">Auto-Cleared (Within Standard Limit)</span></td>
+</tr>
+<tr>
+<td class="mono-num" style="font-weight: 800; color: var(--tp-navy-900);">RT-002</td>
+<td><span class="badge badge-regular">Regular</span></td>
+<td><span class="badge badge-intl">International</span></td>
+<td class="mono-num" style="font-weight: 700;">18,447 EGP</td>
+<td style="color: var(--slate-800); font-weight: 500;">Approved — Fee: 25 USD + SWIFT Code Required</td>
+<td><span class="badge badge-ok">Auto-Cleared (Within Standard Limit)</span></td>
+</tr>
+<tr>
+<td class="mono-num" style="font-weight: 800; color: var(--tp-navy-900);">RT-003</td>
+<td><span class="badge badge-vip">VIP</span></td>
+<td><span class="badge badge-local">Local</span></td>
+<td class="mono-num" style="font-weight: 700;">851 EGP</td>
+<td style="color: var(--slate-800); font-weight: 500;">Approved — Fee: 0 EGP (VIP Waiver)</td>
+<td><span class="badge badge-ok">Auto-Cleared (Within Standard Limit)</span></td>
+</tr>
+<tr>
+<td class="mono-num" style="font-weight: 800; color: var(--tp-navy-900);">RT-004</td>
+<td><span class="badge badge-regular">Regular</span></td>
+<td><span class="badge badge-local">Local</span></td>
+<td class="mono-num" style="font-weight: 700;">20,177 EGP</td>
+<td style="color: var(--slate-800); font-weight: 500;">Approved — Fee: 15 EGP (High-Value Local)</td>
+<td><span class="badge badge-ok">Auto-Cleared (Within Standard Limit)</span></td>
+</tr>
+<tr>
+<td class="mono-num" style="font-weight: 800; color: var(--tp-navy-900);">RT-005</td>
+<td><span class="badge badge-regular">Regular</span></td>
+<td><span class="badge badge-local">Local</span></td>
+<td class="mono-num" style="font-weight: 700;">28,885 EGP</td>
+<td style="color: var(--slate-800); font-weight: 500;">Approved — Fee: 15 EGP (High-Value Local)</td>
+<td><span class="badge badge-ok">Auto-Cleared (Within Standard Limit)</span></td>
+</tr>
+<tr>
+<td class="mono-num" style="font-weight: 800; color: var(--tp-navy-900);">RT-006</td>
+<td><span class="badge badge-regular">Regular</span></td>
+<td><span class="badge badge-local">Local</span></td>
+<td class="mono-num" style="font-weight: 700;">49,581 EGP</td>
+<td style="color: var(--slate-800); font-weight: 500;">Approved — Fee: 15 EGP (High-Value Local)</td>
+<td><span class="badge badge-flag">AML Compliance Review Flag (&gt; 40,000 EGP)</span></td>
+</tr>
+<tr>
+<td class="mono-num" style="font-weight: 800; color: var(--tp-navy-900);">RT-007</td>
+<td><span class="badge badge-regular">Regular</span></td>
+<td><span class="badge badge-intl">International</span></td>
+<td class="mono-num" style="font-weight: 700;">45,092 EGP</td>
+<td style="color: var(--slate-800); font-weight: 500;">Approved — Fee: 25 USD + SWIFT Code Required</td>
+<td><span class="badge badge-flag">AML Compliance Review Flag (&gt; 40,000 EGP)</span></td>
+</tr>
+<tr>
+<td class="mono-num" style="font-weight: 800; color: var(--tp-navy-900);">RT-008</td>
+<td><span class="badge badge-regular">Regular</span></td>
+<td><span class="badge badge-local">Local</span></td>
+<td class="mono-num" style="font-weight: 700;">23,529 EGP</td>
+<td style="color: var(--slate-800); font-weight: 500;">Approved — Fee: 15 EGP (High-Value Local)</td>
+<td><span class="badge badge-ok">Auto-Cleared (Within Standard Limit)</span></td>
+</tr>
+<tr>
+<td class="mono-num" style="font-weight: 800; color: var(--tp-navy-900);">RT-009</td>
+<td><span class="badge badge-vip">VIP</span></td>
+<td><span class="badge badge-local">Local</span></td>
+<td class="mono-num" style="font-weight: 700;">46,100 EGP</td>
+<td style="color: var(--slate-800); font-weight: 500;">Approved — Fee: 0 EGP (VIP Waiver)</td>
+<td><span class="badge badge-flag">AML Compliance Review Flag (&gt; 40,000 EGP)</span></td>
+</tr>
+<tr>
+<td class="mono-num" style="font-weight: 800; color: var(--tp-navy-900);">RT-010</td>
+<td><span class="badge badge-vip">VIP</span></td>
+<td><span class="badge badge-local">Local</span></td>
+<td class="mono-num" style="font-weight: 700;">31,439 EGP</td>
+<td style="color: var(--slate-800); font-weight: 500;">Approved — Fee: 0 EGP (VIP Waiver)</td>
+<td><span class="badge badge-ok">Auto-Cleared (Within Standard Limit)</span></td>
+</tr>
+<tr>
+<td class="mono-num" style="font-weight: 800; color: var(--tp-navy-900);">RT-011</td>
+<td><span class="badge badge-regular">Regular</span></td>
+<td><span class="badge badge-local">Local</span></td>
+<td class="mono-num" style="font-weight: 700;">19,444 EGP</td>
+<td style="color: var(--slate-800); font-weight: 500;">Approved — Fee: 15 EGP (High-Value Local)</td>
+<td><span class="badge badge-ok">Auto-Cleared (Within Standard Limit)</span></td>
+</tr>
+<tr>
+<td class="mono-num" style="font-weight: 800; color: var(--tp-navy-900);">RT-012</td>
+<td><span class="badge badge-regular">Regular</span></td>
+<td><span class="badge badge-local">Local</span></td>
+<td class="mono-num" style="font-weight: 700;">35,122 EGP</td>
+<td style="color: var(--slate-800); font-weight: 500;">Approved — Fee: 15 EGP (High-Value Local)</td>
+<td><span class="badge badge-ok">Auto-Cleared (Within Standard Limit)</span></td>
+</tr>
+<tr>
+<td class="mono-num" style="font-weight: 800; color: var(--tp-navy-900);">RT-013</td>
+<td><span class="badge badge-regular">Regular</span></td>
+<td><span class="badge badge-local">Local</span></td>
+<td class="mono-num" style="font-weight: 700;">2,886 EGP</td>
+<td style="color: var(--slate-800); font-weight: 500;">Approved — Fee: 5 EGP (Standard Local)</td>
+<td><span class="badge badge-ok">Auto-Cleared (Within Standard Limit)</span></td>
+</tr>
+<tr>
+<td class="mono-num" style="font-weight: 800; color: var(--tp-navy-900);">RT-014</td>
+<td><span class="badge badge-regular">Regular</span></td>
+<td><span class="badge badge-intl">International</span></td>
+<td class="mono-num" style="font-weight: 700;">25,662 EGP</td>
+<td style="color: var(--slate-800); font-weight: 500;">Approved — Fee: 25 USD + SWIFT Code Required</td>
+<td><span class="badge badge-ok">Auto-Cleared (Within Standard Limit)</span></td>
+</tr>
+<tr>
+<td class="mono-num" style="font-weight: 800; color: var(--tp-navy-900);">RT-015</td>
+<td><span class="badge badge-regular">Regular</span></td>
+<td><span class="badge badge-local">Local</span></td>
+<td class="mono-num" style="font-weight: 700;">6,312 EGP</td>
+<td style="color: var(--slate-800); font-weight: 500;">Approved — Fee: 5 EGP (Standard Local)</td>
+<td><span class="badge badge-ok">Auto-Cleared (Within Standard Limit)</span></td>
+</tr>
+<tr>
+<td class="mono-num" style="font-weight: 800; color: var(--tp-navy-900);">RT-016</td>
+<td><span class="badge badge-vip">VIP</span></td>
+<td><span class="badge badge-intl">International</span></td>
+<td class="mono-num" style="font-weight: 700;">27,340 EGP</td>
+<td style="color: var(--slate-800); font-weight: 500;">Approved — Fee: 0 EGP (VIP Waiver)</td>
+<td><span class="badge badge-ok">Auto-Cleared (Within Standard Limit)</span></td>
+</tr>
+<tr>
+<td class="mono-num" style="font-weight: 800; color: var(--tp-navy-900);">RT-017</td>
+<td><span class="badge badge-regular">Regular</span></td>
+<td><span class="badge badge-local">Local</span></td>
+<td class="mono-num" style="font-weight: 700;">117 EGP</td>
+<td style="color: var(--slate-800); font-weight: 500;">Approved — Fee: 5 EGP (Standard Local)</td>
+<td><span class="badge badge-ok">Auto-Cleared (Within Standard Limit)</span></td>
+</tr>
+<tr>
+<td class="mono-num" style="font-weight: 800; color: var(--tp-navy-900);">RT-018</td>
+<td><span class="badge badge-regular">Regular</span></td>
+<td><span class="badge badge-local">Local</span></td>
+<td class="mono-num" style="font-weight: 700;">19,349 EGP</td>
+<td style="color: var(--slate-800); font-weight: 500;">Approved — Fee: 15 EGP (High-Value Local)</td>
+<td><span class="badge badge-ok">Auto-Cleared (Within Standard Limit)</span></td>
+</tr>
+<tr>
+<td class="mono-num" style="font-weight: 800; color: var(--tp-navy-900);">RT-019</td>
+<td><span class="badge badge-regular">Regular</span></td>
+<td><span class="badge badge-local">Local</span></td>
+<td class="mono-num" style="font-weight: 700;">45,132 EGP</td>
+<td style="color: var(--slate-800); font-weight: 500;">Approved — Fee: 15 EGP (High-Value Local)</td>
+<td><span class="badge badge-flag">AML Compliance Review Flag (&gt; 40,000 EGP)</span></td>
+</tr>
+<tr>
+<td class="mono-num" style="font-weight: 800; color: var(--tp-navy-900);">RT-020</td>
+<td><span class="badge badge-corp">Corporate</span></td>
+<td><span class="badge badge-local">Local</span></td>
+<td class="mono-num" style="font-weight: 700;">15,762 EGP</td>
+<td style="color: var(--slate-800); font-weight: 500;">Approved — Fee: 15 EGP (High-Value Local)</td>
+<td><span class="badge badge-ok">Auto-Cleared (Within Standard Limit)</span></td>
+</tr>
+<tr>
+<td class="mono-num" style="font-weight: 800; color: var(--tp-navy-900);">RT-021</td>
+<td><span class="badge badge-regular">Regular</span></td>
+<td><span class="badge badge-local">Local</span></td>
+<td class="mono-num" style="font-weight: 700;">48,948 EGP</td>
+<td style="color: var(--slate-800); font-weight: 500;">Approved — Fee: 15 EGP (High-Value Local)</td>
+<td><span class="badge badge-flag">AML Compliance Review Flag (&gt; 40,000 EGP)</span></td>
+</tr>
+<tr>
+<td class="mono-num" style="font-weight: 800; color: var(--tp-navy-900);">RT-022</td>
+<td><span class="badge badge-vip">VIP</span></td>
+<td><span class="badge badge-intl">International</span></td>
+<td class="mono-num" style="font-weight: 700;">17,765 EGP</td>
+<td style="color: var(--slate-800); font-weight: 500;">Approved — Fee: 0 EGP (VIP Waiver)</td>
+<td><span class="badge badge-ok">Auto-Cleared (Within Standard Limit)</span></td>
+</tr>
+<tr>
+<td class="mono-num" style="font-weight: 800; color: var(--tp-navy-900);">RT-023</td>
+<td><span class="badge badge-regular">Regular</span></td>
+<td><span class="badge badge-intl">International</span></td>
+<td class="mono-num" style="font-weight: 700;">2,848 EGP</td>
+<td style="color: var(--slate-800); font-weight: 500;">Approved — Fee: 25 USD + SWIFT Code Required</td>
+<td><span class="badge badge-ok">Auto-Cleared (Within Standard Limit)</span></td>
+</tr>
+<tr>
+<td class="mono-num" style="font-weight: 800; color: var(--tp-navy-900);">RT-024</td>
+<td><span class="badge badge-regular">Regular</span></td>
+<td><span class="badge badge-local">Local</span></td>
+<td class="mono-num" style="font-weight: 700;">13,696 EGP</td>
+<td style="color: var(--slate-800); font-weight: 500;">Approved — Fee: 15 EGP (High-Value Local)</td>
+<td><span class="badge badge-ok">Auto-Cleared (Within Standard Limit)</span></td>
+</tr>
+<tr>
+<td class="mono-num" style="font-weight: 800; color: var(--tp-navy-900);">RT-025</td>
+<td><span class="badge badge-corp">Corporate</span></td>
+<td><span class="badge badge-local">Local</span></td>
+<td class="mono-num" style="font-weight: 700;">34,163 EGP</td>
+<td style="color: var(--slate-800); font-weight: 500;">Approved — Fee: 15 EGP (High-Value Local)</td>
+<td><span class="badge badge-ok">Auto-Cleared (Within Standard Limit)</span></td>
+</tr>
+<tr>
+<td class="mono-num" style="font-weight: 800; color: var(--tp-navy-900);">RT-026</td>
+<td><span class="badge badge-vip">VIP</span></td>
+<td><span class="badge badge-local">Local</span></td>
+<td class="mono-num" style="font-weight: 700;">2,168 EGP</td>
+<td style="color: var(--slate-800); font-weight: 500;">Approved — Fee: 0 EGP (VIP Waiver)</td>
+<td><span class="badge badge-ok">Auto-Cleared (Within Standard Limit)</span></td>
+</tr>
+<tr>
+<td class="mono-num" style="font-weight: 800; color: var(--tp-navy-900);">RT-027</td>
+<td><span class="badge badge-regular">Regular</span></td>
+<td><span class="badge badge-local">Local</span></td>
+<td class="mono-num" style="font-weight: 700;">46,344 EGP</td>
+<td style="color: var(--slate-800); font-weight: 500;">Approved — Fee: 15 EGP (High-Value Local)</td>
+<td><span class="badge badge-flag">AML Compliance Review Flag (&gt; 40,000 EGP)</span></td>
+</tr>
+<tr>
+<td class="mono-num" style="font-weight: 800; color: var(--tp-navy-900);">RT-028</td>
+<td><span class="badge badge-vip">VIP</span></td>
+<td><span class="badge badge-local">Local</span></td>
+<td class="mono-num" style="font-weight: 700;">19,846 EGP</td>
+<td style="color: var(--slate-800); font-weight: 500;">Approved — Fee: 0 EGP (VIP Waiver)</td>
+<td><span class="badge badge-ok">Auto-Cleared (Within Standard Limit)</span></td>
+</tr>
+<tr>
+<td class="mono-num" style="font-weight: 800; color: var(--tp-navy-900);">RT-029</td>
+<td><span class="badge badge-regular">Regular</span></td>
+<td><span class="badge badge-intl">International</span></td>
+<td class="mono-num" style="font-weight: 700;">35,745 EGP</td>
+<td style="color: var(--slate-800); font-weight: 500;">Approved — Fee: 25 USD + SWIFT Code Required</td>
+<td><span class="badge badge-ok">Auto-Cleared (Within Standard Limit)</span></td>
+</tr>
+<tr>
+<td class="mono-num" style="font-weight: 800; color: var(--tp-navy-900);">RT-030</td>
+<td><span class="badge badge-vip">VIP</span></td>
+<td><span class="badge badge-local">Local</span></td>
+<td class="mono-num" style="font-weight: 700;">20,793 EGP</td>
+<td style="color: var(--slate-800); font-weight: 500;">Approved — Fee: 0 EGP (VIP Waiver)</td>
+<td><span class="badge badge-ok">Auto-Cleared (Within Standard Limit)</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+</main>
+<!-- Toast Notification -->
+<div class="toast" id="toast" role="status">
+<span style="color: var(--tp-orange-500); font-weight: 800;">✓</span>
+<span id="toastText">Generated side-by-side 25-test benchmark!</span>
+</div>
+<!-- Unified TestPRO Footer -->
+<footer>
+<div class="container footer-inner">
+<div>
+<strong style="color: #ffffff; font-family: var(--font-heading);">Test<span style="color: var(--tp-orange-500);">PRO</span></strong> for Software Testing Services | <strong style="color: #ffffff;">Samer Desouky</strong> · <span style="color: var(--tp-orange-500);">www.testproeg.com</span>
+</div>
+<div>
+        TestPRO — Section 3.1.3 Random Testing Offline Tool
+      </div>
+</div>
+</footer>
+<script defer="" src="../shared/testpro-export.js"></script>
+<script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+       * SHARED UTILITIES
+       * ===================================================================== */
+      let toastTimer = null;
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        const toastText = document.getElementById('toastText');
+        toastText.textContent = msg;
+        toast.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove('show');
+        }, 2800);
+      }
+
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /* Tab Navigation */
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+      tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-tab');
+          tabButtons.forEach((b) => b.classList.remove('active'));
+          tabPanels.forEach((p) => p.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById(targetId).classList.add('active');
+          if (targetId === 'tabVisualizer') {
+            drawMainCanvas();
+          }
+        });
+      });
+
+      /* Offline Standalone Save */
+      // The standalone-save control was intentionally removed from the shared tool header.
+      // Do not bind an event handler to a control that is not present in this page.
+
+
+      /* =====================================================================
+       * TAB 1: 2D DOMAIN & DEFECT CLUSTERING VISUALIZER (UNGUIDED VS GUIDED ART)
+       * ===================================================================== */
+      const DEFECT_RADII = {
+        small: 8,
+        medium: 13,
+        large: 19
+      };
+
+      const vizState = {
+        strategy: 'unguided', // 'unguided' | 'guided'
+        defectX: 68,
+        defectY: 35,
+        defectSize: 'medium',
+        maxTests: 50,
+        points: [], // { x, y, hit, index }
+        isDraggingDefect: false
+      };
+
+      const mainCanvas = document.getElementById('domainCanvas');
+
+      function getDefectRadius() {
+        return DEFECT_RADII[vizState.defectSize] || 13;
+      }
+
+      function isInsideDefect(x, y, dx = vizState.defectX, dy = vizState.defectY, r = getDefectRadius()) {
+        const dist = Math.hypot(x - dx, y - dy);
+        return dist <= r;
+      }
+
+      function generateNextPoint(existingPoints, strategy) {
+        if (strategy === 'unguided' || existingPoints.length === 0) {
+          return {
+            x: Number((Math.random() * 100).toFixed(1)),
+            y: Number((Math.random() * 100).toFixed(1))
+          };
+        }
+
+        // Guided / Adaptive Random Testing (ART): Furthest-Candidate algorithm (k = 10)
+        const k = 10;
+        let bestCandidate = null;
+        let maxMinDist = -1;
+
+        for (let i = 0; i < k; i++) {
+          const cx = Math.random() * 100;
+          const cy = Math.random() * 100;
+
+          let minDist = Infinity;
+          for (let j = 0; j < existingPoints.length; j++) {
+            const d = Math.hypot(cx - existingPoints[j].x, cy - existingPoints[j].y);
+            if (d < minDist) {
+              minDist = d;
+            }
+          }
+
+          if (minDist > maxMinDist) {
+            maxMinDist = minDist;
+            bestCandidate = {
+              x: Number(cx.toFixed(1)),
+              y: Number(cy.toFixed(1))
+            };
+          }
+        }
+
+        return bestCandidate;
+      }
+
+      function calculateSpreadScore(points) {
+        if (points.length < 2) return 0;
+        let sumMinDist = 0;
+        for (let i = 0; i < points.length; i++) {
+          let minD = Infinity;
+          for (let j = 0; j < points.length; j++) {
+            if (i === j) continue;
+            const d = Math.hypot(points[i].x - points[j].x, points[i].y - points[j].y);
+            if (d < minD) minD = d;
+          }
+          sumMinDist += minD;
+        }
+        return sumMinDist / points.length;
+      }
+
+      function executeSteps(count) {
+        const remaining = vizState.maxTests - vizState.points.length;
+        if (remaining <= 0) {
+          showToast(`Exit criterion reached (${vizState.maxTests} tests). Click Reset to run again.`);
+          return;
+        }
+        const toRun = Math.min(count, remaining);
+        for (let i = 0; i < toRun; i++) {
+          const pt = generateNextPoint(vizState.points, vizState.strategy);
+          const hit = isInsideDefect(pt.x, pt.y);
+          vizState.points.push({
+            x: pt.x,
+            y: pt.y,
+            hit,
+            index: vizState.points.length + 1
+          });
+        }
+        updateVisualizerUI();
+      }
+
+      function resetVisualizer() {
+        vizState.points = [];
+        updateVisualizerUI();
+      }
+
+      function drawDomainScene(canvasEl, points, defectX, defectY, defectRadius, showLabels = true) {
+        const c = canvasEl.getContext('2d');
+        const W = canvasEl.width;
+        const H = canvasEl.height;
+        const padL = showLabels ? 44 : 18;
+        const padR = showLabels ? 22 : 14;
+        const padT = showLabels ? 20 : 14;
+        const padB = showLabels ? 36 : 18;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const toPxX = (x) => padL + (x / 100) * plotW;
+        const toPxY = (y) => padT + ((100 - y) / 100) * plotH;
+
+        c.clearRect(0, 0, W, H);
+        c.fillStyle = '#ffffff';
+        c.fillRect(0, 0, W, H);
+
+        c.fillStyle = '#f8fafc';
+        c.fillRect(padL, padT, plotW, plotH);
+
+        c.strokeStyle = '#e2e8f0';
+        c.lineWidth = 1;
+        for (let g = 0; g <= 100; g += 10) {
+          const gx = toPxX(g);
+          const gy = toPxY(g);
+
+          c.beginPath();
+          c.moveTo(gx, padT);
+          c.lineTo(gx, padT + plotH);
+          c.stroke();
+
+          c.beginPath();
+          c.moveTo(padL, gy);
+          c.lineTo(padL + plotW, gy);
+          c.stroke();
+
+          if (showLabels && g % 20 === 0) {
+            c.fillStyle = '#64748b';
+            c.font = '600 11px "IBM Plex Sans", "Segoe UI", sans-serif';
+            c.textAlign = 'center';
+            c.fillText(String(g), gx, padT + plotH + 16);
+
+            c.textAlign = 'right';
+            c.fillText(String(g), padL - 8, gy + 4);
+          }
+        }
+
+        if (showLabels) {
+          c.fillStyle = '#0b192c';
+          c.font = '700 11px "Plus Jakarta Sans", "Segoe UI", sans-serif';
+          c.textAlign = 'center';
+          c.fillText('Input Parameter X (0 – 100)', padL + plotW / 2, H - 6);
+
+          c.save();
+          c.translate(14, padT + plotH / 2);
+          c.rotate(-Math.PI / 2);
+          c.fillText('Input Parameter Y (0 – 100)', 0, 0);
+          c.restore();
+        }
+
+        c.strokeStyle = '#94a3b8';
+        c.lineWidth = 1.5;
+        c.strokeRect(padL, padT, plotW, plotH);
+
+        const dCx = toPxX(defectX);
+        const dCy = toPxY(defectY);
+        const rx = (defectRadius / 100) * plotW;
+        const ry = (defectRadius / 100) * plotH;
+
+        c.save();
+        c.beginPath();
+        c.ellipse(dCx, dCy, rx, ry, 0, 0, Math.PI * 2);
+        c.fillStyle = 'rgba(220, 38, 38, 0.16)';
+        c.fill();
+        c.lineWidth = 2;
+        c.setLineDash([5, 4]);
+        c.strokeStyle = '#dc2626';
+        c.stroke();
+        c.restore();
+
+        c.fillStyle = '#b91c1c';
+        c.font = showLabels ? '800 11px "Plus Jakarta Sans", "Segoe UI", sans-serif' : '700 9px "Plus Jakarta Sans", "Segoe UI", sans-serif';
+        c.textAlign = 'center';
+        c.fillText('DEFECT CLUSTER', dCx, dCy - ry - 5);
+
+        points.forEach((pt, idx) => {
+          const px = toPxX(pt.x);
+          const py = toPxY(pt.y);
+          const isLatest = idx === points.length - 1;
+
+          c.beginPath();
+          c.arc(px, py, pt.hit ? (showLabels ? 6 : 4.5) : (showLabels ? 4.8 : 3.6), 0, Math.PI * 2);
+          c.fillStyle = pt.hit ? '#dc2626' : '#0284c7';
+          c.fill();
+
+          c.lineWidth = isLatest ? 2.5 : 1.2;
+          c.strokeStyle = isLatest ? '#07111f' : '#ffffff';
+          c.stroke();
+
+          if (showLabels && points.length <= 50) {
+            c.fillStyle = pt.hit ? '#991b1b' : '#0b192c';
+            c.font = '600 10px "JetBrains Mono", monospace';
+            c.textAlign = 'left';
+            c.fillText(`#${pt.index}`, px + 7, py + 3);
+          }
+        });
+      }
+
+      function drawMainCanvas() {
+        drawDomainScene(mainCanvas, vizState.points, vizState.defectX, vizState.defectY, getDefectRadius(), true);
+      }
+
+      function updateVisualizerUI() {
+        const executed = vizState.points.length;
+        const hits = vizState.points.filter((p) => p.hit).length;
+        const firstHitObj = vizState.points.find((p) => p.hit);
+        const spread = calculateSpreadScore(vizState.points);
+
+        document.getElementById('vizMetricExecuted').textContent = `${executed} / ${vizState.maxTests}`;
+        document.getElementById('vizMetricStatus').textContent =
+          executed >= vizState.maxTests ? 'Exit criterion reached' : `${vizState.maxTests - executed} remaining`;
+
+        document.getElementById('vizMetricHits').textContent = String(hits);
+        const hitRate = executed > 0 ? ((hits / executed) * 100).toFixed(1) : '0.0';
+        document.getElementById('vizMetricHitRate').textContent = `${hitRate}% hit rate`;
+
+        document.getElementById('vizMetricFirstHit').textContent = firstHitObj ? `Test #${firstHitObj.index}` : '—';
+        document.getElementById('vizMetricSpread').textContent = spread.toFixed(1);
+
+        document.getElementById('vizDefectCoords').textContent =
+          `Defect Center: (${Math.round(vizState.defectX)}, ${Math.round(vizState.defectY)})`;
+
+        const lastPt = vizState.points[vizState.points.length - 1];
+        document.getElementById('vizLastPoint').textContent = lastPt
+          ? `Last Point #${lastPt.index}: (${lastPt.x}, ${lastPt.y}) ${lastPt.hit ? '[DEFECT HIT!]' : '[Pass]'}`
+          : 'Last Point: —';
+
+        drawMainCanvas();
+      }
+
+      document.querySelectorAll('input[name="samplingStrategy"]').forEach((radio) => {
+        radio.addEventListener('change', (e) => {
+          vizState.strategy = e.target.value;
+          document.getElementById('lblStrategyUnguided').classList.toggle('selected-unguided', vizState.strategy === 'unguided');
+          document.getElementById('lblStrategyGuided').classList.toggle('selected-guided', vizState.strategy === 'guided');
+          resetVisualizer();
+        });
+      });
+
+      document.querySelectorAll('#defectSizeGroup .seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#defectSizeGroup .seg-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          vizState.defectSize = btn.getAttribute('data-size');
+          vizState.points.forEach((p) => {
+            p.hit = isInsideDefect(p.x, p.y);
+          });
+          updateVisualizerUI();
+        });
+      });
+
+      document.getElementById('btnRandomizeDefect').addEventListener('click', () => {
+        const r = getDefectRadius();
+        vizState.defectX = Math.round(r + 5 + Math.random() * (90 - 2 * r));
+        vizState.defectY = Math.round(r + 5 + Math.random() * (90 - 2 * r));
+        vizState.points.forEach((p) => {
+          p.hit = isInsideDefect(p.x, p.y);
+        });
+        updateVisualizerUI();
+      });
+
+      function getCanvasDomainCoords(clientX, clientY) {
+        const rect = mainCanvas.getBoundingClientRect();
+        const scaleX = mainCanvas.width / rect.width;
+        const scaleY = mainCanvas.height / rect.height;
+        const px = (clientX - rect.left) * scaleX;
+        const py = (clientY - rect.top) * scaleY;
+
+        const padL = 44, padR = 22, padT = 20, padB = 36;
+        const plotW = mainCanvas.width - padL - padR;
+        const plotH = mainCanvas.height - padT - padB;
+
+        const x = Math.max(0, Math.min(100, ((px - padL) / plotW) * 100));
+        const y = Math.max(0, Math.min(100, 100 - ((py - padT) / plotH) * 100));
+        return { x, y };
+      }
+
+      function handlePointerDown(clientX, clientY) {
+        const { x, y } = getCanvasDomainCoords(clientX, clientY);
+        if (isInsideDefect(x, y, vizState.defectX, vizState.defectY, getDefectRadius() + 4)) {
+          vizState.isDraggingDefect = true;
+        }
+      }
+
+      function handlePointerMove(clientX, clientY) {
+        if (!vizState.isDraggingDefect) return;
+        const { x, y } = getCanvasDomainCoords(clientX, clientY);
+        vizState.defectX = Math.round(x);
+        vizState.defectY = Math.round(y);
+        vizState.points.forEach((p) => {
+          p.hit = isInsideDefect(p.x, p.y);
+        });
+        updateVisualizerUI();
+      }
+
+      function handlePointerUp() {
+        vizState.isDraggingDefect = false;
+      }
+
+      mainCanvas.addEventListener('mousedown', (e) => handlePointerDown(e.clientX, e.clientY));
+      window.addEventListener('mousemove', (e) => handlePointerMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', handlePointerUp);
+
+      mainCanvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length > 0) {
+          handlePointerDown(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+      mainCanvas.addEventListener('touchmove', (e) => {
+        if (vizState.isDraggingDefect && e.touches.length > 0) {
+          e.preventDefault();
+          handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+      window.addEventListener('touchend', handlePointerUp);
+
+      document.querySelectorAll('#exitLimitGroup .seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#exitLimitGroup .seg-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          vizState.maxTests = Number(btn.getAttribute('data-limit'));
+          if (vizState.points.length > vizState.maxTests) {
+            vizState.points = vizState.points.slice(0, vizState.maxTests);
+          }
+          updateVisualizerUI();
+        });
+      });
+
+      document.getElementById('btnStep1').addEventListener('click', () => executeSteps(1));
+      document.getElementById('btnStep5').addEventListener('click', () => executeSteps(5));
+      document.getElementById('btnRunAll').addEventListener('click', () => executeSteps(vizState.maxTests));
+      document.getElementById('btnResetViz').addEventListener('click', resetVisualizer);
+
+      document.getElementById('btnCompareBoth').addEventListener('click', () => {
+        // A single run is too noisy to compare stochastic strategies. Run paired-budget
+        // Monte Carlo trials and show one representative run in each canvas.
+        const testsPerTrial = 25;
+        const trialCount = 100;
+        const r = getDefectRadius();
+        const dx = vizState.defectX;
+        const dy = vizState.defectY;
+
+        const representative = { unguided: [], guided: [] };
+        const aggregate = {
+          unguided: { detected: 0, firstHitTotal: 0, firstHitCount: 0, spreadTotal: 0 },
+          guided: { detected: 0, firstHitTotal: 0, firstHitCount: 0, spreadTotal: 0 }
+        };
+
+        for (let trial = 0; trial < trialCount; trial++) {
+          const trialPoints = { unguided: [], guided: [] };
+          for (let i = 0; i < testsPerTrial; i++) {
+            for (const strategy of ['unguided', 'guided']) {
+              const pts = trialPoints[strategy];
+              const pt = generateNextPoint(pts, strategy);
+              pts.push({ ...pt, hit: isInsideDefect(pt.x, pt.y, dx, dy, r), index: i + 1 });
+            }
+          }
+
+          for (const strategy of ['unguided', 'guided']) {
+            const pts = trialPoints[strategy];
+            const first = pts.find(p => p.hit);
+            const stats = aggregate[strategy];
+            if (pts.some(p => p.hit)) stats.detected++;
+            if (first) {
+              stats.firstHitTotal += first.index;
+              stats.firstHitCount++;
+            }
+            stats.spreadTotal += calculateSpreadScore(pts);
+            if (trial === 0) representative[strategy] = pts;
+          }
+        }
+
+        const fmtDetection = stats => `${stats.detected}/${trialCount} (${(stats.detected / trialCount * 100).toFixed(1)}%)`;
+        const fmtFirstHit = stats => stats.firstHitCount
+          ? (stats.firstHitTotal / stats.firstHitCount).toFixed(1)
+          : `Not found in ${trialCount} trials`;
+        const fmtSpread = stats => (stats.spreadTotal / trialCount).toFixed(1);
+
+        document.getElementById('compDefectLoc').textContent = `(${Math.round(dx)}, ${Math.round(dy)})`;
+        document.getElementById('compUnguidedHits').textContent = fmtDetection(aggregate.unguided);
+        document.getElementById('compUnguidedFirst').textContent = fmtFirstHit(aggregate.unguided);
+        document.getElementById('compUnguidedSpread').textContent = fmtSpread(aggregate.unguided);
+
+        document.getElementById('compGuidedHits').textContent = fmtDetection(aggregate.guided);
+        document.getElementById('compGuidedFirst').textContent = fmtFirstHit(aggregate.guided);
+        document.getElementById('compGuidedSpread').textContent = fmtSpread(aggregate.guided);
+
+        const panel = document.getElementById('comparisonPanel');
+        panel.classList.add('visible');
+        drawDomainScene(document.getElementById('compCanvasUnguided'), representative.unguided, dx, dy, r, false);
+        drawDomainScene(document.getElementById('compCanvasGuided'), representative.guided, dx, dy, r, false);
+        panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        showToast(`Compared ${trialCount} trials per strategy (${testsPerTrial} tests each). Results can vary between runs.`);
+      });
+
+      document.getElementById('btnCloseComparison').addEventListener('click', () => {
+        document.getElementById('comparisonPanel').classList.remove('visible');
+      });
+
+      /* =====================================================================
+       * TAB 2: RANDOM TEST DATA & ORACLE GENERATOR
+       * ===================================================================== */
+      const dataGenState = {
+        mode: 'validation',
+        savedOperationalWeights: {
+          regular: 70,
+          vip: 20,
+          corp: 10,
+          local: 80,
+          intl: 20
+        },
+        generatedRows: []
+      };
+
+      const tierControls = [
+        { key: 'regular', range: document.getElementById('rangeTierRegular'), num: document.getElementById('numTierRegular') },
+        { key: 'vip', range: document.getElementById('rangeTierVIP'), num: document.getElementById('numTierVIP') },
+        { key: 'corp', range: document.getElementById('rangeTierCorp'), num: document.getElementById('numTierCorp') }
+      ];
+
+      const transControls = [
+        { key: 'local', range: document.getElementById('rangeTransLocal'), num: document.getElementById('numTransLocal') },
+        { key: 'intl', range: document.getElementById('rangeTransIntl'), num: document.getElementById('numTransIntl') }
+      ];
+
+      function updateWeightBadges() {
+        const tierSum = tierControls.reduce((acc, c) => acc + Number(c.num.value || 0), 0);
+        const transSum = transControls.reduce((acc, c) => acc + Number(c.num.value || 0), 0);
+
+        const badgeTier = document.getElementById('sumBadgeTier');
+        badgeTier.textContent = `Total: ${tierSum}%`;
+        badgeTier.className = `weight-sum-badge ${tierSum === 100 ? 'sum-ok' : 'sum-warn'}`;
+
+        const badgeTrans = document.getElementById('sumBadgeTransfer');
+        badgeTrans.textContent = `Total: ${transSum}%`;
+        badgeTrans.className = `weight-sum-badge ${transSum === 100 ? 'sum-ok' : 'sum-warn'}`;
+      }
+
+      function syncSliderAndInput(controls) {
+        controls.forEach((ctrl) => {
+          ctrl.range.addEventListener('input', () => {
+            ctrl.num.value = ctrl.range.value;
+            if (dataGenState.mode === 'validation') {
+              dataGenState.savedOperationalWeights[ctrl.key] = Number(ctrl.range.value);
+            }
+            updateWeightBadges();
+          });
+          ctrl.num.addEventListener('input', () => {
+            const val = Math.max(0, Math.min(100, Number(ctrl.num.value || 0)));
+            ctrl.range.value = val;
+            if (dataGenState.mode === 'validation') {
+              dataGenState.savedOperationalWeights[ctrl.key] = val;
+            }
+            updateWeightBadges();
+          });
+        });
+      }
+
+      syncSliderAndInput(tierControls);
+      syncSliderAndInput(transControls);
+
+      function setDistributionMode(mode) {
+        dataGenState.mode = mode;
+        const cardVal = document.getElementById('modeCardValidation');
+        const cardVer = document.getElementById('modeCardVerification');
+        const badgeMode = document.getElementById('distModeIndicator');
+
+        if (mode === 'verification') {
+          cardVal.classList.remove('active-validation');
+          cardVer.classList.add('active-verification');
+          badgeMode.textContent = 'Mode: Verification (Usage-Agnostic / Uniform)';
+          badgeMode.className = 'badge badge-corp';
+
+          const uniformTier = [34, 33, 33];
+          tierControls.forEach((c, idx) => {
+            c.range.value = uniformTier[idx];
+            c.num.value = uniformTier[idx];
+            c.range.disabled = true;
+            c.num.disabled = true;
+          });
+
+          const uniformTrans = [50, 50];
+          transControls.forEach((c, idx) => {
+            c.range.value = uniformTrans[idx];
+            c.num.value = uniformTrans[idx];
+            c.range.disabled = true;
+            c.num.disabled = true;
+          });
+        } else {
+          cardVer.classList.remove('active-verification');
+          cardVal.classList.add('active-validation');
+          badgeMode.textContent = 'Mode: Validation (Operational Profile)';
+          badgeMode.className = 'badge badge-ok';
+
+          tierControls.forEach((c) => {
+            const saved = dataGenState.savedOperationalWeights[c.key];
+            c.range.value = saved;
+            c.num.value = saved;
+            c.range.disabled = false;
+            c.num.disabled = false;
+          });
+
+          transControls.forEach((c) => {
+            const saved = dataGenState.savedOperationalWeights[c.key];
+            c.range.value = saved;
+            c.num.value = saved;
+            c.range.disabled = false;
+            c.num.disabled = false;
+          });
+        }
+
+        updateWeightBadges();
+        generateRandomSuite();
+      }
+
+
+      const oracleEnabledControl = document.getElementById('oracleEnabled');
+      function syncOracleControls() {
+        const enabled = oracleEnabledControl.checked;
+        document.getElementById('oracleRuleEditor').style.opacity = enabled ? '1' : '.72';
+        document.querySelectorAll('#oracleRuleEditor input:not(#oracleEnabled)').forEach((el) => { el.disabled = !enabled; });
+        document.getElementById('oracleOffNote').hidden = enabled;
+        const label = oracleEnabledControl.parentElement;
+        label.lastChild.textContent = enabled ? ' Oracle ON' : ' Oracle OFF';
+      }
+      oracleEnabledControl.addEventListener('change', () => { syncOracleControls(); generateRandomSuite(); });
+      document.querySelectorAll('#oracleRuleEditor input').forEach((el) => {
+        if (el.id !== 'oracleEnabled') el.addEventListener('change', generateRandomSuite);
+      });
+      syncOracleControls();
+
+      document.getElementById('modeCardValidation').addEventListener('click', () => setDistributionMode('validation'));
+      document.getElementById('modeCardVerification').addEventListener('click', () => setDistributionMode('verification'));
+
+      function normalizeWeights(items) {
+        const normalized = items.map((item) => ({
+          ...item,
+          weight: Number.isFinite(Number(item.weight)) ? Math.max(0, Number(item.weight)) : 0
+        }));
+        const total = normalized.reduce((sum, item) => sum + item.weight, 0);
+        // A zero/invalid total means equal probability, and the displayed targets
+        // must use the same effective weights as the generator.
+        return total > 0
+          ? normalized
+          : normalized.map((item) => ({ ...item, weight: 1 }));
+      }
+
+      function weightedPick(items) {
+        if (!items.length) return null;
+        const normalized = normalizeWeights(items);
+        const totalWeight = normalized.reduce((sum, item) => sum + item.weight, 0);
+        let r = Math.random() * totalWeight;
+        for (let i = 0; i < normalized.length; i++) {
+          if (r < normalized[i].weight) return normalized[i].label;
+          r -= normalized[i].weight;
+        }
+        return normalized[normalized.length - 1].label;
+      }
+
+      function readOracleConfig() {
+        const number = (id, fallback) => {
+          const value = Number(document.getElementById(id).value);
+          return Number.isFinite(value) && value >= 0 ? value : fallback;
+        };
+        return {
+          enabled: document.getElementById('oracleEnabled').checked,
+          localThreshold: number('ruleLocalThreshold', 10000),
+          localStandardFee: number('ruleLocalStandardFee', 5),
+          localHighFee: number('ruleLocalHighFee', 15),
+          vipFee: number('ruleVipFee', 0),
+          intlFee: number('ruleIntlFee', 25),
+          amlThreshold: number('ruleAmlThreshold', 40000),
+          vipWaiver: document.getElementById('ruleVipWaiver').checked,
+          swiftRequired: document.getElementById('ruleSwiftRequired').checked,
+          amlEnabled: document.getElementById('ruleAmlEnabled').checked
+        };
+      }
+
+      function evaluateOracle(tier, transferType, amount, config = readOracleConfig()) {
+        if (!config.enabled) {
+          return { oracle: 'Not evaluated — manual oracle required', semanticNote: 'Manual assessment required', isFlagged: false, oracleStatus: 'Not evaluated' };
+        }
+        let feeText = '';
+        if (tier === 'VIP' && config.vipWaiver) {
+          feeText = `Approved — Fee: ${config.vipFee} EGP (VIP Waiver)`;
+        } else if (transferType === 'International') {
+          feeText = `Approved — Fee: ${config.intlFee} USD${config.swiftRequired ? ' + SWIFT Code Required' : ''}`;
+        } else if (amount <= config.localThreshold) {
+          feeText = `Approved — Fee: ${config.localStandardFee} EGP (Standard Local)`;
+        } else {
+          feeText = `Approved — Fee: ${config.localHighFee} EGP (High-Value Local)`;
+        }
+        const isFlagged = config.amlEnabled && amount > config.amlThreshold;
+        const semanticNote = !config.amlEnabled ? 'AML rule disabled — no automated flag' : isFlagged
+          ? `AML Compliance Review Flag (> ${config.amlThreshold.toLocaleString()} EGP)`
+          : 'Auto-Cleared (Within Standard Limit)';
+        return { oracle: feeText, semanticNote, isFlagged, oracleStatus: 'Evaluated' };
+      }
+
+      function generateRandomSuite() {
+        const count = Number(document.getElementById('selectSuiteCount').value || 30);
+        let minAmt = Math.max(1, Number(document.getElementById('inputMinAmount').value || 100));
+        let maxAmt = Math.max(minAmt + 1, Number(document.getElementById('inputMaxAmount').value || 50000));
+
+        const tierItems = normalizeWeights([
+          { label: 'Regular', weight: Number(document.getElementById('numTierRegular').value), color: '#475569' },
+          { label: 'VIP', weight: Number(document.getElementById('numTierVIP').value), color: '#ea580c' },
+          { label: 'Corporate', weight: Number(document.getElementById('numTierCorp').value), color: '#0284c7' }
+        ]);
+
+        const transItems = normalizeWeights([
+          { label: 'Local', weight: Number(document.getElementById('numTransLocal').value), color: '#16a34a' },
+          { label: 'International', weight: Number(document.getElementById('numTransIntl').value), color: '#7c3aed' }
+        ]);
+
+        const oracleConfig = readOracleConfig();
+        const rows = [];
+        for (let i = 1; i <= count; i++) {
+          const tier = weightedPick(tierItems);
+          const transferType = weightedPick(transItems);
+          const amount = Math.floor(minAmt + Math.random() * (maxAmt - minAmt + 1));
+          const evalRes = evaluateOracle(tier, transferType, amount, oracleConfig);
+
+          rows.push({
+            id: `RT-${String(i).padStart(3, '0')}`,
+            tier,
+            transferType,
+            amount,
+            oracle: evalRes.oracle,
+            semanticNote: evalRes.semanticNote,
+            isFlagged: evalRes.isFlagged,
+            oracleStatus: evalRes.oracleStatus
+          });
+        }
+
+        dataGenState.generatedRows = rows;
+        renderSuiteTable(rows);
+        renderDistributionSummary(rows, tierItems, transItems);
+      }
+
+      function renderDistributionSummary(rows, tierItems, transItems) {
+        const total = rows.length || 1;
+        const tierTotalW = tierItems.reduce((s, x) => s + x.weight, 0) || 1;
+        const transTotalW = transItems.reduce((s, x) => s + x.weight, 0) || 1;
+
+        const barTier = document.getElementById('barTierActual');
+        const legendTier = document.getElementById('legendTierActual');
+        barTier.innerHTML = '';
+        legendTier.innerHTML = '';
+
+        tierItems.forEach((item) => {
+          const actualCount = rows.filter((r) => r.tier === item.label).length;
+          const actualPct = ((actualCount / total) * 100).toFixed(1);
+          const targetPct = ((item.weight / tierTotalW) * 100).toFixed(0);
+
+          const seg = document.createElement('div');
+          seg.className = 'bar-seg';
+          seg.style.width = `${actualPct}%`;
+          seg.style.backgroundColor = item.color;
+          if (Number(actualPct) >= 10) seg.textContent = `${actualPct}%`;
+          barTier.appendChild(seg);
+
+          const leg = document.createElement('span');
+          leg.innerHTML = `<strong style="color:${item.color};">■ ${item.label}:</strong> ${actualCount}/${total} (${actualPct}% vs target ${targetPct}%)`;
+          legendTier.appendChild(leg);
+        });
+
+        const barTrans = document.getElementById('barTransferActual');
+        const legendTrans = document.getElementById('legendTransferActual');
+        barTrans.innerHTML = '';
+        legendTrans.innerHTML = '';
+
+        transItems.forEach((item) => {
+          const actualCount = rows.filter((r) => r.transferType === item.label).length;
+          const actualPct = ((actualCount / total) * 100).toFixed(1);
+          const targetPct = ((item.weight / transTotalW) * 100).toFixed(0);
+
+          const seg = document.createElement('div');
+          seg.className = 'bar-seg';
+          seg.style.width = `${actualPct}%`;
+          seg.style.backgroundColor = item.color;
+          if (Number(actualPct) >= 10) seg.textContent = `${actualPct}%`;
+          barTrans.appendChild(seg);
+
+          const leg = document.createElement('span');
+          leg.innerHTML = `<strong style="color:${item.color};">■ ${item.label}:</strong> ${actualCount}/${total} (${actualPct}% vs target ${targetPct}%)`;
+          legendTrans.appendChild(leg);
+        });
+      }
+
+      function renderSuiteTable(rows) {
+        const tbody = document.getElementById('suiteTableBody');
+        tbody.innerHTML = rows
+          .map((r) => {
+            const tierBadgeClass =
+              r.tier === 'VIP' ? 'badge-vip' : r.tier === 'Corporate' ? 'badge-corp' : 'badge-regular';
+            const transBadgeClass = r.transferType === 'International' ? 'badge-intl' : 'badge-local';
+            const noteBadgeClass = r.isFlagged ? 'badge-flag' : 'badge-ok';
+
+            return `
+              <tr>
+                <td class="mono-num" style="font-weight: 800; color: var(--tp-navy-900);">${escapeHTML(r.id)}</td>
+                <td><span class="badge ${tierBadgeClass}">${escapeHTML(r.tier)}</span></td>
+                <td><span class="badge ${transBadgeClass}">${escapeHTML(r.transferType)}</span></td>
+                <td class="mono-num" style="font-weight: 700;">${r.amount.toLocaleString()} EGP</td>
+                <td style="color: var(--slate-800); font-weight: 500;">${escapeHTML(r.oracle)}</td>
+                <td><span class="badge ${noteBadgeClass}">${escapeHTML(r.semanticNote)}</span></td>
+              </tr>
+            `;
+          })
+          .join('');
+      }
+
+      document.getElementById('btnGenerateSuite').addEventListener('click', () => {
+        generateRandomSuite();
+        showToast(`Generated ${dataGenState.generatedRows.length} random test cases with Automated Oracle!`);
+      });
+
+      document.getElementById('btnCopySuiteTSV').addEventListener('click', () => {
+        if (!dataGenState.generatedRows.length) return;
+        const header = ['Test ID', 'Customer Tier', 'Transfer Type', 'Amount (EGP)', 'Oracle Result / Evaluation Status', 'Semantic Note'];
+        const lines = [
+          header.map((v) => safeSpreadsheetCell(v).replace(/[\t\r\n]/g, ' ')).join('\t'),
+          ...dataGenState.generatedRows.map((r) =>
+            [r.id, r.tier, r.transferType, r.amount, r.oracle, r.semanticNote]
+              .map((v) => safeSpreadsheetCell(v).replace(/[\t\r\n]/g, ' ')).join('\t')
+          )
+        ];
+        const textarea = document.createElement('textarea');
+        textarea.value = lines.join('\n');
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          document.execCommand('copy');
+          showToast('Copied table (TSV) — ready to paste into Excel or PowerPoint!');
+        } catch (e) {
+          showToast('Copy failed. Please use Download CSV.');
+        }
+        document.body.removeChild(textarea);
+      });
+
+      function safeSpreadsheetCell(value) {
+        const text = String(value == null ? '' : value);
+        return (/^[\s\u0000-\u001F]*[=+\-@]/.test(text) || /^[\t\r]/.test(text)) ? "'" + text : text;
+      }
+
+      document.getElementById('btnDownloadSuiteCSV').addEventListener('click', () => {
+        if (!dataGenState.generatedRows.length) return;
+        const header = ['Test ID', 'Customer Tier', 'Transfer Type', 'Amount (EGP)', 'Oracle Result / Evaluation Status', 'Semantic Note'];
+        const csvLines = [
+          header.join(','),
+          ...dataGenState.generatedRows.map((r) =>
+            [r.id, r.tier, r.transferType, r.amount, r.oracle, r.semanticNote]
+              .map((cell) => `"${safeSpreadsheetCell(cell).replace(/"/g, '""')}"`)
+              .join(',')
+          )
+        ];
+        const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `TestPRO_Random_Suite_${dataGenState.mode}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`Downloaded TestPRO_Random_Suite_${dataGenState.mode}.csv`);
+      });
+
+      /* Initial Render */
+      updateVisualizerUI();
+      generateRandomSuite();
+    })();
+  </script>
+<style id="testpro-global-toolbar-style">
+#testpro-sticky-toolbar{position:sticky;top:var(--tp-sticky-offset,0px);z-index:990;background:#fff;border-bottom:1px solid #d9e2ed;box-shadow:0 5px 16px rgba(15,35,60,.09);padding:9px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;font:600 13px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;color:#17365d}
+#testpro-sticky-toolbar .tp-version-tag{display:inline-flex;align-items:center;padding:7px 10px;border:1px solid #f3b27f;border-radius:999px;background:#fff7ed;color:#9a3412;font:800 11px/1.2 system-ui,-apple-system,\"Segoe UI\",sans-serif;letter-spacing:.04em;white-space:nowrap}\n#testpro-sticky-toolbar .tp-toolbar-title{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38%;}
+#testpro-sticky-toolbar .tp-toolbar-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+#testpro-sticky-toolbar button,#testpro-sticky-toolbar summary{font:700 12px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;border:1px solid #cbd7e6;border-radius:7px;padding:8px 11px;background:#f4f7fb;color:#17365d;cursor:pointer;list-style:none}
+#testpro-sticky-toolbar button:hover,#testpro-sticky-toolbar summary:hover{background:#e8eff8}
+#testpro-sticky-toolbar .tp-primary{background:#17365d;color:#fff;border-color:#17365d}
+#testpro-sticky-toolbar details{position:relative}
+#testpro-sticky-toolbar details[open] .tp-menu{display:flex}
+#testpro-sticky-toolbar .tp-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);min-width:230px;max-width:min(340px,85vw);max-height:55vh;overflow:auto;flex-direction:column;gap:5px;padding:8px;background:#fff;border:1px solid #d9e2ed;border-radius:9px;box-shadow:0 12px 28px rgba(15,35,60,.18)}
+#testpro-sticky-toolbar .tp-menu button{text-align:left!important;justify-content:flex-start!important;width:100%;white-space:normal;background:#fff}
+.tp-source-preset{display:none!important}
+@media(max-width:650px){#testpro-sticky-toolbar{align-items:flex-start;padding:8px 10px;flex-direction:column;gap:7px}#testpro-sticky-toolbar .tp-toolbar-title{max-width:100%}#testpro-sticky-toolbar .tp-toolbar-actions{justify-content:flex-start;width:100%}#testpro-sticky-toolbar button,#testpro-sticky-toolbar summary{padding:7px 9px;font-size:11px}}
+
+#testpro-sticky-toolbar .tp-toolbar-actions{justify-content:flex-start!important}
+#testpro-sticky-toolbar .tp-export-dropdown .tp-menu{left:0!important;right:auto!important;text-align:left!important}
+#testpro-sticky-toolbar .tp-preset-dropdown .tp-menu{left:0!important;right:auto!important;text-align:left!important}
+#testpro-sticky-toolbar .tp-export-menu button{display:flex!important;text-align:left!important;justify-content:flex-start!important;align-items:center!important;width:100%!important}
+#testpro-sticky-toolbar .tp-export-menu button:disabled{opacity:.45;cursor:not-allowed}
+</style>
+<script id="testpro-global-toolbar-script">
+(function(){
+ 'use strict';
+ const cfg={"clear":[],"reset":["btnResetViz"],"export":["btnDownloadSuiteCSV"]};
+ const header=document.querySelector('body > header, body > .sub-header');
+ const title=(document.querySelector('h1')?.textContent||document.title||'TestPRO Workbench').trim();
+ const bar=document.createElement('div');bar.id='testpro-sticky-toolbar';
+ const label=document.createElement('div');label.className='tp-toolbar-title';label.textContent=title;
+ const actions=document.createElement('div');actions.className='tp-toolbar-actions';
+ bar.append(label,actions);
+ const versionTag=document.createElement('span');versionTag.className='tp-version-tag';versionTag.textContent='TA v7.3.41';actions.appendChild(versionTag);
+ if(header){header.insertAdjacentElement('afterend',bar);header.style.position='sticky';header.style.top='0';header.style.zIndex='991';header.style.background=header.style.background||'#fff';}
+ else document.body.insertBefore(bar,document.body.firstChild);
+ function updateOffset(){bar.style.setProperty('--tp-sticky-offset',(header?Math.ceil(header.getBoundingClientRect().height):0)+'px');}
+ updateOffset();window.addEventListener('resize',updateOffset);
+ function sourceButton(id){return document.getElementById(id);}
+ function addAction(text,ids,cls){const available=ids.filter(id=>sourceButton(id));if(!available.length)return;const b=document.createElement('button');b.type='button';b.textContent=text;b.className=cls||'';b.addEventListener('click',()=>available.forEach(id=>sourceButton(id)?.click()));actions.appendChild(b);}
+ const presetSources=[...document.querySelectorAll('button')].filter(b=>!b.closest('#testpro-sticky-toolbar')&&(/preset\s*$/i.test((b.textContent||'').trim())||b.hasAttribute('data-preset')));
+ const unique=[];const seen=new Set();
+ presetSources.forEach(src=>{
+   const label=(src.textContent||src.getAttribute('data-preset')||'Example').trim().replace(/\s+/g,' ');
+   const key=(src.getAttribute('data-preset')||label).trim().toLowerCase();
+   src.classList.add('tp-source-preset');
+   src.setAttribute('aria-hidden','true');
+   if(!seen.has(key)){seen.add(key);unique.push({src,label});}
+ });
+ if(unique.length){
+   const presetDetails=document.createElement('details');presetDetails.className='tp-preset-dropdown';
+   const presetSummary=document.createElement('summary');presetSummary.textContent='Presets ('+unique.length+')';presetDetails.appendChild(presetSummary);
+   const presetMenu=document.createElement('div');presetMenu.className='tp-menu tp-preset-menu';
+   unique.forEach(item=>{const option=document.createElement('button');option.type='button';option.textContent=item.label;option.addEventListener('click',()=>{item.src.click();presetDetails.open=false;});presetMenu.appendChild(option);});
+   presetDetails.appendChild(presetMenu);actions.appendChild(presetDetails);
+   document.addEventListener('click',event=>{if(!presetDetails.contains(event.target))presetDetails.open=false;});
+   document.addEventListener('keydown',event=>{if(event.key==='Escape')presetDetails.open=false;});
+ }
+
+ addAction('Clear',[...(cfg.clear||[]),...(cfg.reset||[])].filter((id,i,a)=>a.indexOf(id)===i));
+ const sources=(cfg.export||[]).map(id=>sourceButton(id)).filter(Boolean);
+ const fmt=src=>{const text=((src.textContent||'')+' '+src.id+' '+(src.getAttribute('aria-label')||'')).toLowerCase();return /json|download.file/.test(text)?'json':/csv|excel|spreadsheet/.test(text)?'csv':null;};
+ const csvSources=sources.filter(s=>fmt(s)==='csv');
+ const jsonSources=sources.filter(s=>fmt(s)==='json');
+ // Hide original export controls so all export actions live in this single menu.
+ sources.forEach(s=>{s.style.display='none';s.setAttribute('aria-hidden','true');});
+ const d=document.createElement('details');d.className='tp-export-dropdown';
+ const summary=document.createElement('summary');summary.textContent='Export';d.appendChild(summary);
+ const menu=document.createElement('div');menu.className='tp-menu tp-export-menu';
+ function option(name,enabled,run){const b=document.createElement('button');b.type='button';b.textContent=name;b.disabled=!enabled;if(enabled)b.addEventListener('click',()=>{run();d.open=false;});menu.appendChild(b);}
+ option('CSV',csvSources.length>0,()=>csvSources.forEach(s=>s.click()));
+ option('JSON',jsonSources.length>0,()=>jsonSources.forEach(s=>s.click()));
+ option('Excel',!!document.querySelector('script[src*="testpro-export.js"]'),()=>{
+   if(typeof window.TestPROExport?.download!=='function'){alert('Excel export is not ready. Please reload this tool and try again.');return;}
+   window.TestPROExport.download();
+ });
+ d.appendChild(menu);actions.appendChild(d);
+ document.querySelectorAll('#btnSaveHtml,#btnSaveOffline').forEach(b=>{b.style.display='none';b.setAttribute('aria-hidden','true');});
+})();
+</script>
+</html>
