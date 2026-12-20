@@ -6,7 +6,7 @@
 <link href="../assets/favicon-64.png" rel="icon" sizes="64x64" type="image/png"/>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>QUEST - TestPRO TA v7.3.45 | CRUD Testing Matrix &amp; Lifecycle Analyzer v3.5</title>
+<title>QUEST - TestPRO TA v7.3.46 | CRUD Testing Matrix &amp; Lifecycle Analyzer v3.5</title>
 <style>
     :root {
       --tp-navy-950: #07111f;
@@ -761,6 +761,7 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
       let extractedEntities = [];
       let extractedFunctions = [];
       let extractedSuggestions = {};
+      let extractedStoryMap = {};
 
       let toastTimer = null;
       function showToast(msg) {
@@ -957,6 +958,7 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
           extractedEntities = [];
           extractedFunctions = [];
           extractedSuggestions = {};
+          extractedStoryMap = {};
           renderExtractorTags();
           showToast('No User Stories to extract.');
           return;
@@ -969,13 +971,17 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
         const seenEntities = new Set();
         const seenFunctions = new Set();
 
-        function addFunction(storyId, verb, entity, op) {
-          const baseLabel = toTitleCase(verb) + ' ' + entity;
-          const fnLabel = storyId + ' · ' + baseLabel;
-          if (seenFunctions.has(fnLabel)) return;
-          seenFunctions.add(fnLabel);
-          foundFunctions.push(fnLabel);
-          suggestions[fnLabel] = {};
+        function addFunction(storyId, verb, entity, op, originalStory) {
+          const fnLabel = toTitleCase(verb) + ' ' + entity;
+          if (!suggestions[fnLabel]) {
+            seenFunctions.add(fnLabel);
+            foundFunctions.push(fnLabel);
+            suggestions[fnLabel] = {};
+            extractedStoryMap[fnLabel] = [];
+          }
+          if (originalStory && !extractedStoryMap[fnLabel].some(item => item.id === storyId)) {
+            extractedStoryMap[fnLabel].push({ id: storyId, text: originalStory });
+          }
           if (op) suggestions[fnLabel][entity] = [op];
           if (!seenEntities.has(entity)) {
             seenEntities.add(entity);
@@ -995,7 +1001,7 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
             const generic = clause.match(/\b([a-z]+)\s+(.+)$/i);
             if (generic) {
               const entity = normalizeEntityPhrase(generic[2]);
-              if (entity) addFunction(storyId, generic[1], entity, null);
+              if (entity) addFunction(storyId, generic[1], entity, null, line);
             }
             return;
           }
@@ -1008,7 +1014,7 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
               const following = actions[actionIndex + 2];
               targets = extractActionTargets(clause, next, following ? following.index : null);
             }
-            targets.forEach(entity => addFunction(storyId, action.verb, entity, action.op));
+            targets.forEach(entity => addFunction(storyId, action.verb, entity, action.op, line));
           });
         });
 
@@ -1040,7 +1046,7 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
               const reviewText = suggestedOps.length ? 'Suggested CRUD: ' + suggestedOps.join(', ') : 'CRUD classification requires analyst review';
               return `
                 <span class="candidate-pill func" title="${esc(reviewText)}">
-                  ${esc(f)}
+                  <button type="button" class="function-story-link" data-open-story="${i}" title="Return to the original user story" style="background:transparent;border:0;color:inherit;font:inherit;font-weight:700;cursor:pointer;text-align:left;">${esc(f)}</button>
                   ${suggestedOps.length ? '' : '<small style="font-size:0.64rem;font-weight:800;">REVIEW CRUD</small>'}
                   <button type="button" data-rm-ext-fn="${i}" title="Remove">×</button>
                 </span>
@@ -1052,6 +1058,24 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
           btn.addEventListener('click', () => {
             extractedEntities.splice(Number(btn.getAttribute('data-rm-ext-ent')), 1);
             renderExtractorTags();
+          });
+        });
+
+        fnBox.querySelectorAll('[data-open-story]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const fn = extractedFunctions[Number(btn.getAttribute('data-open-story'))];
+            const linkedStories = extractedStoryMap[fn] || [];
+            if (!linkedStories.length) {
+              showToast('No original story is linked to this manually added function.');
+              return;
+            }
+            const storyText = linkedStories.map(item => item.text).join('\n\n');
+            const storyInput = document.getElementById('txtUserStories');
+            storyInput.value = storyText;
+            storyInput.focus();
+            storyInput.setSelectionRange(0, storyInput.value.length);
+            storyInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            showToast('Returned to the original user story' + (linkedStories.length > 1 ? 's' : '') + '.');
           });
         });
 
@@ -1091,6 +1115,7 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
         extractedEntities = [];
         extractedFunctions = [];
         extractedSuggestions = {};
+        extractedStoryMap = {};
         entities = [];
         functions = [];
         matrix = {};
