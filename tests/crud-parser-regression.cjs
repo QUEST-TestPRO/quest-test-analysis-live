@@ -28,7 +28,7 @@ function runParser(stories) {
   ].join('\n');
   vm.runInContext(prelude + '\n' + parserBlock, sandbox, { timeout: 2000 });
   vm.runInContext('extractFromStories()', sandbox, { timeout: 2000 });
-  return vm.runInContext('JSON.parse(JSON.stringify({entities:extractedEntities,functions:extractedFunctions,suggestions:extractedSuggestions,meta:extractedSuggestionMeta,storyMap:extractedStoryMap}))', sandbox);
+  return JSON.parse(vm.runInContext('JSON.stringify({entities:extractedEntities,functions:extractedFunctions,suggestions:extractedSuggestions,meta:extractedSuggestionMeta,storyMap:extractedStoryMap})', sandbox));
 }
 
 const golden = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'crud-parser-instapay-golden.json'), 'utf8'));
