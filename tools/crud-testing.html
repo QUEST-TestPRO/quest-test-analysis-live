@@ -881,7 +881,7 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
       const ACTION_RULES = [
         { re: /\b(search|browse|view|check|track|retrieve|find|list|inspect|review|verify|download)\b/ig, op: 'R' },
         { re: /\b(create|add(?=\s)|register|submit|book|reserve|request|pay|generate|link|connect|upload|recharge|open|apply)\b/ig, op: 'C' },
-        { re: /\b(modify|update|edit|change|cancel|manage|approve|reject|assign|activate|deactivate|suspend|renew|close|lock|unlock|archive|replace|freeze|unfreeze|report|schedule|reschedule|share|refer|enable|disable|select|confirm|withdraw|restore|reconcile|dispense|dispute)\b/ig, op: 'U' },
+        { re: /\b(modify|update|edit|change|cancel|manage|approve|reject|assign|activate|deactivate|suspend|renew|close|lock|unlock|archive|replace|freeze|unfreeze|report|schedule|reschedule|share|refer|enable|disable|select|confirm(?:ing)?|withdraw|restore|reconcile|dispense|dispute)\b/ig, op: 'U' },
         { re: /\b(delete|remove|purge)\b/ig, op: 'D' },
         { re: /\b(transfer(?!\s+(?:amount|details|fee|limit))|calculate|compute|estimate|compare|notify|send|dispatch|authenticate|authorize|receive)\b/ig, op: null }
       ];
@@ -930,7 +930,9 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
           rule.re.lastIndex = 0;
           let match;
           while ((match = rule.re.exec(text)) !== null) {
-            matches.push({ verb: match[1].toLowerCase(), index: match.index, end: match.index + match[0].length, op: rule.op });
+            const rawVerb = match[1].toLowerCase();
+            const verb = rawVerb === 'confirming' ? 'confirm' : rawVerb;
+            matches.push({ verb, index: match.index, end: match.index + match[0].length, op: rule.op });
           }
         });
         return matches.sort((a, b) => a.index - b.index);
