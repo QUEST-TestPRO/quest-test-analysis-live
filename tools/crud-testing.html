@@ -986,7 +986,7 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
       function functionLabelFor(verb,target) {
         const clean=String(target||'').replace(/\s+/g,' ').trim();
         if(verb==='transfer')return 'Transfer to '+clean;
-        if(verb==='link'||verb==='connect')return 'Link '+clean;
+        if(verb==='link'||verb==='connect')return 'Link '+clean.replace(/\\bbank accounts\\b/i,'Bank Account').replace(/\\bmobile wallets\\b/i,'Mobile Wallet');
         return toTitleCase(verb)+' '+clean;
       }
 
@@ -1012,9 +1012,9 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
           const core=coreEntityForAction(verb,target);
           if(core)addEntity(core);
           if(verb==='link'||verb==='connect'){
-            addEntity('Account Link');
+            addEntity('Bank Account Link');
             suggest(fnLabel,'Bank Account','R','medium','The existing account is identified or verified before linking.');
-            suggest(fnLabel,'Account Link','C','medium','Linking creates an account-to-application relationship, not a new bank account.');
+            suggest(fnLabel,'Bank Account Link','C','medium','Linking creates an account-to-application relationship, not a new bank account.');
           }else if(['view','search','browse','check','review','track'].includes(verb)){
             if(core)suggest(fnLabel,core,'R','high','The story explicitly requests viewing, reviewing or retrieving this data.');
           }else if(['modify','update','edit','change'].includes(verb)){
@@ -1663,7 +1663,7 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
  const label=document.createElement('div');label.className='tp-toolbar-title';label.textContent=title;
  const actions=document.createElement('div');actions.className='tp-toolbar-actions';
  bar.append(label,actions);
- const versionTag=document.createElement('span');versionTag.className='tp-version-tag';versionTag.textContent='QUEST - TestPRO TA v7.3.46';actions.appendChild(versionTag);
+ const versionTag=document.createElement('span');versionTag.className='tp-version-tag';versionTag.textContent='QUEST - TestPRO TA v7.3.47';actions.appendChild(versionTag);
  if(header){header.insertAdjacentElement('afterend',bar);header.style.position='static';header.style.top='auto';header.style.zIndex='auto';header.style.background=header.style.background||'#fff';}
  else document.body.insertBefore(bar,document.body.firstChild);
  /* The parent QUEST suite header remains fixed above the iframe. Keep this tool action strip sticky at the iframe top, directly beneath it; do not reserve a second header-height offset. */
