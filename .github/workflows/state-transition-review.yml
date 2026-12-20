@@ -47,8 +47,12 @@ jobs:
           PY
       - name: Package review build
         run: |
-          mkdir -p package/tools
+          mkdir -p package/tools package/assets package/shared
           cp tools/state-transition.html package/tools/state-transition.html
+          cp assets/quest-logo-v1.webp package/assets/quest-logo-v1.webp
+          cp assets/favicon.ico package/assets/favicon.ico
+          cp assets/favicon-64.png package/assets/favicon-64.png
+          cp shared/testpro-export.js package/shared/testpro-export.js
           cat > package/README.txt <<'EOF'
           QUEST - TestPRO v7.3.45 (review build)
           State Transition Testing Workbench revision
