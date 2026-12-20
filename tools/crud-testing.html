@@ -964,6 +964,7 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
           return;
         }
 
+        extractedStoryMap = {};
         const lines = raw.split(/\n+/).map(l => l.trim()).filter(Boolean);
         const foundEntities = [];
         const foundFunctions = [];
