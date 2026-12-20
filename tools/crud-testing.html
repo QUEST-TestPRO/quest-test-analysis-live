@@ -584,6 +584,10 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
 .quest-master-header .quest-master-copy p{margin:2px 0 0;color:var(--muted,#66758a);font-size:14px}
 .quest-master-header .header-actions,.quest-master-header .quest-master-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-left:auto}
 @media(max-width:760px){.quest-master-header{padding:10px 12px;gap:10px;flex-wrap:wrap}.quest-master-header>.quest-master-logo{width:125px;max-width:30vw}.quest-master-header>.quest-master-copy{padding-left:10px;flex:1 1 55%}.quest-master-header .quest-master-copy h1{font-size:18px}.quest-master-header .quest-master-copy p{font-size:12px}.quest-master-header .header-actions,.quest-master-header .quest-master-actions{width:100%;margin-left:0;justify-content:flex-start}}
+
+.quest-home-logo-link{display:block;flex:0 0 auto;width:210px;max-width:32vw}
+.quest-home-logo-link img{display:block;width:100%;height:auto}
+@media(max-width:760px){.quest-home-logo-link{width:125px;max-width:30vw}}
 </style>
 <script defer="" src="../shared/testpro-export.js"></script>
 <style id="phase37-hide-reset-empty">
@@ -591,7 +595,7 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
 </style>
 </head>
 <body>
-<header class="quest-master-header"><img alt="QUEST — Powered by TestPRO" class="quest-master-logo" src="../assets/quest-logo-v1.webp"/><div class="quest-master-copy"><h1>CRUD Testing Matrix &amp; Lifecycle Analyzer v3.5</h1><p>TestPRO — Clean Domain-Agnostic Story Extractor, Completeness &amp; Consistency</p></div><div class="quest-master-actions">
+<header class="quest-master-header"><a class="quest-home-logo-link" href="../index.html" aria-label="Go to QUEST home" style="display:block;flex:0 0 auto;width:210px;max-width:32vw"><img alt="QUEST — Powered by TestPRO" class="quest-master-logo" src="../assets/quest-logo-v1.webp"/ style="display:block;width:100%;height:auto"/></a><div class="quest-master-copy"><h1>CRUD Testing Matrix &amp; Lifecycle Analyzer v3.5</h1><p>TestPRO — Clean Domain-Agnostic Story Extractor, Completeness &amp; Consistency</p></div><div class="quest-master-actions">
 <button class="btn btn-header" id="btnSampleUber" type="button">Ride-Hailing Preset</button>
 <button class="btn btn-header" id="btnSampleEvent" type="button">Event Management Preset</button>
 <button class="btn btn-rose-soft" id="btnResetEmpty" type="button">Reset Empty</button>
