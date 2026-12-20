@@ -1011,6 +1011,9 @@
         if (!tool || !tool.path) return;
 
         activeToolId = tool.id;
+        // Clear any prior srcdoc document before navigating to a tool URL.
+        // srcdoc takes precedence over src and otherwise can leave the iframe blank.
+        toolFrame.removeAttribute('srcdoc');
         toolFrame.src = tool.path;
 
         landingView.style.display = 'none';
@@ -1026,7 +1029,9 @@
         workspaceView.classList.remove('active');
         landingView.style.display = 'block';
         suiteFooter.style.display = 'block';
-        toolFrame.srcdoc = '';
+        // Remove both iframe navigation sources so the next tool launch starts cleanly.
+        toolFrame.removeAttribute('srcdoc');
+        toolFrame.removeAttribute('src');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
