@@ -913,7 +913,7 @@
       const suiteFooter = document.getElementById('suiteFooter');
       const toolFrame = document.getElementById('toolFrame');
       const catalogGrid = document.getElementById('toolsCatalogGrid');
-      const quickSwitcher = null;
+      const quickSwitcher = document.getElementById('quickSwitcher');
 
       function showToast(msg) {
         const toastEl = document.getElementById('toast');
@@ -993,6 +993,7 @@
       }
 
       function renderQuickSwitcher() {
+        if (!quickSwitcher) return; // The workspace switcher row is intentionally not part of the current UI.
         const readyTools = TOOLS_CATALOG.filter((t) => t.status === 'ready');
         quickSwitcher.innerHTML = readyTools
           .map(
@@ -1049,13 +1050,14 @@
         openTool(btn.getAttribute('data-launch-tool'));
       });
 
-      quickSwitcher.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-switch-tool]');
-        if (!btn) return;
-        openTool(btn.getAttribute('data-switch-tool'));
-      });
+      if (quickSwitcher) {
+        quickSwitcher.addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-switch-tool]');
+          if (!btn) return;
+          openTool(btn.getAttribute('data-switch-tool'));
+        });
+      }
 
-      document.getElementById('btnBackToSuite').addEventListener('click', returnToHome);
       document.getElementById('headerHomeTrigger').addEventListener('click', () => {
         if (activeToolId) returnToHome();
       });
