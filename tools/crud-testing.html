@@ -871,15 +871,19 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
 
       const VERB_WORDS = new Set([
         'search', 'browse', 'view', 'check', 'track', 'request', 'book', 'reserve', 'create', 'add',
-        'register', 'submit', 'pay', 'modify', 'update', 'edit', 'cancel', 'manage', 'delete', 'remove'
+        'register', 'submit', 'pay', 'modify', 'update', 'edit', 'cancel', 'manage', 'delete', 'remove',
+        'link', 'connect', 'confirm', 'verify', 'activate', 'deactivate', 'freeze', 'unfreeze', 'replace',
+        'report', 'schedule', 'reschedule', 'download', 'upload', 'share', 'refer', 'approve', 'reject',
+        'assign', 'enable', 'disable', 'renew', 'recharge', 'dispute', 'withdraw', 'archive', 'restore',
+        'compare', 'apply', 'select', 'select', 'reconcile', 'dispense', 'submit', 'open', 'close'
       ]);
 
       const ACTION_RULES = [
-        { re: /\b(search|browse|view|check|track|retrieve|find|list|inspect|review|verify)\b/ig, op: 'R' },
-        { re: /\b(create|add|register|submit|book|reserve|request|pay|generate)\b/ig, op: 'C' },
-        { re: /\b(modify|update|edit|cancel|manage|approve|reject|assign|activate|deactivate|suspend|renew|close|lock|unlock|archive)\b/ig, op: 'U' },
+        { re: /\b(search|browse|view|check|track|retrieve|find|list|inspect|review|verify|download)\b/ig, op: 'R' },
+        { re: /\b(create|add|register|submit|book|reserve|request|pay|generate|link|connect|upload|recharge|open|apply)\b/ig, op: 'C' },
+        { re: /\b(modify|update|edit|cancel|manage|approve|reject|assign|activate|deactivate|suspend|renew|close|lock|unlock|archive|replace|freeze|unfreeze|report|schedule|reschedule|share|refer|enable|disable|select|confirm|withdraw|restore|reconcile|dispense|dispute)\b/ig, op: 'U' },
         { re: /\b(delete|remove|purge)\b/ig, op: 'D' },
-        { re: /\b(transfer|calculate|compute|estimate|compare|notify|send|dispatch|authenticate|authorize)\b/ig, op: null }
+        { re: /\b(transfer|calculate|compute|estimate|compare|notify|send|dispatch|authenticate|authorize|receive)\b/ig, op: null }
       ];
 
       const ROLE_WORDS = new Set([
@@ -991,9 +995,9 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
         }
 
         lines.forEach((line, idx) => {
-          const idMatch = line.match(/^(US[-_ ]?\d+|#\d+|\d+[.)])/i);
+          const idMatch = line.match(/^([A-Z][A-Z0-9_-]*\d+|#\d+|\d+[.)])\s*[:.-]?/i);
           const storyId = idMatch ? idMatch[1].replace(/\s+/g, '') : 'Story ' + (idx + 1);
-          let clause = line.replace(/^(?:US[-_ ]?\d+|#\d+|\d+[.)])\s*[:.-]?\s*/i, '');
+          let clause = line.replace(/^([A-Z][A-Z0-9_-]*\d+|#\d+|\d+[.)])\s*[:.-]?\s*/i, '');
           clause = clause.replace(/^as\s+(?:a|an|the)\s+[^,]+,\s*i\s+(?:want|would\s+like|need)\s+to\s+/i, '');
           clause = clause.split(/\bso\s+(?:that|i|we|a|an|the)\b/i)[0].trim();
           const actions = collectActionMatches(clause);
