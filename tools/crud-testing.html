@@ -880,7 +880,7 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
 
       const ACTION_RULES = [
         { re: /\b(search|browse|view|check|track|retrieve|find|list|inspect|review|verify|download)\b/ig, op: 'R' },
-        { re: /\b(create|add|register|submit|book|reserve|request|pay|generate|link|connect|upload|recharge|open|apply)\b/ig, op: 'C' },
+        { re: /\b(create|add(?=\s)|register|submit|book|reserve|request|pay|generate|link|connect|upload|recharge|open|apply)\b/ig, op: 'C' },
         { re: /\b(modify|update|edit|change|cancel|manage|approve|reject|assign|activate|deactivate|suspend|renew|close|lock|unlock|archive|replace|freeze|unfreeze|report|schedule|reschedule|share|refer|enable|disable|select|confirm|withdraw|restore|reconcile|dispense|dispute)\b/ig, op: 'U' },
         { re: /\b(delete|remove|purge)\b/ig, op: 'D' },
         { re: /\b(transfer|calculate|compute|estimate|compare|notify|send|dispatch|authenticate|authorize|receive)\b/ig, op: null }
@@ -893,7 +893,7 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
       ]);
       const GENERIC_NOUNS = new Set([
         'detail','details','information','data','record','records','item','items','list','lists',
-        'page','screen','form','field','fields','option','options','thing','things'
+        'page','screen','form','field','fields','option','options','thing','things','application','system','platform'
       ]);
       const DESCRIPTORS = new Set([
         'active','inactive','past','previous','current','available','selected','new','existing',
@@ -943,7 +943,7 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
 
         const cleanPhrase = (value) => normalizeEntityPhrase(
           String(value || '')
-            .replace(/\b(?:using|via|by|before|after|while|during|when|if|where|that|so\s+that)\b[\s\S]*$/i, '')
+            .replace(/\b(?:using|via|by|before|after|while|during|when|if|where|that|so\s+that|to|for|from|with|at)\b[\s\S]*$/i, '')
             .replace(/\b(?:my|our|their|your|a|an|the|another)\b/ig, ' ')
         );
 
@@ -960,7 +960,7 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
             if (one) candidates.push(one);
           }
         } else {
-          tail = tail.replace(/\b(?:using|via|by|at|from|before|after|while|during|when|if|where)\b[\s\S]*$/i, '');
+          tail = tail.replace(/\b(?:using|via|by|at|from|before|after|while|during|when|if|where|to|for|with)\b[\s\S]*$/i, '');
           const parts = tail.split(/\b(?:and|or)\b/i);
           candidates = parts.map(cleanPhrase).filter(Boolean);
         }
