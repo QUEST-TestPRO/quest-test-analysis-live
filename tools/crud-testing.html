@@ -872,21 +872,75 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
         'register', 'submit', 'pay', 'modify', 'update', 'edit', 'cancel', 'manage', 'delete', 'remove'
       ]);
 
-      function extractNounTargets(text) {
-        const cutText = text
-          .replace(/\b(?:by|with|on|at|in|from|into|upon|before|after|when|if|while|during)\b[\s\S]*$/i, '')
-          .trim();
+      const ACTION_RULES = [
+        { re: /\b(search|browse|view|check|track|retrieve|find|list|inspect|review|verify)\b/ig, op: 'R' },
+        { re: /\b(create|add|register|submit|book|reserve|request|pay|generate)\b/ig, op: 'C' },
+        { re: /\b(modify|update|edit|cancel|manage|approve|reject|transfer|assign|activate|deactivate|suspend|renew|close|lock|unlock|archive)\b/ig, op: 'U' },
+        { re: /\b(delete|remove|purge)\b/ig, op: 'D' },
+        { re: /\b(calculate|compute|estimate|compare|notify|send|dispatch|authenticate|authorize)\b/ig, op: null }
+      ];
 
-        const words = cutText.replace(/[^a-zA-Z0-9\s]/g, ' ').split(/\s+/).filter(Boolean);
-        const targets = [];
+      const ROLE_WORDS = new Set([
+        'user','users','customer','customers','client','clients','rider','riders','driver','drivers',
+        'admin','admins','administrator','administrators','staff','manager','employee','employees',
+        'member','members','guest','guests','visitor','visitors','buyer','seller','owner','owners'
+      ]);
+      const GENERIC_NOUNS = new Set([
+        'detail','details','information','data','record','records','item','items','list','lists',
+        'page','screen','form','field','fields','option','options','thing','things'
+      ]);
+      const DESCRIPTORS = new Set([
+        'active','inactive','past','previous','current','available','selected','new','existing',
+        'valid','invalid','recent','full','partial','specific','all','my','our','their','your',
+        'a','an','the','this','that','these','those'
+      ]);
+      const ACTION_STOP = new Set([
+        'to','for','of','in','on','at','from','into','with','by','before','after','while','during',
+        'when','if','so','that','and','or','but','as','i','we','they','it','he','she'
+      ]);
 
-        for (let i = 0; i < words.length; i++) {
-          const low = words[i].toLowerCase();
-          if (VERB_WORDS.has(low) || STOP_WORDS.has(low) || /^\d+$/.test(low)) continue;
-          const sing = toSingularEntity(low);
-          if (sing && !targets.includes(sing)) targets.push(sing);
-        }
-        return targets;
+      function normalizeEntityPhrase(value) {
+        let words = String(value || '').toLowerCase()
+          .replace(/['’]s\b/g, '')
+          .replace(/[^a-z0-9\s-]/g, ' ')
+          .replace(/-/g, ' ')
+          .split(/\s+/).filter(Boolean);
+        while (words.length && (DESCRIPTORS.has(words[0]) || ACTION_STOP.has(words[0]))) words.shift();
+        while (words.length && (GENERIC_NOUNS.has(words[words.length - 1]) || ACTION_STOP.has(words[words.length - 1]))) words.pop();
+        words = words.filter(w => !DESCRIPTORS.has(w) && w !== 'and' && w !== 'or');
+        if (!words.length) return '';
+        const last = words[words.length - 1];
+        if (last.endsWith('ies') && last.length > 4) words[words.length - 1] = last.slice(0, -3) + 'y';
+        else if (/(ches|shes|xes|zes)$/.test(last) && last.length > 4) words[words.length - 1] = last.slice(0, -2);
+        else if (last.endsWith('s') && !/(ss|us|is)$/.test(last) && last.length > 3) words[words.length - 1] = last.slice(0, -1);
+        return words.map(toTitleCase).join(' ');
+      }
+
+      function collectActionMatches(text) {
+        const matches = [];
+        ACTION_RULES.forEach(rule => {
+          rule.re.lastIndex = 0;
+          let match;
+          while ((match = rule.re.exec(text)) !== null) {
+            matches.push({ verb: match[1].toLowerCase(), index: match.index, end: match.index + match[0].length, op: rule.op });
+          }
+        });
+        return matches.sort((a, b) => a.index - b.index);
+      }
+
+      function extractActionTarget(text, action, nextActionIndex) {
+        let tail = text.slice(action.end, nextActionIndex == null ? text.length : nextActionIndex);
+        tail = tail.split(/\b(?:so\s+that|because|in\s+order\s+to|which\s+allows|so\s+i|so\s+we)\b/i)[0];
+        tail = tail.split(/[.;!?]/)[0];
+        tail = tail.replace(/^\s*(?:for|of|about|on|in|into|to)\s+/i, '');
+        const detailOf = tail.match(/\b(?:details?|information|history|records?)\s+of\s+(.+)$/i);
+        if (detailOf) tail = detailOf[1];
+        tail = tail.split(/\b(?:with|from|by|before|after|while|during|when|if|where|that)\b/i)[0];
+        const phrase = normalizeEntityPhrase(tail);
+        if (!phrase) return '';
+        const tokens = phrase.split(/\s+/);
+        if (tokens.length === 1 && ROLE_WORDS.has(tokens[0].toLowerCase())) return '';
+        return phrase;
       }
 
       function extractFromStories() {
@@ -901,85 +955,56 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
         }
 
         const lines = raw.split(/\n+/).map(l => l.trim()).filter(Boolean);
-        const foundEntities = new Set();
+        const foundEntities = [];
         const foundFunctions = [];
         const suggestions = {};
+        const seenEntities = new Set();
+        const seenFunctions = new Set();
 
-        function addFunc(fnLabel, opMap) {
-          if (!foundFunctions.includes(fnLabel)) foundFunctions.push(fnLabel);
-          if (!suggestions[fnLabel]) suggestions[fnLabel] = {};
-          Object.entries(opMap).forEach(([ent, ops]) => {
-            foundEntities.add(ent);
-            if (!suggestions[fnLabel][ent]) suggestions[fnLabel][ent] = [];
-            ops.forEach(op => {
-              if (!suggestions[fnLabel][ent].includes(op)) suggestions[fnLabel][ent].push(op);
-            });
-          });
+        function addFunction(storyId, verb, entity, op) {
+          const baseLabel = toTitleCase(verb) + ' ' + entity;
+          const fnLabel = storyId + ' · ' + baseLabel;
+          if (seenFunctions.has(fnLabel)) return;
+          seenFunctions.add(fnLabel);
+          foundFunctions.push(fnLabel);
+          suggestions[fnLabel] = {};
+          if (op) suggestions[fnLabel][entity] = [op];
+          if (!seenEntities.has(entity)) {
+            seenEntities.add(entity);
+            foundEntities.push(entity);
+          }
         }
 
         lines.forEach((line, idx) => {
+          const idMatch = line.match(/^(US[-_ ]?\d+|#\d+|\d+[.)])/i);
+          const storyId = idMatch ? idMatch[1].replace(/\s+/g, '') : 'Story ' + (idx + 1);
           let clause = line.replace(/^(?:US[-_ ]?\d+|#\d+|\d+[.)])\s*[:.-]?\s*/i, '');
           clause = clause.replace(/^as\s+(?:a|an|the)\s+[^,]+,\s*i\s+(?:want|would\s+like|need)\s+to\s+/i, '');
-          const mainClause = clause.split(/\bso\s+(?:that|i|we|a|an|the)\b/i)[0].trim();
+          clause = clause.split(/\bso\s+(?:that|i|we|a|an|the)\b/i)[0].trim();
+          const actions = collectActionMatches(clause);
+          if (!actions.length) {
+            // Preserve an unclassified action as a review candidate without assigning CRUD.
+            const generic = clause.match(/\b([a-z]+)\s+(.+)$/i);
+            if (generic) {
+              const entity = normalizeEntityPhrase(generic[2]);
+              if (entity) addFunction(storyId, generic[1], entity, null);
+            }
+            return;
+          }
 
-          const matchedVerbs = [];
-          VERB_RULES.forEach(rule => {
-            const m = mainClause.match(rule.re);
-            if (m) matchedVerbs.push({ ...rule, index: m.index });
+          actions.forEach((action, actionIndex) => {
+            const next = actions[actionIndex + 1];
+            const entity = extractActionTarget(clause, action, next ? next.index : null);
+            if (!entity) return;
+            addFunction(storyId, action.verb, entity, action.op);
           });
-          matchedVerbs.sort((a, b) => a.index - b.index);
-
-          const uniqueVerbs = [];
-          matchedVerbs.forEach(v => {
-            if (!uniqueVerbs.some(u => u.label === v.label)) uniqueVerbs.push(v);
-          });
-
-          const targets = extractNounTargets(mainClause);
-          const primary = targets[0] || `Item${idx + 1}`;
-          const secondary = targets[1] || null;
-
-          if (uniqueVerbs.length >= 2 && targets.length === 1) {
-            uniqueVerbs.forEach(v => {
-              const map = {};
-              map[primary] = [v.op];
-              addFunc(`${v.label} ${primary}`, map);
-            });
-            return;
-          }
-
-          if (uniqueVerbs.length >= 2 && targets.length >= 2) {
-            uniqueVerbs.forEach((v, vIdx) => {
-              const target = targets[vIdx] || primary;
-              const map = {};
-              map[target] = [v.op];
-              addFunc(`${v.label} ${target}`, map);
-            });
-            return;
-          }
-
-          const mainVerb = uniqueVerbs[0] || { label: 'Process', op: 'R' };
-          if (mainVerb.label === 'Manage') {
-            const map = {};
-            (targets.length ? targets : [primary]).forEach(t => { map[t] = ['C', 'R', 'U']; });
-            addFunc(secondary ? `Manage ${primary} & ${secondary}` : `Manage ${primary}`, map);
-            return;
-          }
-
-          const map = {};
-          map[primary] = [mainVerb.op];
-          if (secondary) {
-            map[secondary] = mainVerb.op === 'C' ? ['R'] : [mainVerb.op];
-            addFunc(`${mainVerb.label} ${primary}`, map);
-          } else {
-            addFunc(`${mainVerb.label} ${primary}`, map);
-          }
         });
 
-        extractedEntities = Array.from(foundEntities);
+        extractedEntities = foundEntities;
         extractedFunctions = foundFunctions;
         extractedSuggestions = suggestions;
         renderExtractorTags();
-        showToast(`Extracted ${extractedEntities.length} entities and ${extractedFunctions.length} functions.`);
+        showToast('Identified ' + extractedEntities.length + ' candidate entities and ' + extractedFunctions.length + ' business functions. Review before sending to matrix.');
       }
 
       function renderExtractorTags() {
