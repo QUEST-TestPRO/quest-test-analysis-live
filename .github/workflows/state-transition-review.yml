@@ -1,0 +1,60 @@
+name: State Transition Review Build
+on:
+  push:
+    branches:
+      - revision/state-transition-traceability
+jobs:
+  validate-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate inline JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import subprocess, tempfile
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.inside=False; self.external=False; self.current=[]; self.items=[]
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower()=="script":
+                      self.inside=True; self.external=any(k=="src" for k,v in attrs); self.current=[]
+              def handle_data(self, data):
+                  if self.inside and not self.external: self.current.append(data)
+              def handle_endtag(self, tag):
+                  if tag.lower()=="script" and self.inside:
+                      if not self.external and "".join(self.current).strip(): self.items.append("".join(self.current))
+                      self.inside=False
+          p=Scripts(); p.feed(Path("tools/state-transition.html").read_text(encoding="utf-8"))
+          if not p.items: raise SystemExit("No inline scripts found.")
+          with tempfile.TemporaryDirectory() as d:
+              for i,script in enumerate(p.items,1):
+                  path=Path(d)/f"inline-{i}.js"; path.write_text(script,encoding="utf-8")
+                  subprocess.run(["node","--check",str(path)],check=True)
+          print(f"Validated {len(p.items)} inline scripts.")
+          PY
+      - name: Package review build
+        run: |
+          mkdir -p package/tools package/assets package/shared
+          cp tools/state-transition.html package/tools/state-transition.html
+          cp assets/quest-logo-v1.webp package/assets/quest-logo-v1.webp
+          cp assets/favicon.ico package/assets/favicon.ico
+          cp assets/favicon-64.png package/assets/favicon-64.png
+          cp shared/testpro-export.js package/shared/testpro-export.js
+          cat > package/README.txt <<'EOF'
+          QUEST - TestPRO v7.3.45 (review build)
+          State Transition Testing Workbench revision
+          
+          Review-only build; production has not been changed.
+          Open tools/state-transition.html in a modern browser.
+          The assets and shared Excel exporter required by the tool are included.
+          Guard conditions remain descriptive metadata and are not automatically evaluated.
+          EOF
+          cd package
+          zip -r ../QUEST-TestPRO-v7.3.45-State-Transition-Review.zip .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QUEST-TestPRO-v7.3.45-State-Transition-Review
+          path: QUEST-TestPRO-v7.3.45-State-Transition-Review.zip
+          if-no-files-found: error
