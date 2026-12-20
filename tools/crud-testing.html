@@ -910,6 +910,7 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
         let words = String(value || '').toLowerCase()
           .replace(/['’]s\b/g, '')
           .replace(/[^a-z0-9\s-]/g, ' ')
+          .replace(/\badd[\s-]?on\b/g, 'addon')
           .replace(/-/g, ' ')
           .split(/\s+/).filter(Boolean);
         while (words.length && (DESCRIPTORS.has(words[0]) || ACTION_STOP.has(words[0]))) words.shift();
