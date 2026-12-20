@@ -976,6 +976,7 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
         if(/\bbank accounts?\b/.test(p))return 'Bank Account';
         if(/\bmobile wallets?\b/.test(p))return 'Mobile Wallet';
         if(/\btransactions?\b/.test(p)||/\btransfer amount\b/.test(p))return 'Transaction';
+        if(/\bpasswords?\b/.test(p))return 'Credential';
         if(/\brecipient details?\b|\brecipients?\b/.test(p))return 'Recipient';
         if(/\butility bills?\b/.test(p))return 'Utility Bill';
         if(/\bmobile bills?\b/.test(p))return 'Mobile Bill';
