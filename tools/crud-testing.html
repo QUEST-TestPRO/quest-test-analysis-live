@@ -986,7 +986,7 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
       function functionLabelFor(verb,target) {
         const clean=String(target||'').replace(/\s+/g,' ').trim();
         if(verb==='transfer')return 'Transfer to '+clean;
-        if(verb==='link'||verb==='connect')return 'Link '+clean.replace(/\\bbank accounts\\b/i,'Bank Account').replace(/\\bmobile wallets\\b/i,'Mobile Wallet');
+        if(verb==='link'||verb==='connect')return 'Link '+clean.replace(/\bbank accounts\b/i,'Bank Account').replace(/\bmobile wallets\b/i,'Mobile Wallet');
         return toTitleCase(verb)+' '+clean;
       }
 
