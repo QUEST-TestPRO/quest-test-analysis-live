@@ -878,7 +878,7 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
         { re: /\b(create|add|register|submit|book|reserve|request|pay|generate)\b/ig, op: 'C' },
         { re: /\b(modify|update|edit|cancel|manage|approve|reject|assign|activate|deactivate|suspend|renew|close|lock|unlock|archive)\b/ig, op: 'U' },
         { re: /\b(delete|remove|purge)\b/ig, op: 'D' },
-        { re: /\b(calculate|compute|estimate|compare|notify|send|dispatch|authenticate|authorize)\b/ig, op: null }
+        { re: /\b(transfer|calculate|compute|estimate|compare|notify|send|dispatch|authenticate|authorize)\b/ig, op: null }
       ];
 
       const ROLE_WORDS = new Set([
