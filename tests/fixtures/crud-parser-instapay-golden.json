@@ -1,0 +1,207 @@
+{
+  "title": "CRUD Parser Golden Acceptance Set — InstaPay",
+  "version": "v7.3.47",
+  "purpose": "Expected semantic extraction for the five supplied InstaPay user stories. CRUD operations are suggestions with confidence and evidence, not authoritative data-model facts.",
+  "stories": [
+    {
+      "id": "US-01",
+      "story": "As a user, I want to link my bank accounts to InstaPay so I can manage them from one application.",
+      "functions": [
+        "Link Bank Account"
+      ],
+      "entities": [
+        "Bank Account",
+        "Bank Account Link"
+      ],
+      "suggestions": {
+        "Link Bank Account": {
+          "Bank Account": {
+            "operation": "R",
+            "confidence": "medium",
+            "reason": "Identify or verify the existing account."
+          },
+          "Bank Account Link": {
+            "operation": "C",
+            "confidence": "medium",
+            "reason": "Create the account-to-application relationship, not a new bank account."
+          }
+        }
+      }
+    },
+    {
+      "id": "US-02",
+      "story": "As a user, I want to view my bank account balance and recent transactions so I can monitor my spending.",
+      "functions": [
+        "View Bank Account Balance",
+        "View Recent Transactions"
+      ],
+      "entities": [
+        "Bank Account",
+        "Transaction"
+      ],
+      "suggestions": {
+        "View Bank Account Balance": {
+          "Bank Account": {
+            "operation": "R",
+            "confidence": "high"
+          }
+        },
+        "View Recent Transactions": {
+          "Transaction": {
+            "operation": "R",
+            "confidence": "high"
+          }
+        }
+      }
+    },
+    {
+      "id": "US-03",
+      "story": "As a user, I want to transfer money to another bank account or mobile wallet so I can send money instantly.",
+      "functions": [
+        "Transfer to Bank Account",
+        "Transfer to Mobile Wallet"
+      ],
+      "entities": [
+        "Bank Account",
+        "Mobile Wallet",
+        "Transaction"
+      ],
+      "suggestions": {
+        "Transfer to Bank Account": {
+          "Bank Account": {
+            "operation": "R",
+            "confidence": "medium"
+          },
+          "Transaction": {
+            "operation": "C",
+            "confidence": "medium"
+          }
+        },
+        "Transfer to Mobile Wallet": {
+          "Mobile Wallet": {
+            "operation": "R",
+            "confidence": "medium"
+          },
+          "Transaction": {
+            "operation": "C",
+            "confidence": "medium"
+          }
+        }
+      }
+    },
+    {
+      "id": "US-04",
+      "story": "As a user, I want to review and modify the transfer amount or recipient details before confirming the transaction so I can avoid mistakes.",
+      "functions": [
+        "Review Transfer Amount",
+        "Review Recipient Details",
+        "Modify Transfer Amount",
+        "Modify Recipient Details",
+        "Confirm Transaction"
+      ],
+      "entities": [
+        "Transaction",
+        "Recipient"
+      ],
+      "suggestions": {
+        "Review Transfer Amount": {
+          "Transaction": {
+            "operation": "R",
+            "confidence": "high"
+          }
+        },
+        "Review Recipient Details": {
+          "Recipient": {
+            "operation": "R",
+            "confidence": "high"
+          }
+        },
+        "Modify Transfer Amount": {
+          "Transaction": {
+            "operation": "U",
+            "confidence": "high"
+          }
+        },
+        "Modify Recipient Details": {
+          "Recipient": {
+            "operation": "U",
+            "confidence": "high"
+          }
+        },
+        "Confirm Transaction": {
+          "Transaction": {
+            "operation": "U",
+            "confidence": "medium"
+          }
+        }
+      }
+    },
+    {
+      "id": "US-05",
+      "story": "As a user, I want to pay my utility and mobile bills through InstaPay so I can manage my payments conveniently.",
+      "functions": [
+        "Pay Utility Bill",
+        "Pay Mobile Bill"
+      ],
+      "entities": [
+        "Utility Bill",
+        "Mobile Bill",
+        "Transaction"
+      ],
+      "suggestions": {
+        "Pay Utility Bill": {
+          "Utility Bill": {
+            "operation": "R",
+            "confidence": "medium"
+          },
+          "Transaction": {
+            "operation": "C",
+            "confidence": "medium"
+          }
+        },
+        "Pay Mobile Bill": {
+          "Mobile Bill": {
+            "operation": "R",
+            "confidence": "medium"
+          },
+          "Transaction": {
+            "operation": "C",
+            "confidence": "medium"
+          }
+        }
+      }
+    }
+  ],
+  "expected_unique_entities": [
+    "Bank Account",
+    "Bank Account Link",
+    "Transaction",
+    "Mobile Wallet",
+    "Recipient",
+    "Utility Bill",
+    "Mobile Bill"
+  ],
+  "expected_unique_functions": [
+    "Link Bank Account",
+    "View Bank Account Balance",
+    "View Recent Transactions",
+    "Transfer to Bank Account",
+    "Transfer to Mobile Wallet",
+    "Review Transfer Amount",
+    "Review Recipient Details",
+    "Modify Transfer Amount",
+    "Modify Recipient Details",
+    "Confirm Transaction",
+    "Pay Utility Bill",
+    "Pay Mobile Bill"
+  ],
+  "notes": [
+    "Transfer Amount is treated as a Transaction attribute, not a standalone entity.",
+    "Recipient Details is treated as Recipient data, not a standalone entity.",
+    "Bank Account Balance is treated as an attribute of Bank Account.",
+    "Transfer and Pay suggest a Transaction create operation only at medium confidence.",
+    "Confirm suggests a Transaction update at medium confidence because confirmation commonly changes transaction status.",
+    "Bill payment does not automatically infer a bill update; the external bill lifecycle must be confirmed.",
+    "Every extracted function retains the exact original story text and story ID."
+  ]
+}
