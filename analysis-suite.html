@@ -644,8 +644,8 @@
   <!-- Unified TestPRO Header -->
   <header>
     <div class="container header-inner">
-      <div class="brand-group" id="headerHomeTrigger" title="Return to Test Analysis Suite Home">
-        <div class="brand-logo brand-logo-image"><img src="assets/quest-logo-v1.webp" alt="QUEST — Powered by TestPRO — Software Testing Services" /></div>
+      <div class="brand-group" title="QUEST — Powered by TestPRO">
+         <a class="brand-logo brand-logo-image" href="index.html" aria-label="Go to QUEST home"><img src="assets/quest-logo-v1.webp" alt="QUEST — Powered by TestPRO — Software Testing Services" /></a>
         <div class="header-titles">
           <h1>Test Analysis Suite</h1>
           <p>Quality Engineering Studio</p>
@@ -654,7 +654,7 @@
 
       <div class="header-actions">
         <span class="quest-version">TA v7.3.43</span>
-        <a class="btn btn-outline-disabled" href="index.html" style="text-decoration:none;color:#fff;border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.08)">← QUEST Home</a>
+        <button class="btn btn-outline-disabled" id="returnToToolsButton" type="button" style="color:#fff;border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.08)">← QUEST Home</button>
         </div>
     </div>
   </header>
@@ -1058,9 +1058,7 @@
         });
       }
 
-      document.getElementById('headerHomeTrigger').addEventListener('click', () => {
-        if (activeToolId) returnToHome();
-      });
+      document.getElementById('returnToToolsButton').addEventListener('click', returnToHome);
 
       updateHeroStats();
       renderCatalog();
