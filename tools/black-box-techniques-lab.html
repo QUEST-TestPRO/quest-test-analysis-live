@@ -2112,7 +2112,7 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
 
         // Lower Invalid Partition
         const firstMin = sorted[0].min;
-        if (firstMin !== null && firstMin !== -Infinity && firstMin >= 0) {
+        if (firstMin !== null && firstMin !== -Infinity && firstMin >= 0 && sorted[0].valid !== false) {
           const invMax = addStep(firstMin, -1, step);
           rawParts.push({
             type: 'Invalid',
