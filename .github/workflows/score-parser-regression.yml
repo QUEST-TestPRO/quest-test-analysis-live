@@ -1,0 +1,26 @@
+name: Score parser regression
+on:
+  push:
+    branches: [fix/score-classification-parser]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tools/black-box-techniques-lab.html'
+      - 'tests/ep-score-classification-regression.js'
+      - '.github/workflows/score-parser-regression.yml'
+permissions:
+  contents: read
+jobs:
+  score-parser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run score classification regression
+        run: node tests/ep-score-classification-regression.js
+      - name: Run existing EP classification regression
+        run: node tests/ep-classification-parser-regression.js
+      - name: Run continuous classification regression
+        run: node tests/ep-continuous-classification-regression.js

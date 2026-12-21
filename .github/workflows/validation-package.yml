@@ -1,0 +1,21 @@
+name: Validation package
+on:
+  push:
+    branches: [fix/score-classification-parser]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build offline validation ZIP
+        run: git archive --format=zip --output=QUEST-TestPRO-Score-Parser-Validation.zip HEAD
+      - name: Verify ZIP
+        run: unzip -t QUEST-TestPRO-Score-Parser-Validation.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QUEST-TestPRO-Score-Parser-Validation
+          path: QUEST-TestPRO-Score-Parser-Validation.zip
+          if-no-files-found: error

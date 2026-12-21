@@ -1590,6 +1590,16 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
           if (!outcomeMatch) continue;
           const outcome = outcomeMatch[1].replace(/[.!]+$/, '').trim();
           const conditionText = line.slice(0, outcomeMatch.index).trim();
+          const rejected = /\b(not\s+eligible|ineligible|rejected|not\s+allowed)\b/i.test(outcome);
+          // A disjunctive outer-domain rejection (e.g. "below 0 or above 100")
+          // describes the invalid space around the accepted classification bands.
+          // Do not misread its first clause as a reversed classification interval;
+          // buildPartitionsFromRules derives these lower/upper invalid partitions.
+          const disjunctiveOuterRejection = rejected && (
+            /\b(?:below|under|less\s+than)\s*-?\d[\d,]*(?:\.\d+)?\b.*\bor\b.*\b(?:above|over|greater\s+than|more\s+than)\s*-?\d[\d,]*(?:\.\d+)?\b/i.test(conditionText) ||
+            /\b(?:above|over|greater\s+than|more\s+than)\s*-?\d[\d,]*(?:\.\d+)?\b.*\bor\b.*\b(?:below|under|less\s+than)\s*-?\d[\d,]*(?:\.\d+)?\b/i.test(conditionText)
+          );
+          if (disjunctiveOuterRejection) continue;
           let range = null, varName = '', unit = '', rawMin = null, rawMax = null;
           let minInclusive = true, maxInclusive = true;
           let m = conditionText.match(new RegExp('\\b(?:from|between|weighing\\s+from)\\s*' + numberToken + '\\s*' + unitPattern + '\\s+(?:to|through|and|up\\s+to)\\s*' + numberToken + '\\s*' + unitPattern + '\\b', 'i'));
@@ -1621,10 +1631,12 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
           } else if(/^(years?|months?|days?)$/.test(ul)||/\\b(age|aged|younger|older)\\b/i.test(conditionText)){
             varName=/months?/i.test(ul)?'Age in Months':/days?/i.test(ul)?'Age in Days':'Age'; unit=unit||'years'; classificationKind='discrete-age';
           } else {
-            varName='Value'; classificationKind='numeric-classification';
+            const attributeMatch = conditionText.match(/^([A-Za-z][A-Za-z0-9 _-]{0,35}?)\s+(?:from|between|below|under|above|over|less\s+than|more\s+than|greater\s+than)\b/i);
+            const detectedAttribute = attributeMatch ? attributeMatch[1].trim().replace(/s$/i, '') : '';
+            varName = /\bscore\b/i.test(detectedAttribute) ? 'Score' : 'Value';
+            classificationKind='numeric-classification';
           }
           classificationVar=classificationVar||varName; classificationUnit=classificationUnit||unit;
-          const rejected=/\b(not\s+eligible|ineligible|rejected|not\s+allowed)\b/i.test(outcome);
           classificationRules.push({min:range.min,max:range.max,rawMin,rawMax,minInclusive,maxInclusive,output:outcome.charAt(0).toUpperCase()+outcome.slice(1),valid:!rejected,source:line});
         }
         if (classificationRules.length >= 2) {
@@ -1635,8 +1647,8 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
             if (prev.max === null || (curr.min !== null && curr.min <= prev.max)) errors.push('Classification rules overlap or have an unbounded rule before another rule.');
           }
           if (errors.length) return {rules:[],dimensions:[],metaUpdates,andRule:null,parseError:[...new Set(errors)].join(' ')};
-          const varName = classificationVar || 'Age';
-          const unit = classificationUnit || 'years';
+          const varName = classificationVar || 'Value';
+          const unit = classificationUnit || '';
           const step = detectedStep || 1;
           metaUpdates.varName = varName;
           metaUpdates.unit = unit;
@@ -2100,7 +2112,7 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
 
         // Lower Invalid Partition
         const firstMin = sorted[0].min;
-        if (firstMin !== null && firstMin !== -Infinity && firstMin > 0) {
+        if (firstMin !== null && firstMin !== -Infinity && firstMin >= 0 && sorted[0].valid !== false) {
           const invMax = addStep(firstMin, -1, step);
           rawParts.push({
             type: 'Invalid',
