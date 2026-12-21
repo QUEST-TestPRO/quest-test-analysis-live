@@ -12,6 +12,8 @@ const { chromium } = require('playwright');
     await page.goto(url);
     await page.waitForSelector('#' + globalId);
     await page.waitForSelector('#' + toolbarId);
+    await page.evaluate(() => document.fonts?.ready);
+    await page.waitForTimeout(100);
     const initial = await page.evaluate(({globalId,mastheadSelector,toolbarId}) => {
       const g=document.getElementById(globalId), m=document.querySelector(mastheadSelector), t=document.getElementById(toolbarId);
       return {globalPosition:getComputedStyle(g).position,mastheadPosition:getComputedStyle(m).position,toolbarPosition:getComputedStyle(t).position,headerHeight:g.getBoundingClientRect().height,toolbarTop:t.getBoundingClientRect().top,globalBottom:g.getBoundingClientRect().bottom};
@@ -20,7 +22,7 @@ const { chromium } = require('playwright');
     check(title + ': large tool masthead is movable', initial.mastheadPosition==='static', JSON.stringify(initial));
     check(title + ': compact toolbar is sticky', initial.toolbarPosition==='sticky', JSON.stringify(initial));
     await page.evaluate(()=>window.scrollTo(0,850));
-    await page.waitForTimeout(150);
+    await page.waitForTimeout(200);
     const scrolled=await page.evaluate(({globalId,mastheadSelector,toolbarId})=>{
       const g=document.getElementById(globalId),m=document.querySelector(mastheadSelector),t=document.getElementById(toolbarId);
       return {globalTop:g.getBoundingClientRect().top,globalBottom:g.getBoundingClientRect().bottom,mastheadBottom:m.getBoundingClientRect().bottom,toolbarTop:t.getBoundingClientRect().top};
