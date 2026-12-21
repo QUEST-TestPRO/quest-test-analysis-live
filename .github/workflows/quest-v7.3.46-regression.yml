@@ -1,0 +1,34 @@
+name: QUEST v7.3.46 regression suite
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tools/black-box-techniques-lab.html'
+      - 'shared/quest-intelligence.js'
+      - 'tests/**'
+      - '.github/workflows/quest-v7.3.46-regression.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    name: Requirement and test-design regressions
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: EP score classification
+        run: node tests/ep-score-classification-regression.js
+      - name: EP classification parser
+        run: node tests/ep-classification-parser-regression.js
+      - name: Continuous classification boundaries
+        run: node tests/ep-continuous-classification-regression.js
+      - name: Cross-domain requirement extraction
+        run: node tests/cross-domain-regression-examples.js
