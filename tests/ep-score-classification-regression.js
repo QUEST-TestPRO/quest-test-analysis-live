@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const html=fs.readFileSync(path.join(__dirname,'../tools/black-box-techniques-lab.html'),'utf8');
-function extract(name){const st=html.indexOf(`function ${name}(`);assert.notEqual(st,-1,`Missing function ${name}`);const tail=html.slice(st+1);const offset=tail.search(/\\n\\s{4,}function\\s/);const next=offset<0?-1:st+1+offset+1;return html.slice(st,next<0?html.indexOf('</script>',st):next).trim();}
+function extract(name){const st=html.indexOf(`function ${name}(`);assert.notEqual(st,-1,`Missing function ${name}`);const tail=html.slice(st+1);const offset=tail.search(/\n\s{4,}function\s/);const next=offset<0?-1:st+1+offset+1;return html.slice(st,next<0?html.indexOf('</script>',st):next).trim();}
 const a=html.indexOf('function normalizeUnicodeMath('),b=html.indexOf('function parseCaseStudyText(',a);
 const code=[html.slice(a,b),...['buildPartitionsFromRules','validateRules','findPartitionForValue','buildBvaCases','buildDomainCases'].map(extract)].join('\n');
 const ctx={document:{getElementById(id){return {value:id==='inputVarName'?'Score':''};}}};vm.createContext(ctx);vm.runInContext(code,ctx);
