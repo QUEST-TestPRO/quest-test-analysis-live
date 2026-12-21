@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QUEST - TestPRO TA v7.3.46 | Exploratory Testing Workbench</title>
+  <title>QUEST - TestPRO v7.3.49 | Exploratory Testing Workbench</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -551,6 +551,19 @@ header.no-print .header-titles h1{color:#17365d!important}
 header.no-print .header-titles p{color:#64748b!important}
 @media(max-width:680px){header.no-print .brand-logo{flex-basis:125px;width:125px;max-width:30vw}header.no-print .header-titles{padding-left:12px}}
 </style>
+
+<style id="quest-charter-compact-toolbar-v1">
+/* v7.3.49: the large charter masthead scrolls away; this compact toolbar stays at the top. */
+body>header.no-print{position:static!important;top:auto!important;z-index:auto!important}
+#quest-charter-sticky-toolbar{position:sticky;top:0;z-index:990;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 18px;background:#fff;border-bottom:1px solid #d9e2ed;box-shadow:0 4px 14px rgba(15,35,60,.09);color:#17365d;font:600 13px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif}
+#quest-charter-sticky-toolbar .charter-toolbar-title{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#quest-charter-sticky-toolbar .charter-toolbar-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap}
+#quest-charter-sticky-toolbar .charter-version{display:inline-flex;align-items:center;padding:6px 9px;border:1px solid #f3b27f;border-radius:999px;background:#fff7ed;color:#9a3412;font-size:10px;font-weight:800;white-space:nowrap}
+#quest-charter-sticky-toolbar button{border:1px solid #cbd7e6;border-radius:7px;padding:8px 11px;background:#f4f7fb;color:#17365d;cursor:pointer;font:700 12px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif}
+#quest-charter-sticky-toolbar button:hover{background:#e8eff8}
+@media(max-width:650px){#quest-charter-sticky-toolbar{align-items:flex-start;padding:8px 10px;flex-direction:column;gap:7px}#quest-charter-sticky-toolbar .charter-toolbar-actions{justify-content:flex-start;width:100%}#quest-charter-sticky-toolbar .charter-version{display:none}#quest-charter-sticky-toolbar button{padding:7px 9px;font-size:11px}}
+</style>
+
 </head>
 <body>
 
@@ -1446,5 +1459,19 @@ header.no-print .header-titles p{color:#64748b!important}
       });
     });
   </script>
+
+<script id="quest-charter-compact-toolbar-script">
+(()=>{const masthead=document.querySelector('body>header.no-print');if(!masthead||document.getElementById('quest-charter-sticky-toolbar'))return;
+ const bar=document.createElement('div');bar.id='quest-charter-sticky-toolbar';bar.setAttribute('role','region');bar.setAttribute('aria-label','Exploratory Testing Workbench actions');
+ const title=document.createElement('div');title.className='charter-toolbar-title';title.textContent='Exploratory Testing Workbench';
+ const actions=document.createElement('div');actions.className='charter-toolbar-actions';
+ const version=document.createElement('span');version.className='charter-version';version.textContent='QUEST - TestPRO v7.3.49';
+ const backup=document.createElement('button');backup.type='button';backup.textContent='Backup Data';backup.addEventListener('click',()=>document.getElementById('btnBackup')?.click());
+ const importButton=document.createElement('button');importButton.type='button';importButton.textContent='Import Data';importButton.addEventListener('click',()=>document.getElementById('btnImport')?.click());
+ actions.append(version,backup,importButton);bar.append(title,actions);masthead.insertAdjacentElement('afterend',bar);
+ masthead.style.position='static';masthead.style.top='auto';masthead.style.zIndex='auto';
+})();
+</script>
+
 </body>
 </html>
