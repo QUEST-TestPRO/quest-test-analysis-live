@@ -1,0 +1,56 @@
+name: QUEST v7.3.48 Header UX Build (final desktop and mobile header refinements)
+
+on:
+  push:
+    branches:
+      - ux/header-consistency-v7.3.48
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Validate and package offline build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Validate header UX changes
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          r2q = Path("requirements-intelligence.html").read_text(encoding="utf-8")
+          suite = Path("analysis-suite.html").read_text(encoding="utf-8")
+          checks = {
+              "R2Q build version": "QUEST - TestPRO v7.3.48" in r2q,
+              "R2Q sticky header": "body>header{position:sticky;top:0;z-index:1000;}" in r2q,
+              "R2Q mobile header rules": "@media(max-width:620px)" in r2q,
+              "Suite build version": "QUEST - TestPRO v7.3.48" in suite,
+              "Suite compact header override": "quest-compact-global-header-v1" in suite,
+              "Suite global header remains sticky": "position: sticky;" in suite,
+              "Suite Tools action retained": 'id="returnToToolsButton"' in suite,
+              "R2Q Back to Tools action retained": 'id="backToTools"' in r2q,
+          }
+          for label, passed in checks.items():
+              print(f'{"PASS" if passed else "FAIL"}: {label}')
+          if not all(checks.values()):
+              raise SystemExit("Header UX validation failed")
+          PY
+
+      - name: Package full offline application
+        run: |
+          mkdir -p dist
+          zip -qr "dist/QUEST - TestPRO v7.3.48.zip" . \
+            -x ".git/*" "dist/*" ".github/*"
+
+      - name: Upload evaluation build
+        uses: actions/upload-artifact@v4
+        with:
+          name: QUEST-TestPRO-v7.3.48-Header-UX
+          path: dist/QUEST - TestPRO v7.3.48.zip
+          if-no-files-found: error
+          retention-days: 14

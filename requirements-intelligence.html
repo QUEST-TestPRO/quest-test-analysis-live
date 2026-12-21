@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>QUEST - TestPRO TA v7.3.46 | Requirements-to-Quality-Engineering Intelligence</title>
+  <title>QUEST - TestPRO v7.3.48 | Requirements-to-Quality-Engineering Intelligence</title>
   <link rel="icon" href="assets/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
   <style>
     :root{--navy:#07111f;--navy2:#0b192c;--orange:#f97316;--orange2:#ea580c;--paper:#f8fafc;--line:#e2e8f0;--muted:#64748b;--ink:#1e293b;--green:#15803d;--amber:#b45309;--red:#b91c1c;--radius:15px}
@@ -34,9 +34,32 @@ header .header-actions {
   header .header-actions { margin-right: 0 !important; }
 }
 </style>
+
+<style id="quest-r2q-sticky-header-v1">
+/* v7.3.48: R2Q uses a compact persistent masthead, matching the suite's global-header behaviour. */
+body>header{position:sticky;top:0;z-index:1000;}
+body>header .header-inner{min-height:68px;padding:8px 18px;gap:14px;}
+body>header .brand{gap:12px;}
+body>header .logo{width:118px;min-width:104px;padding:4px 6px;}
+body>header .brand h1{font-size:1.08rem;line-height:1.2;}
+body>header .subtitle{font-size:.75rem;}
+body>header .header-actions{gap:8px;}
+body>header .version{font-size:10px;padding:5px 9px;}
+body>header .back{padding:7px 12px;}
+@media(max-width:620px){
+  body>header .header-inner{min-height:58px;padding:7px 12px;gap:8px;}
+  body>header .brand{gap:8px;}
+  body>header .logo{width:92px;min-width:86px;padding:3px 5px;}
+  body>header .brand h1{font-size:.94rem;}
+  body>header .subtitle{display:none;}
+  body>header .header-actions{gap:6px;}
+  body>header .version{display:none;}
+  body>header .back{font-size:12px;padding:6px 9px;}
+}
+</style>
 </head>
 <body>
-<header><div class="header-inner"><div class="brand"><a class="logo" href="index.html" aria-label="QUEST home"><img src="assets/quest-logo-v1.webp" alt="QUEST — Powered by TestPRO"></a><div><h1>R2Q Wizard</h1><p class="subtitle">Requirements-to-Quality-Engineering Intelligence</p></div></div><div class="header-actions"><span class="version">QUEST - TestPRO TA v7.3.46</span><button class="back" id="backToTools" type="button">← Back to Tools</button></div></div></header>
+<header><div class="header-inner"><div class="brand"><a class="logo" href="index.html" aria-label="QUEST home"><img src="assets/quest-logo-v1.webp" alt="QUEST — Powered by TestPRO"></a><div><h1>R2Q Wizard</h1><p class="subtitle">Requirements-to-Quality-Engineering Intelligence</p></div></div><div class="header-actions"><span class="version">QUEST - TestPRO v7.3.48</span><button class="back" id="backToTools" type="button">← Back to Tools</button></div></div></header>
 <main>
   <section class="intro"><span class="eyebrow">Intelligence Engine v1.1.0 · Requirements Analysis</span><h2>Understand the requirement before designing the tests.</h2><p>Paste one or more user stories. R2Q will extract explicit story elements, show heuristic candidates separately, flag missing information and suggest test-design techniques with reasons.</p></section>
   <section class="panel" aria-labelledby="inputHeading"><div class="panel-head"><div><h3 id="inputHeading">Requirements Input</h3><p class="hint">Supports ID-prefixed and standard user stories, multiline wording, and bulk input. Original text and story IDs are preserved.</p></div></div>
