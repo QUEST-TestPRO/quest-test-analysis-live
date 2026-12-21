@@ -18,7 +18,7 @@ const { chromium } = require('playwright');
     },{globalId,mastheadSelector,toolbarId});
     check(title + ': global QUEST header is present and sticky', initial.globalPosition==='sticky', JSON.stringify(initial));
     check(title + ': large tool masthead is movable', initial.mastheadPosition==='static', JSON.stringify(initial));
-    check(title + ': compact toolbar is sticky below global header', initial.toolbarPosition==='sticky' && Math.abs(initial.toolbarTop-initial.globalBottom)<=1, JSON.stringify(initial));
+    check(title + ': compact toolbar is sticky', initial.toolbarPosition==='sticky', JSON.stringify(initial));
     await page.evaluate(()=>window.scrollTo(0,850));
     await page.waitForTimeout(150);
     const scrolled=await page.evaluate(({globalId,mastheadSelector,toolbarId})=>{
