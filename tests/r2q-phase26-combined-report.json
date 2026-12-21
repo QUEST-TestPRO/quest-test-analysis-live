@@ -1,0 +1,107 @@
+{
+  "build": "R2Q Phase 2.6",
+  "engine": "v0.4.1",
+  "set1": {
+    "stories": 20,
+    "structured": 20,
+    "businessValue": 20,
+    "acceptanceCriteria": 214,
+    "individualStatements": 223
+  },
+  "set2": {
+    "stories": 20,
+    "structured": 20,
+    "businessValue": 20,
+    "acceptanceCriteria": 226,
+    "individualStatements": 226,
+    "perStoryCriteria": [
+      {
+        "id": "US-21",
+        "count": 12
+      },
+      {
+        "id": "US-22",
+        "count": 10
+      },
+      {
+        "id": "US-23",
+        "count": 12
+      },
+      {
+        "id": "US-24",
+        "count": 10
+      },
+      {
+        "id": "US-25",
+        "count": 12
+      },
+      {
+        "id": "US-26",
+        "count": 12
+      },
+      {
+        "id": "US-27",
+        "count": 12
+      },
+      {
+        "id": "US-28",
+        "count": 11
+      },
+      {
+        "id": "US-29",
+        "count": 11
+      },
+      {
+        "id": "US-30",
+        "count": 12
+      },
+      {
+        "id": "US-31",
+        "count": 12
+      },
+      {
+        "id": "US-32",
+        "count": 11
+      },
+      {
+        "id": "US-33",
+        "count": 12
+      },
+      {
+        "id": "US-34",
+        "count": 11
+      },
+      {
+        "id": "US-35",
+        "count": 10
+      },
+      {
+        "id": "US-36",
+        "count": 10
+      },
+      {
+        "id": "US-37",
+        "count": 11
+      },
+      {
+        "id": "US-38",
+        "count": 12
+      },
+      {
+        "id": "US-39",
+        "count": 11
+      },
+      {
+        "id": "US-40",
+        "count": 12
+      }
+    ]
+  },
+  "combined": {
+    "stories": 40,
+    "acceptanceCriteria": 440,
+    "individualStatements": 449
+  },
+  "semanticMetrics": "Not reported: full manually labelled gold set unavailable",
+  "passed": true
+}

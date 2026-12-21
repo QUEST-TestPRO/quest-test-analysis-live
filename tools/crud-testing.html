@@ -590,9 +590,12 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
 @media(max-width:760px){.quest-home-logo-link{width:125px;max-width:30vw}}
 </style>
 <script defer="" src="../shared/testpro-export.js"></script>
+<script src="../shared/quest-intelligence.js"></script>
+<script src="../shared/quest-semantic-engine.js"></script>
 <style id="phase37-hide-reset-empty">
 #btnResetEmpty{display:none!important}
 </style>
+<style id="quest-global-ux-v1-4">.quest-analysis-disclaimer{display:inline-flex;align-items:center;max-width:520px;padding:7px 10px;border:1px solid #f3d19c;border-radius:8px;background:#fff8e8;color:#80520b;font-size:11px;line-height:1.35}.quest-back-to-top{position:fixed;right:22px;bottom:22px;z-index:99999;display:none;border:0;border-radius:999px;background:#0b192c;color:#fff;padding:11px 15px;font:700 13px/1.2 system-ui,sans-serif;box-shadow:0 5px 18px #07111f45;cursor:pointer}.quest-back-to-top:hover{background:#ea580c}.quest-back-to-top:focus-visible{outline:3px solid #f97316;outline-offset:3px}@media(max-width:640px){.quest-back-to-top{right:12px;bottom:12px}.quest-analysis-disclaimer{width:100%}}</style>
 </head>
 <body>
 <header class="quest-master-header"><a class="quest-home-logo-link" href="../index.html" aria-label="Go to QUEST home" style="display:block;flex:0 0 auto;width:210px;max-width:32vw"><img alt="QUEST — Powered by TestPRO" class="quest-master-logo" src="../assets/quest-logo-v1.webp"/></a><div class="quest-master-copy"><h1>CRUD Testing Matrix &amp; Lifecycle Analyzer v3.5</h1><p>TestPRO — Clean Domain-Agnostic Story Extractor, Completeness &amp; Consistency</p></div><div class="quest-master-actions">
@@ -613,7 +616,7 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
 <button class="btn btn-outline" id="btnLoadUber" type="button">Ride-Hailing Preset</button>
 <button class="btn btn-outline" id="btnLoadEvent" type="button">Event Management Preset</button>
 <button class="btn btn-rose-soft" id="btnClearStories" type="button">Clear</button>
-<button class="btn btn-navy" id="btnExtractStories" type="button">Extract</button>
+<span class="quest-analysis-disclaimer" role="note">QUEST is an intelligent assistant; results may contain mistakes or omissions. Validate findings as the tester.</span><button class="btn btn-navy" id="btnExtractStories" type="button">Extract</button>
 </div>
 </div>
 <div class="extractor-grid">
@@ -647,6 +650,13 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
 <button class="btn btn-outline" id="btnAddExtractedFunc" style="padding:6px 10px; font-size:0.76rem;" type="button">+ Function</button>
 </div>
 </div>
+<div id="businessAnalysisPanel" style="display:none;margin:14px 0;padding:12px;border:1px solid var(--blue-200);border-radius:10px;background:var(--blue-50);">
+<strong style="display:block;color:var(--blue-700);margin-bottom:8px;">Business Operation &amp; Rule Analysis</strong>
+<div id="businessOperationResults" style="font-size:.82rem;margin-bottom:8px;"></div>
+<div id="businessRuleResults" style="font-size:.78rem;color:var(--slate-700);"></div>
+<p style="font-size:.72rem;color:var(--slate-600);margin:8px 0 0;">Business operations are identified separately. They are not automatically assigned Create, Read, Update or Delete.</p>
+</div>
+<div id="semanticModelPanel" style="display:none;margin:14px 0;padding:12px;border:1px solid var(--blue-200);border-radius:10px;background:#f8fbff;"><strong style="display:block;color:var(--blue-700);margin-bottom:8px;">Shared Semantic Interpretation · Review Candidates</strong><div id="semanticModelResults" style="font-size:.78rem;color:var(--slate-700);"></div></div>
 <button class="btn btn-orange" id="btnPushToMatrix" style="width:100%;" type="button">
             Send to CRUD Matrix ↓
           </button>
@@ -891,6 +901,31 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
 
       function extractFromStories() {
         const raw = document.getElementById('txtUserStories').value.trim();
+        if (raw && window.QUEST_INTELLIGENCE && typeof window.QUEST_INTELLIGENCE.parseCrudStories === 'function') {
+          const analysis = window.QUEST_INTELLIGENCE.parseCrudStories(raw);
+          extractedEntities = analysis.entities.slice();
+          extractedFunctions = analysis.functions.slice();
+          extractedSuggestions = analysis.suggestions;
+          const businessPanel = document.getElementById('businessAnalysisPanel');
+          if (businessPanel) {
+            const ops = analysis.businessOperations || [];
+            const rules = analysis.businessRules || [];
+            businessPanel.style.display = (ops.length || rules.length) ? 'block' : 'none';
+            document.getElementById('businessOperationResults').textContent = ops.length
+              ? 'Detected operation: ' + [...new Set(ops.map(x => x.name))].join(', ') + ' (business workflow; no CRUD mapping inferred).'
+              : 'No distinct business operation detected.';
+            document.getElementById('businessRuleResults').innerHTML = rules.length
+              ? '<strong>' + rules.length + ' acceptance criteria recognised as business rules:</strong><ol style="margin:6px 0 0 18px;padding:0;">' + rules.map(r => '<li style="margin:3px 0;">' + esc(r.rule) + '</li>').join('') + '</ol>'
+              : '';
+          }
+          const semanticPanel=document.getElementById('semanticModelPanel'),semanticResults=document.getElementById('semanticModelResults');
+          if(semanticPanel&&semanticResults&&analysis.semanticModel){const ds=(analysis.semanticModel.domains||[]).filter(d=>d.type!=='entity-catalogue');semanticPanel.style.display=ds.length?'block':'none';semanticResults.innerHTML=ds.map(d=>`<div style="padding:6px 0;border-bottom:1px solid #dbe5f0"><strong>${esc(d.name)}</strong> · ${esc(d.dataType)} · ${Math.round((d.confidence||0)*100)}% confidence${d.unit?' · '+esc(d.unit):''}<div style="color:#64748b">Evidence: ${esc(d.evidence)}</div>${d.values&&d.values.length?'<div>Values: '+d.values.map(esc).join(', ')+'</div>':''}${d.ranges&&d.ranges.length?'<div>Ranges: '+d.ranges.map(r=>(r.min??'-∞')+' to '+(r.max??'+∞')).join(' | ')+'</div>':''}${d.notes?'<div style="color:#92400e">Review: '+esc(d.notes)+'</div>':''}</div>`).join('')+'<p style="margin-top:7px;color:#64748b">Semantic results are reviewable candidates; confirm business meaning and dependencies before assigning CRUD operations.</p>';}
+          renderExtractorTags();
+          const note = analysis.warnings.length ? ` ${analysis.warnings.length} item(s) need review.` : '';
+          showToast(`Intelligent extraction: ${analysis.summary.entities} entities and ${analysis.summary.functions} functions from ${analysis.summary.stories} stories.${note}`);
+          window.questCrudIntelligenceLastRun = analysis;
+          return;
+        }
         if (!raw) {
           extractedEntities = [];
           extractedFunctions = [];
@@ -1049,6 +1084,8 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
         extractedEntities = [];
         extractedFunctions = [];
         extractedSuggestions = {};
+        const semanticPanel=document.getElementById('semanticModelPanel');if(semanticPanel){semanticPanel.style.display='none';document.getElementById('semanticModelResults').innerHTML='';}
+        const businessPanel=document.getElementById('businessAnalysisPanel');if(businessPanel)businessPanel.style.display='none';
         entities = [];
         functions = [];
         matrix = {};
@@ -1073,6 +1110,8 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
         extractedEntities = [];
         extractedFunctions = [];
         extractedSuggestions = {};
+        const semanticPanel=document.getElementById('semanticModelPanel');if(semanticPanel){semanticPanel.style.display='none';document.getElementById('semanticModelResults').innerHTML='';}
+        const businessPanel=document.getElementById('businessAnalysisPanel');if(businessPanel)businessPanel.style.display='none';
         renderExtractorTags();
         showToast('Cleared stories.');
       });
@@ -1603,5 +1642,6 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
  document.querySelectorAll('#btnSaveHtml,#btnSaveOffline').forEach(b=>{b.style.display='none';b.setAttribute('aria-hidden','true');});
 })();
 </script>
+<script id="quest-back-to-top-v1-4">(()=>{if(document.getElementById('questBackToTop'))return;const b=document.createElement('button');b.id='questBackToTop';b.className='quest-back-to-top';b.type='button';b.textContent='↑ Back to top';b.setAttribute('aria-label','Back to top');b.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));document.body.appendChild(b);const update=()=>{b.style.display=(window.scrollY>420?'block':'none')};window.addEventListener('scroll',update,{passive:true});update();})();</script>
 </body>
 </html>

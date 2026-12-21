@@ -1,0 +1,34 @@
+{
+  "benchmark": "QUEST Shared Parser Benchmark",
+  "version": "1.0",
+  "storyCount": 100,
+  "parserVersions": {
+    "r2q": "QUEST R2Q Intelligence Engine v1.1.0",
+    "sharedIntelligence": "1.2.0"
+  },
+  "domainCounts": {
+    "telecom": 20,
+    "banking": 20,
+    "healthcare": 20,
+    "e-commerce": 20,
+    "software-testing": 20
+  },
+  "r2q": {
+    "storiesParsed": 100,
+    "actorRecognised": 100,
+    "goalRecognised": 100,
+    "acceptanceCriteriaRecognised": 100
+  },
+  "crud": {
+    "storiesParsed": 100,
+    "storiesWithEntities": 100,
+    "storiesWithFunctions": 100,
+    "storiesWithBusinessOperations": 100
+  },
+  "blackBox": {
+    "storiesWithNumericConditions": 16,
+    "storiesWithDimensions": 0,
+    "storiesWithFindings": 15
+  },
+  "note": "Baseline execution only. These counts describe parser outputs and are not precision/recall scores. Gold-standard scoring requires independent matching rules and human adjudication."
+}

@@ -1,0 +1,10 @@
+QUEST - TestPRO v1.2.1
+Build: R2Q Main-Page Move
+
+Product navigation:
+1. R2Q — Requirements Intelligence (main-page card; standalone page)
+2. Test Analysis Suite (separate suite)
+3. Test Management Suite (separate product area; existing coming-soon state retained)
+
+R2Q is no longer listed as a tool inside the Test Analysis Suite.
+No R2Q parser behaviour was changed in this build.

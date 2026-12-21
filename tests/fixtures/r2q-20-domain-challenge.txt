@@ -1,0 +1,425 @@
+# Requirements Parser Challenge Dataset
+## 20 User Stories Across 10 Business Domains
+
+# DOMAIN 1: E-COMMERCE
+
+### US-01: Product Discounts Based on Customer Membership
+
+User Story:
+
+As a customer, I want to receive discounts based on my membership level and order value so I can benefit from personalised pricing.
+
+Acceptance Criteria:
+
+1. Customers are classified into Silver, Gold and Platinum membership levels.
+2. Silver customers receive a 5% discount when the order value exceeds 1,000 EGP.
+3. Gold customers receive a 10% discount when the order value is at least 1,000 EGP.
+4. Platinum customers receive a 15% discount regardless of order value.
+5. The maximum discount allowed per order is 500 EGP.
+6. Cancelled orders are not eligible for discounts.
+7. Each order belongs to one customer and contains at least one product.
+8. The system recalculates the discount whenever the order quantity changes.
+9. No discount is applied when the customer does not meet the eligibility conditions.
+
+### US-02: Product Inventory Management
+
+User Story:
+
+As a store administrator, I want to manage product inventory across multiple warehouses so I can maintain accurate stock availability.
+
+Acceptance Criteria:
+
+1. Each product has a unique product ID, name, category and price.
+2. A product may be stored in multiple warehouses.
+3. Each warehouse maintains its own available quantity for each stored product.
+4. The minimum stock threshold for each product is 10 units.
+5. The system displays a low-stock warning when the available quantity falls below 10 units.
+6. Customers cannot order quantities exceeding the total available stock.
+7. Warehouse administrators can increase or decrease stock quantities.
+8. Every stock adjustment must record the responsible administrator, adjustment quantity and timestamp.
+9. Products with zero available stock are displayed as Out of Stock.
+
+# DOMAIN 2: DIGITAL BANKING
+
+### US-03: Money Transfer with Transaction Limits
+
+User Story:
+
+As a bank customer, I want to transfer money between accounts while respecting transaction limits so I can securely manage my finances.
+
+Acceptance Criteria:
+
+1. Each customer may own multiple bank accounts.
+2. Every bank account has a unique account number, account type, balance and status.
+3. Transfers are permitted only from Active accounts.
+4. The minimum transfer amount is 10 EGP.
+5. The maximum transfer amount is 50,000 EGP per transaction.
+6. The total daily transfer amount must not exceed 100,000 EGP.
+7. Transfers are rejected when the sender's available balance is insufficient.
+8. Transfers require successful PIN verification.
+9. After three consecutive incorrect PIN attempts, transfer authorisation is locked.
+10. Successful transfers debit the source account and credit the destination account exactly once.
+11. Each successful transaction generates a unique transaction reference.
+12. Rejected transactions must not change either account balance.
+
+### US-04: Loan Application Eligibility
+
+User Story:
+
+As a bank customer, I want to apply for a personal loan online so I can obtain financing based on my eligibility.
+
+Acceptance Criteria:
+
+1. Applicants must be between 21 and 60 years old, inclusive.
+2. Applicants must have a minimum monthly income of 5,000 EGP.
+3. The requested loan amount must be between 10,000 and 500,000 EGP.
+4. The maximum loan repayment period is 60 months.
+5. Applicants with a credit score below 600 are automatically rejected.
+6. Applicants with a credit score between 600 and 699 require manual review.
+7. Applicants with a credit score of 700 or above are eligible for automatic approval only when all other eligibility conditions are satisfied.
+8. Every application must be associated with one customer.
+9. Applications can have the following statuses: Draft, Submitted, Under Review, Approved and Rejected.
+10. Approved applications cannot be modified.
+11. Rejected applicants must receive a rejection notification.
+
+# DOMAIN 3: HEALTHCARE
+
+### US-05: Doctor Appointment Scheduling
+
+User Story:
+
+As a patient, I want to book medical appointments based on doctor availability and consultation type so I can receive healthcare at a suitable time.
+
+Acceptance Criteria:
+
+1. Each doctor has a unique ID, name, speciality and consultation fee.
+2. Doctors may work at multiple clinics.
+3. Each clinic maintains a schedule of available appointment slots for its doctors.
+4. Patients can select either Online or In-Person consultation.
+5. Online consultations cost 300 EGP.
+6. In-Person consultations cost 500 EGP.
+7. Appointments can be booked between 1 and 30 days in advance.
+8. A doctor cannot have two confirmed appointments for the same time slot.
+9. Patients cannot book appointments in the past.
+10. Appointments can have the following statuses: Pending, Confirmed, Cancelled and Completed.
+11. Successful payment changes a Pending appointment to Confirmed.
+12. Failed payment leaves the appointment in Pending status.
+13. Completed appointments cannot be cancelled.
+
+### US-06: Prescription and Medication Management
+
+User Story:
+
+As a doctor, I want to create electronic prescriptions for patients so I can manage their prescribed medications accurately.
+
+Acceptance Criteria:
+
+1. Each prescription must be associated with one patient and one prescribing doctor.
+2. A prescription may contain multiple medications.
+3. Each medication entry must specify dosage, frequency and duration.
+4. The prescribed duration must be between 1 and 90 days.
+5. A medication dosage cannot be zero or negative.
+6. Doctors cannot prescribe medications marked as unavailable in the medication catalogue.
+7. Prescriptions can have Draft, Issued, Dispensed and Cancelled statuses.
+8. Only Draft prescriptions can be modified.
+9. Issued prescriptions cannot be deleted.
+10. The system must record the prescribing doctor's ID and prescription creation date.
+
+# DOMAIN 4: TELECOMMUNICATIONS
+
+### US-07: Mobile Bundle Subscription
+
+User Story:
+
+As a telecom customer, I want to subscribe to mobile bundles based on my balance and subscription type so I can choose suitable communication services.
+
+Acceptance Criteria:
+
+1. Each customer can have multiple mobile numbers.
+2. Each mobile number belongs to one customer.
+3. Mobile subscriptions are classified as Prepaid or Postpaid.
+4. Available internet bundles are:
+   - Basic: 5 GB for 100 EGP.
+   - Standard: 15 GB for 200 EGP.
+   - Premium: 30 GB for 350 EGP.
+5. Prepaid customers must have sufficient balance before activating a bundle.
+6. Postpaid customers may activate bundles when their account is Active.
+7. Suspended accounts cannot activate new bundles.
+8. Each bundle remains active for 30 days from activation.
+9. A successful activation generates a subscription reference.
+10. The system sends a notification when 80%, 95% or 100% of the bundle is consumed.
+11. Each usage threshold notification is sent only once per subscription cycle.
+
+### US-08: Mobile Number Ownership Transfer
+
+User Story:
+
+As a telecom customer, I want to transfer ownership of my mobile number to another customer so I can change the registered account holder.
+
+Acceptance Criteria:
+
+1. Ownership transfers require approval from both the current owner and the new owner.
+2. The mobile number must have Active status.
+3. The current owner must have no outstanding unpaid bills.
+4. The new owner must have a verified National ID.
+5. The system must reject transfers when either party declines.
+6. Transfer requests can have Pending, Approved, Rejected and Completed statuses.
+7. Approved transfers must update the registered owner of the mobile number.
+8. Completed transfers cannot be reversed through the same request.
+9. Every ownership transfer must record the previous owner, new owner and completion date.
+
+# DOMAIN 5: TRAVEL AND TOURISM
+
+### US-09: Flight Reservation with Passenger Categories
+
+User Story:
+
+As a traveller, I want to book flight tickets for different passenger categories so I can arrange travel for my family.
+
+Acceptance Criteria:
+
+1. Passengers are classified as Adult, Child or Infant.
+2. Adults are aged 12 years or older.
+3. Children are aged between 2 and 11 years.
+4. Infants are younger than 2 years.
+5. Each booking must contain at least one adult.
+6. Each adult may accompany a maximum of one infant.
+7. A booking can contain a maximum of 9 passengers.
+8. Child tickets cost 75% of the adult ticket price.
+9. Infant tickets cost 10% of the adult ticket price.
+10. The system calculates the total booking price based on passenger categories.
+11. Bookings cannot exceed the number of available seats.
+12. Confirmed bookings receive a unique reservation reference.
+
+### US-10: Hotel Cancellation and Refund
+
+User Story:
+
+As a guest, I want to cancel my hotel reservation and receive the applicable refund so I can manage changes to my travel plans.
+
+Acceptance Criteria:
+
+1. Each reservation is associated with one guest and one hotel room.
+2. Reservation statuses include Pending, Confirmed, Cancelled and Completed.
+3. Cancellation at least 72 hours before check-in provides a 100% refund.
+4. Cancellation between 24 hours and less than 72 hours before check-in provides a 50% refund.
+5. Cancellation less than 24 hours before check-in provides no refund.
+6. Only Confirmed reservations are eligible for cancellation.
+7. Completed reservations cannot be cancelled.
+8. The refund amount must be calculated based on the original booking amount.
+9. Successful cancellation changes the reservation status to Cancelled.
+10. A cancelled reservation cannot be cancelled again.
+
+# DOMAIN 6: EVENT MANAGEMENT
+
+### US-11: Multi-Tier Event Ticket Booking
+
+User Story:
+
+As an event attendee, I want to reserve tickets from different seating categories so I can select an option based on my budget.
+
+Acceptance Criteria:
+
+1. Events may offer Standard, Premium and VIP ticket categories.
+2. Standard tickets cost 300 EGP.
+3. Premium tickets cost 600 EGP.
+4. VIP tickets cost 1,000 EGP.
+5. Each ticket category has a separate available quantity.
+6. Customers can purchase between 1 and 10 tickets per booking.
+7. A booking can contain only one ticket category.
+8. Customers cannot reserve more tickets than the available quantity.
+9. The total price equals the selected ticket price multiplied by the ticket quantity.
+10. Successful payment changes the booking status from Pending to Confirmed.
+11. Failed payment must not reduce the available ticket quantity permanently.
+12. Each confirmed booking receives a unique booking reference.
+
+### US-12: Event Cancellation and Refund
+
+User Story:
+
+As an event organiser, I want to cancel scheduled events and automatically process eligible refunds so I can handle unexpected event changes.
+
+Acceptance Criteria:
+
+1. Only events with Scheduled status can be cancelled.
+2. Completed events cannot be cancelled.
+3. Cancellation must record the organiser ID, reason and timestamp.
+4. All confirmed bookings associated with the cancelled event become eligible for a full refund.
+5. Refund amounts must equal the original ticket payment amounts.
+6. Refund processing must not occur more than once per booking.
+7. Customers must receive cancellation notifications.
+8. The event status changes to Cancelled after successful cancellation.
+9. Cancelled events cannot accept new reservations.
+
+# DOMAIN 7: GOVERNMENT SERVICES
+
+### US-13: National ID Renewal Eligibility
+
+User Story:
+
+As a citizen, I want to renew my National ID online so I can maintain a valid identity document.
+
+Acceptance Criteria:
+
+1. Each citizen must provide a unique 14-digit National ID number.
+2. Renewal is permitted within 90 days before document expiry.
+3. Expired documents are also eligible for renewal.
+4. Documents expiring in more than 90 days are not eligible.
+5. Citizens must upload a recent photograph and proof of address.
+6. Supported file formats are PDF, JPG and PNG.
+7. Each uploaded document must not exceed 5 MB.
+8. Applications with missing mandatory documents cannot be submitted.
+9. The renewal fee is 200 EGP.
+10. Applications may have Draft, Submitted, Under Review, Approved and Rejected statuses.
+11. Approved applications cannot be modified.
+12. Each submitted application receives a unique application reference.
+
+### US-14: Driving Licence Renewal
+
+User Story:
+
+As a driver, I want to renew my driving licence online after verifying eligibility and paying the required fees so I can continue driving legally.
+
+Acceptance Criteria:
+
+1. Applicants must be at least 18 years old.
+2. Renewal is permitted within 60 days before licence expiry or after expiry.
+3. Drivers with outstanding traffic fines cannot complete renewal.
+4. Applicants must provide a valid National ID.
+5. Applicants must upload a medical certificate issued within the previous 90 days.
+6. The renewal fee is 500 EGP.
+7. A payment failure must not change the application to Approved.
+8. Applications with missing required documents must remain in Draft status.
+9. Each renewal application must be associated with one driving licence.
+10. Successfully submitted applications receive a unique reference number.
+
+# DOMAIN 8: AUTOMOTIVE SYSTEMS
+
+### US-15: Cruise Control Activation and Adjustment
+
+User Story:
+
+As a driver, I want to activate cruise control and adjust the selected speed so I can maintain a comfortable driving speed.
+
+Acceptance Criteria:
+
+1. Cruise control can be activated when vehicle speed is between 40 and 160 km/h.
+2. The selected speed must be between 40 and 160 km/h.
+3. Pressing the (+) button increases the selected speed by 5 km/h.
+4. Pressing the (-) button decreases the selected speed by 5 km/h.
+5. Speed adjustments exceeding the maximum limit are rejected.
+6. Speed adjustments below the minimum limit are rejected.
+7. Pressing the brake pedal changes cruise control from Active to Standby.
+8. Pressing Resume restores the previously selected speed when the current vehicle speed is within the activation range.
+9. Cruise control cannot be activated when a critical system fault is detected.
+10. The dashboard displays the selected speed and current cruise control status.
+
+### US-16: Speed Limiter Control
+
+User Story:
+
+As a driver, I want to configure a maximum speed limit so I can avoid unintentionally exceeding my preferred driving speed.
+
+Acceptance Criteria:
+
+1. The configurable speed range is between 30 and 180 km/h.
+2. Speed adjustments occur in increments of 5 km/h.
+3. The selected speed limit is displayed on the dashboard.
+4. During normal operation, the system restricts acceleration beyond the selected limit.
+5. Pressing the accelerator fully temporarily overrides the restriction.
+6. Releasing the accelerator reactivates the selected limit once vehicle speed falls below that limit.
+7. Deactivating the limiter removes the selected speed restriction.
+8. The system must not automatically accelerate the vehicle when the selected limit increases.
+9. When the selected limit is reduced below the current vehicle speed, the system must not apply sudden automatic braking.
+10. The system displays a warning when the vehicle exceeds the selected speed limit.
+
+# DOMAIN 9: EDUCATION
+
+### US-17: Course Registration Eligibility
+
+User Story:
+
+As a student, I want to register for university courses based on prerequisites and available capacity so I can build my academic schedule.
+
+Acceptance Criteria:
+
+1. Each course has a unique course code, title, credit hours and maximum capacity.
+2. Each student has a unique student ID and academic status.
+3. Students with Suspended status cannot register for courses.
+4. Each course has a maximum capacity of 30 students.
+5. Students cannot register for courses that have reached maximum capacity.
+6. Students must complete all mandatory prerequisites before registration.
+7. Students cannot register for the same course more than once during the same semester.
+8. Students may register for a maximum of 18 credit hours per semester.
+9. Students with a GPA below 2.0 may register for a maximum of 12 credit hours.
+10. Successful registration updates the course's available capacity.
+11. Each registration must be associated with one student, one course and one semester.
+
+### US-18: Online Examination Submission
+
+User Story:
+
+As a student, I want to complete and submit an online examination so I can receive an accurate assessment of my knowledge.
+
+Acceptance Criteria:
+
+1. Each examination contains 40 multiple-choice questions.
+2. Each question has four answer options and exactly one correct answer.
+3. The examination duration is 60 minutes.
+4. Students may modify answers before submission.
+5. Students cannot modify answers after submission.
+6. The system automatically submits the examination when the timer reaches zero.
+7. Each correct answer awards 2.5 marks.
+8. Incorrect and unanswered questions award zero marks.
+9. The maximum examination score is 100 marks.
+10. Examination attempts can have Not Started, In Progress, Submitted and Graded statuses.
+11. Each student is allowed one attempt per examination.
+12. Submitted attempts cannot return to In Progress status.
+
+# DOMAIN 10: LOGISTICS AND DELIVERY
+
+### US-19: Parcel Delivery Cost Calculation
+
+User Story:
+
+As a customer, I want to calculate delivery fees based on parcel weight, destination and delivery type so I can choose an affordable delivery service.
+
+Acceptance Criteria:
+
+1. Parcel weight must be between 0.5 and 30 kg.
+2. Delivery types include Standard and Express.
+3. Standard delivery has a base fee of 50 EGP.
+4. Express delivery has a base fee of 100 EGP.
+5. Standard delivery costs an additional 10 EGP per kilogram.
+6. Express delivery costs an additional 20 EGP per kilogram.
+7. Remote destinations incur an additional 15% surcharge on the delivery fee.
+8. The surcharge is applied after calculating the base fee and weight-based fee.
+9. Parcels exceeding 30 kg are rejected.
+10. Negative and zero parcel weights are rejected.
+11. The system displays the calculated amount before booking confirmation.
+12. Each confirmed delivery booking generates a unique tracking number.
+
+### US-20: Parcel Tracking and Delivery Status
+
+User Story:
+
+As a customer, I want to track my parcel through different delivery stages so I can monitor its progress and expected arrival.
+
+Acceptance Criteria:
+
+1. Each parcel must have a unique 12-character alphanumeric tracking number.
+2. Parcels can have the following statuses:
+   - Created
+   - Picked Up
+   - In Transit
+   - Out for Delivery
+   - Delivered
+   - Cancelled
+3. The permitted normal delivery sequence is Created, Picked Up, In Transit, Out for Delivery, Delivered.
+4. Parcels can be cancelled only when their status is Created or Picked Up.
+5. Delivered parcels cannot return to previous delivery statuses.
+6. Cancelled parcels cannot transition to another status.
+7. Each status update records a timestamp and responsible delivery agent.
+8. Customers receive notifications when parcels become Out for Delivery or Delivered.
+9. Invalid tracking numbers must display an error message.
+10. The system displays the latest recorded delivery status when a valid tracking number is provided.

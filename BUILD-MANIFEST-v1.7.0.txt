@@ -1,0 +1,6 @@
+QUEST – TestPRO v1.7.0
+Base: v1.6.1
+Scope: Set 8 cross-tool parser regression; typed semantic domains; EP editor seeding; categorical/Boolean EP review; R2Q EP/BVA/Domain recommendations; CRUD acceptance-criterion function/entity candidate extraction.
+Validation: 23 regression scripts passed; 35 inline scripts syntax-checked; 13 HTML pages; no broken local references; Back-to-Top presence checked on all 13 pages; ZIP integrity checked.
+Limitations: No full interactive browser acceptance; conditional overlapping domains remain review-only; generated precision is provisional where not specified.
+No GitHub commit, merge, or deployment.

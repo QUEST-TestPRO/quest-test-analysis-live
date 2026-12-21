@@ -1,0 +1,14 @@
+QUEST – TestPRO Intelligence v1.5.0
+Baseline: v1.4.0
+Scope: Multi-domain EP/BVA/Domain analysis mode and parser refinement.
+Architecture: Offline-first, deterministic, explainable; no external AI/API dependency.
+Changes:
+- Added Single-domain and Multi-domain analysis mode controls to Black Box Techniques Lab.
+- Added a multi-domain overview with per-domain units, precision, range counts and validation status.
+- Canonicalised withdrawal minimum and per-transaction maximum into one input domain; daily cumulative limit remains a separate domain.
+- Added merging of repeated lower/upper constraints for the same canonical dimension.
+- Extended shared requirement intelligence to extract scoped numeric dimensions and preserve source evidence.
+- Extended CRUD business-function candidates for withdrawal limits, increments and available-balance validation.
+- Added withdrawal multi-domain regression fixture.
+Validation: Node syntax checks and all bundled JS regression scripts passed. Interactive browser acceptance testing of the new mode remains for user validation.
+No GitHub commit, merge or deployment performed.

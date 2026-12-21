@@ -1,0 +1,13 @@
+const assert = require('assert');
+const engine = require('../shared/r2q-engine.js');
+const us06 = `US-06: Event Reservation with Multiple Ticket Tiers\n\nAs a user, I want to select and book tickets from different tiers (VIP: 1,000 EGP, Premium: 600 EGP, and Standard: 300 EGP), each offering different benefits, so that I can choose the option that best suits my preferences and budget.\n\n### Acceptance Criteria\n\nAC-01: Display Ticket Tiers\n- The system shall display VIP, Premium and Standard tiers.\n- Each tier shall display benefits and remaining availability.\n\nAC-02: Select Ticket Tier\n- The user shall select one tier per booking.\n- Sold-out tiers cannot be selected.\n\nAC-03: Select Ticket Quantity\n- Minimum quantity is 1.\n- Maximum quantity is 10.\n\nAC-04: Calculate Total Price\n- Total equals ticket price multiplied by quantity.\n\nAC-05: Confirm Reservation\n- The system generates a unique booking reference.`;
+const one = engine.analyze(us06);
+assert.equal(one.summary.totalStories, 1, 'US-06 and its acceptance criteria must remain one story');
+assert.equal(one.stories[0].source, us06);
+assert.equal(one.stories[0].actor, 'user');
+assert.match(one.stories[0].goal, /select and book tickets/i);
+const two = engine.analyze(`As a customer, I want to view my orders so that I can track purchases.\n\nAs a customer, I want to cancel an order so that I can correct a mistake.`);
+assert.equal(two.summary.totalStories, 2, 'Two separately marked stories must remain two stories');
+console.log('PASS: US-06 with five acceptance-criteria sections is one story.');
+console.log('PASS: Two separately marked user stories are detected as two stories.');
+console.log(JSON.stringify({totalStories:one.summary.totalStories,actor:one.stories[0].actor,goal:one.stories[0].goal,acceptanceCriteriaPreserved:one.stories[0].source.includes('AC-05')},null,2));

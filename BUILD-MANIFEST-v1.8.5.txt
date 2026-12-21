@@ -1,0 +1,34 @@
+QUEST – TestPRO Combined v1.8.5
+EP/BVA/Domain Testing Classification Parser Candidate
+
+Base: QUEST Combined v1.8.4 + EP/BVA baseline.
+Scope: Focused enhancement to the EP/BVA/Domain Testing parser in
+ tools/black-box-techniques-lab.html.
+
+Enhancements:
+- Recognises multi-rule classification requirements over a shared attribute.
+- Supports natural-language age expressions including younger than, under,
+  below, older than, over, above, aged X to Y, and between X and Y.
+- Extracts category/rejection outcomes and associates them with their ranges.
+- Represents explicitly rejected ranges as Invalid EP partitions.
+- Preserves eligible categories as Valid partitions for BVA generation.
+- Avoids generating a spurious below-zero partition when the explicit domain
+  starts at zero.
+- Records the whole-years assumption when no finer age precision is specified.
+
+Preservation:
+- v1.8.4 source ZIP remains unchanged.
+- Shared semantic engine, R2Q engine, CRUD parser and recovered EP/BVA baseline
+  files are carried forward unchanged except for the EP/BVA tool page and the
+  addition of its focused regression test and release documentation.
+- No production repository or deployment changes were made.
+
+Validation:
+- 31/31 Node regression test files passed (30 carried-forward + 1 new).
+- EP classification regression covers five rules, exact outcomes, invalid and
+  valid partitions, no gaps/overlaps, BVA generation, Domain Testing generation,
+  and alternate natural-language forms.
+- Inline JavaScript syntax: 2/2 blocks passed.
+- ZIP integrity and local-reference checks performed at packaging time.
+
+Status: Candidate build; browser acceptance and production deployment pending.

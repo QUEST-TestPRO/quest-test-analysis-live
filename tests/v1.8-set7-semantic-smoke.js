@@ -1,0 +1,10 @@
+'use strict';
+const assert=require('node:assert/strict');const fs=require('node:fs');
+require('../shared/quest-intelligence.js');require('../shared/quest-semantic-engine.js');const R=require('../shared/r2q-engine.js');
+const raw=fs.readFileSync(require('node:path').join(__dirname,'fixtures/SET7-100-Stories-25-Domains.txt'),'utf8');const report=R.analyze(raw);
+assert.equal(report.stories.length,100);
+assert.equal(report.stories.filter(s=>s.semanticModel.entities.length>0).length,100,'entity candidates retained for every story');
+const covered=report.stories.filter(s=>s.semanticModel.domains.some(d=>d.type!=='entity-catalogue')).length;
+assert.ok(covered>=65,`expected at least 65 stories with typed domain candidates, got ${covered}`);
+for(const [id,name] of [['US-143','Discount percentage'],['US-155','Internet speed'],['US-166','Deposit amount'],['US-170','Overtime rate'],['US-176','Commission percentage'],['US-221','Login attempt count']])assert.ok(report.stories.find(s=>s.id===id).semanticModel.domains.some(d=>d.name===name),`${id} should identify ${name}`);
+console.log(`PASS: Set 7 smoke: 100/100 stories segmented; 100/100 entity candidates; ${covered}/100 stories with typed domain candidates.`);

@@ -1,0 +1,13 @@
+'use strict';
+const assert=require('node:assert/strict');
+require('../shared/quest-intelligence.js');
+require('../shared/quest-semantic-engine.js');
+const R2Q=require('../shared/r2q-engine.js');
+const story='As a driver, I want the system to monitor speed so I can be alerted when limits are exceeded.\nAcceptance Criteria:\n1. If speed is 50 or less, no action is taken.\n2. If speed is greater than 50 and up to 55, show a warning.\n3. If speed is greater than 55 and up to 60, issue a fine.\n4. If speed is greater than 60, suspend the licence.';
+const r=R2Q.analyze(story);
+assert.ok(r.stories[0].semanticModel,'R2Q story should include shared semantic model');
+assert.ok(r.stories[0].semanticModel.domains.some(d=>d.name==='Speed'),'R2Q semantic model should include Speed');
+const crud=global.QUEST_INTELLIGENCE.parseCrudStories(story);
+assert.ok(crud.semanticModel,'CRUD analysis should include shared semantic model');
+assert.ok(crud.semanticModel.domains.some(d=>d.name==='Speed'),'CRUD semantic model should include Speed');
+console.log('PASS: R2Q and CRUD consume the shared semantic interpretation model.');

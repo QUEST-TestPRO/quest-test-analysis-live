@@ -1,0 +1,6 @@
+QUEST – TestPRO Intelligence Suite v1.8.0
+Base: v1.7.0 Set 8 Cross-Tool Parser Upgrade
+Scope: Shared semantic interpretation engine; data type and attribute candidates; constraints, units, boundaries, categorical/composite values, dependent relationships; R2Q and CRUD integration; Black Box semantic review and categorical EP candidates; CRUD semantic-panel clear/reset.
+Validation: 27/27 Node regression scripts; 8/8 semantic challenge examples; Set 8 typed domains 15/15; Set 7 stories 100/100 and typed domain candidates 69/100; 35 inline scripts syntax-checked; 13 HTML pages; 0 broken local references; ZIP integrity verified.
+Limitations: Deterministic heuristic engine; confidence is not calibrated; Set 7 typed-domain coverage is incomplete; complex nested and cross-story dependencies require tester review; no full interactive browser acceptance or visual regression completed.
+No GitHub commit, merge, deployment or remote hosting change.

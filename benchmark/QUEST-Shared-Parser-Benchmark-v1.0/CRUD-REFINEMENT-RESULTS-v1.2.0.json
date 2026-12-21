@@ -1,0 +1,74 @@
+{
+  "domains": {
+    "telecom": {
+      "stories": 20,
+      "operations": 20,
+      "entityCandidates": 20,
+      "crudFunctionStories": 3
+    },
+    "banking": {
+      "stories": 20,
+      "operations": 20,
+      "entityCandidates": 20,
+      "crudFunctionStories": 3
+    },
+    "healthcare": {
+      "stories": 20,
+      "operations": 20,
+      "entityCandidates": 20,
+      "crudFunctionStories": 5
+    },
+    "e-commerce": {
+      "stories": 20,
+      "operations": 20,
+      "entityCandidates": 20,
+      "crudFunctionStories": 4
+    },
+    "software-testing": {
+      "stories": 20,
+      "operations": 20,
+      "entityCandidates": 20,
+      "crudFunctionStories": 4
+    }
+  },
+  "totals": {
+    "stories": 100,
+    "storiesWithBusinessOperation": 100,
+    "storiesWithEntityCandidates": 100,
+    "storiesWithExplicitCrudFunctions": 19,
+    "acceptanceCriteriaCaptured": 312,
+    "candidateBusinessRules": 156
+  },
+  "examples": {
+    "BNK-02": {
+      "operation": [
+        "Transfer Money"
+      ],
+      "entities": [
+        "Transaction Reference",
+        "Daily Transfer Limit",
+        "Available Balance",
+        "Transaction Pin",
+        "Transfer Amount",
+        "Bank Account",
+        "Transaction"
+      ],
+      "crudMappings": [],
+      "acceptanceCriteria": 6,
+      "businessRules": 6
+    },
+    "ECM-02": {
+      "operation": [
+        "Apply Coupon"
+      ],
+      "entities": [
+        "Discount",
+        "Coupon",
+        "Order"
+      ],
+      "crudMappings": [],
+      "acceptanceCriteria": 6,
+      "businessRules": 6
+    }
+  }
+}

@@ -1,0 +1,25 @@
+QUEST – TestPRO Intelligence Suite v1.8.2
+Base: v1.8.1 Semantic Parser Correction
+Purpose: Correct cross-tool semantic handoff, EP/BVA boundary ownership and decision-table candidate generation.
+
+Changes:
+- Shared semantic engine version advanced to 1.8.2.
+- EP rules preserve original semantic bounds and inclusivity while normalising strict endpoints to the selected discrete step.
+- EP partition calculation now honours semantic valid/invalid flags.
+- BVA ownership regression covers exact and adjacent speed and temperature values.
+- Measurement and temporal precision defaults are explicitly marked provisional.
+- Composite-discrete domains are visible in the EP categorical review panel.
+- Dependent numeric bounds are review-only until their parent value is known.
+- Shared semantic model now provides decision-table candidates for complete condition/outcome bands.
+- Decision Table tool imports reviewed candidate conditions/actions from the shared engine.
+- Incomplete outcome mappings are blocked rather than guessed.
+- R2Q and CRUD integration retained.
+
+Validation:
+- 29/29 Node regression scripts passed.
+- 8/8 exact-wording semantic acceptance examples retained.
+- Actual EP range validation, partition building and BVA ownership functions exercised by new regression test.
+- 35 inline scripts syntax-checked; 0 syntax errors.
+- Interactive browser acceptance remains pending; see V1.8.2-VALIDATION-REPORT.md.
+
+No GitHub commit, merge, deployment or remote hosting change was made.

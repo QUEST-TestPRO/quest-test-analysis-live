@@ -1,0 +1,12 @@
+QUEST-TestPRO Combined Recovery v1.8.4 + EP/BVA Baseline
+
+Base package: QUEST-TestPRO Combined Recovery v1.8.3 + EP/BVA Baseline
+EP/BVA lane: recovered v0.1.0 baseline; isolated shared dependencies
+R2Q/CRUD parser: semantic engine v1.8.4; R2Q engine and shared intelligence retained
+Additions: banking transfer-scope extraction; telecom data bundle/expiry extraction; cross-tool regression
+Regression scripts: 30 active Node scripts
+HTML pages: 13
+Inline JavaScript syntax: 34 checked, 0 errors
+Local references: 0 missing
+Browser acceptance: pending
+Production deployment: not performed

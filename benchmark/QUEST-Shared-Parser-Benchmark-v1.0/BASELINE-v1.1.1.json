@@ -1,0 +1,3181 @@
+{
+  "summary": {
+    "benchmark": "QUEST Shared Parser Benchmark",
+    "version": "1.0",
+    "storyCount": 100,
+    "parserVersions": {
+      "r2q": "QUEST R2Q Intelligence Engine v1.1.0",
+      "sharedIntelligence": "1.0.0"
+    },
+    "domainCounts": {
+      "telecom": 20,
+      "banking": 20,
+      "healthcare": 20,
+      "e-commerce": 20,
+      "software-testing": 20
+    },
+    "r2q": {
+      "storiesParsed": 100,
+      "actorRecognised": 100,
+      "goalRecognised": 100,
+      "acceptanceCriteriaRecognised": 100
+    },
+    "crud": {
+      "storiesParsed": 100,
+      "storiesWithEntities": 45,
+      "storiesWithFunctions": 36,
+      "storiesWithBusinessOperations": 1
+    },
+    "blackBox": {
+      "storiesWithNumericConditions": 16,
+      "storiesWithDimensions": 0,
+      "storiesWithFindings": 15
+    },
+    "note": "Baseline execution only. These counts describe parser outputs and are not precision/recall scores. Gold-standard scoring requires independent matching rules and human adjudication."
+  },
+  "results": [
+    {
+      "id": "TEL-01",
+      "domain": "telecom",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "subscriber",
+        "goal": "view my remaining data balance",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Remaining data balance"
+        ],
+        "functions": [
+          "View Remaining data balance"
+        ],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "TEL-02",
+      "domain": "telecom",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "prepaid customer",
+        "goal": "recharge my prepaid mobile line",
+        "acceptanceCriteria": 4,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 2
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Balance"
+        ],
+        "functions": [
+          "Change Balance"
+        ],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 1,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "TEL-03",
+      "domain": "telecom",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "subscriber",
+        "goal": "change my mobile subscription plan",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Mobile subscription plan"
+        ],
+        "functions": [
+          "Change Mobile subscription plan"
+        ],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 1
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "TEL-04",
+      "domain": "telecom",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "subscriber",
+        "goal": "activate international roaming",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 1
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 1,
+        "hasOutcome": false,
+        "findings": [
+          "incomplete-rule",
+          "missing-outcome"
+        ]
+      }
+    },
+    {
+      "id": "TEL-05",
+      "domain": "telecom",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "subscriber",
+        "goal": "purchase an additional data package",
+        "acceptanceCriteria": 4,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "TEL-06",
+      "domain": "telecom",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "subscriber",
+        "goal": "suspend my SIM card",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 1,
+        "hasOutcome": false,
+        "findings": [
+          "incomplete-rule",
+          "missing-outcome"
+        ]
+      }
+    },
+    {
+      "id": "TEL-07",
+      "domain": "telecom",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "subscriber",
+        "goal": "replace my damaged SIM card",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 1,
+        "hasOutcome": false,
+        "findings": [
+          "incomplete-rule",
+          "missing-outcome"
+        ]
+      }
+    },
+    {
+      "id": "TEL-08",
+      "domain": "telecom",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "subscriber",
+        "goal": "view my call usage history",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Call usage history"
+        ],
+        "functions": [
+          "View Call usage history"
+        ],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "TEL-09",
+      "domain": "telecom",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "subscriber",
+        "goal": "set a monthly data usage alert",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing",
+          "Boundary Value Analysis (BVA)"
+        ],
+        "gaps": 2
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 1,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 1,
+        "dimensions": 0,
+        "conditionCount": 1,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "TEL-10",
+      "domain": "telecom",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "subscriber",
+        "goal": "transfer my mobile credit to another subscriber",
+        "acceptanceCriteria": 4,
+        "techniques": [
+          "Use Case Testing",
+          "Boundary Value Analysis (BVA)"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 2,
+        "dimensions": 0,
+        "conditionCount": 1,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "TEL-11",
+      "domain": "telecom",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "subscriber",
+        "goal": "update my registered contact email",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Registered contact email"
+        ],
+        "functions": [
+          "Update Registered contact email"
+        ],
+        "businessOperations": [],
+        "businessRules": 1,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "TEL-12",
+      "domain": "telecom",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "subscriber",
+        "goal": "report a network coverage problem",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "TEL-13",
+      "domain": "telecom",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "subscriber",
+        "goal": "activate an eSIM on my device",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 2
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 1,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "TEL-14",
+      "domain": "telecom",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "subscriber",
+        "goal": "renew my monthly data package automatically",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 3,
+        "hasOutcome": false,
+        "findings": [
+          "incomplete-rule",
+          "missing-outcome",
+          "logic-review"
+        ]
+      }
+    },
+    {
+      "id": "TEL-15",
+      "domain": "telecom",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "subscriber",
+        "goal": "block premium-rate calls",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 1
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "TEL-16",
+      "domain": "telecom",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "subscriber",
+        "goal": "subscribe to a roaming data pass",
+        "acceptanceCriteria": 4,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "TEL-17",
+      "domain": "telecom",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "subscriber",
+        "goal": "check whether my number can be ported",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing",
+          "Boundary Value Analysis (BVA)"
+        ],
+        "gaps": 2
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Number can be ported"
+        ],
+        "functions": [
+          "Check Number can be ported"
+        ],
+        "businessOperations": [],
+        "businessRules": 1,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 1,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "TEL-18",
+      "domain": "telecom",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "subscriber",
+        "goal": "schedule a technician visit for a broadband fault",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 2
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 1,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "TEL-19",
+      "domain": "telecom",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "subscriber",
+        "goal": "change my broadband Wi-Fi password",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing",
+          "Boundary Value Analysis (BVA)"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Broadband Wi-Fi password"
+        ],
+        "functions": [
+          "Change Broadband Wi-Fi password"
+        ],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 1
+      },
+      "blackBox": {
+        "numericConditions": 1,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": true,
+        "findings": [
+          "ambiguity"
+        ]
+      }
+    },
+    {
+      "id": "TEL-20",
+      "domain": "telecom",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "subscriber",
+        "goal": "request a refund for a failed recharge",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 1
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "BNK-01",
+      "domain": "banking",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "bank customer",
+        "goal": "view my account balance",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 2
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Account balance",
+          "Balance"
+        ],
+        "functions": [
+          "View Account balance",
+          "View Balance"
+        ],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "BNK-02",
+      "domain": "banking",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "bank customer",
+        "goal": "transfer money between bank accounts",
+        "acceptanceCriteria": 6,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 1
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 2,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": true,
+        "findings": [
+          "ambiguity"
+        ]
+      }
+    },
+    {
+      "id": "BNK-03",
+      "domain": "banking",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "bank customer",
+        "goal": "freeze my debit card",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 1
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 1,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "BNK-04",
+      "domain": "banking",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "bank customer",
+        "goal": "download my monthly account statement",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 1
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "BNK-05",
+      "domain": "banking",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "bank customer",
+        "goal": "pay my credit card bill",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 1,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "BNK-06",
+      "domain": "banking",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "bank customer",
+        "goal": "open a fixed deposit account",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Fixed deposit account"
+        ],
+        "functions": [
+          "Open Fixed deposit account"
+        ],
+        "businessOperations": [],
+        "businessRules": 1,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "BNK-07",
+      "domain": "banking",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "bank customer",
+        "goal": "update my mailing address",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Mailing address",
+          "Date"
+        ],
+        "functions": [
+          "Update Mailing address",
+          "Change Date"
+        ],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "BNK-08",
+      "domain": "banking",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "bank customer",
+        "goal": "deposit a cheque using my mobile app",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing",
+          "Boundary Value Analysis (BVA)"
+        ],
+        "gaps": 2
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "BNK-09",
+      "domain": "banking",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "bank customer",
+        "goal": "set a daily card spending limit",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing",
+          "Boundary Value Analysis (BVA)"
+        ],
+        "gaps": 2
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Requires transaction PIN confirmation"
+        ],
+        "functions": [
+          "Change Requires transaction PIN confirmation"
+        ],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 1,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "BNK-10",
+      "domain": "banking",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "bank customer",
+        "goal": "add a beneficiary for transfers",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Beneficiary for transfer",
+          "Beneficiary"
+        ],
+        "functions": [
+          "Add Beneficiary for transfer",
+          "Add Beneficiary"
+        ],
+        "businessOperations": [],
+        "businessRules": 1,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "BNK-11",
+      "domain": "banking",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "bank customer",
+        "goal": "dispute a card transaction",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "BNK-12",
+      "domain": "banking",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "bank customer",
+        "goal": "request a replacement debit card",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 2
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 1,
+        "hasOutcome": false,
+        "findings": [
+          "incomplete-rule",
+          "missing-outcome"
+        ]
+      }
+    },
+    {
+      "id": "BNK-13",
+      "domain": "banking",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "bank customer",
+        "goal": "schedule a standing order",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Order"
+        ],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 1,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "BNK-14",
+      "domain": "banking",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "bank customer",
+        "goal": "redeem my loyalty points for a voucher",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 1,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "BNK-15",
+      "domain": "banking",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "bank customer",
+        "goal": "request a personal loan",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing",
+          "Boundary Value Analysis (BVA)"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 2,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "BNK-16",
+      "domain": "banking",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "bank customer",
+        "goal": "enable transaction notifications",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "BNK-17",
+      "domain": "banking",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "bank customer",
+        "goal": "withdraw cash without my physical card",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 2
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 1,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": [
+          "ambiguity"
+        ]
+      }
+    },
+    {
+      "id": "BNK-18",
+      "domain": "banking",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "bank customer",
+        "goal": "close my savings account",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 2
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "BNK-19",
+      "domain": "banking",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "bank customer",
+        "goal": "exchange currency in my account",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing",
+          "Boundary Value Analysis (BVA)"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 1,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "BNK-20",
+      "domain": "banking",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "bank customer",
+        "goal": "temporarily increase my card limit",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "HLC-01",
+      "domain": "healthcare",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "patient",
+        "goal": "book an appointment with a doctor",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Appointment"
+        ],
+        "functions": [
+          "Book Appointment"
+        ],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "HLC-02",
+      "domain": "healthcare",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "patient",
+        "goal": "view my medical record",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 2
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Medical record"
+        ],
+        "functions": [
+          "View Medical record"
+        ],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "HLC-03",
+      "domain": "healthcare",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "patient",
+        "goal": "request a prescription renewal",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 1
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 1,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 1,
+        "hasOutcome": false,
+        "findings": [
+          "incomplete-rule",
+          "missing-outcome"
+        ]
+      }
+    },
+    {
+      "id": "HLC-04",
+      "domain": "healthcare",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "patient",
+        "goal": "pay my clinic invoice online",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "HLC-05",
+      "domain": "healthcare",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "patient",
+        "goal": "cancel an upcoming appointment",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 2
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "HLC-06",
+      "domain": "healthcare",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "patient",
+        "goal": "update my allergy information",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Allergy",
+          "Is attributed"
+        ],
+        "functions": [
+          "Update Allergy",
+          "Update Is attributed"
+        ],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "HLC-07",
+      "domain": "healthcare",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "nurse",
+        "goal": "record a patient observation",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 1,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "HLC-08",
+      "domain": "healthcare",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "patient",
+        "goal": "register for a vaccination appointment",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing",
+          "Boundary Value Analysis (BVA)"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Vaccination appointment"
+        ],
+        "functions": [
+          "Register Vaccination appointment"
+        ],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 1,
+        "dimensions": 0,
+        "conditionCount": 1,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "HLC-09",
+      "domain": "healthcare",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "doctor",
+        "goal": "refer a patient to a specialist",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 2
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Referral"
+        ],
+        "functions": [
+          "Track Referral"
+        ],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "HLC-10",
+      "domain": "healthcare",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "patient",
+        "goal": "download my laboratory results",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 2
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "HLC-11",
+      "domain": "healthcare",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "lab technician",
+        "goal": "register a laboratory sample",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 1
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Laboratory sample"
+        ],
+        "functions": [
+          "Register Laboratory sample"
+        ],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "HLC-12",
+      "domain": "healthcare",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "patient",
+        "goal": "request a home healthcare visit",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing",
+          "Boundary Value Analysis (BVA)"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 1,
+        "dimensions": 0,
+        "conditionCount": 1,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "HLC-13",
+      "domain": "healthcare",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "pharmacist",
+        "goal": "dispense a prescription",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 1,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "HLC-14",
+      "domain": "healthcare",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "patient",
+        "goal": "join a virtual consultation",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 1,
+        "hasOutcome": false,
+        "findings": [
+          "incomplete-rule",
+          "missing-outcome"
+        ]
+      }
+    },
+    {
+      "id": "HLC-15",
+      "domain": "healthcare",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "patient",
+        "goal": "manage consent for sharing my medical data",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 1
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 1
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "HLC-16",
+      "domain": "healthcare",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "clinic administrator",
+        "goal": "register a new doctor",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 0
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "New doctor"
+        ],
+        "functions": [
+          "Register New doctor"
+        ],
+        "businessOperations": [],
+        "businessRules": 1,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "HLC-17",
+      "domain": "healthcare",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "patient",
+        "goal": "check in for my appointment",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "In for my appointment",
+          "-in opens 30 minute",
+          "-in closes 15 minute",
+          "-in is flagged"
+        ],
+        "functions": [
+          "Check In for my appointment",
+          "Check -in opens 30 minute",
+          "Check -in closes 15 minute",
+          "Check -in is flagged"
+        ],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "HLC-18",
+      "domain": "healthcare",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "doctor",
+        "goal": "issue a medical certificate",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 2
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "HLC-19",
+      "domain": "healthcare",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "patient",
+        "goal": "request an insurance pre-authorisation",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 0
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "HLC-20",
+      "domain": "healthcare",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "patient",
+        "goal": "rate my recent clinic visit",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing",
+          "Boundary Value Analysis (BVA)"
+        ],
+        "gaps": 2
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Rating per completed visit"
+        ],
+        "functions": [
+          "Submit Rating per completed visit"
+        ],
+        "businessOperations": [],
+        "businessRules": 1,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 1,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "ECM-01",
+      "domain": "e-commerce",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "online shopper",
+        "goal": "add a product to my shopping cart",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing",
+          "Boundary Value Analysis (BVA)"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Product"
+        ],
+        "functions": [
+          "Add Product"
+        ],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 1,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "ECM-02",
+      "domain": "e-commerce",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "online shopper",
+        "goal": "apply a discount coupon during checkout",
+        "acceptanceCriteria": 6,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 1
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Coupon",
+          "Order"
+        ],
+        "functions": [
+          "Apply Coupon"
+        ],
+        "businessOperations": [
+          "Apply Coupon"
+        ],
+        "businessRules": 6,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "ECM-03",
+      "domain": "e-commerce",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "online shopper",
+        "goal": "pay for my order using a bank card",
+        "acceptanceCriteria": 4,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 2
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Order"
+        ],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 2,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": true,
+        "findings": [
+          "ambiguity"
+        ]
+      }
+    },
+    {
+      "id": "ECM-04",
+      "domain": "e-commerce",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "online shopper",
+        "goal": "track my order delivery",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 2
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Order",
+          "Order delivery",
+          "Tracking"
+        ],
+        "functions": [
+          "Track Order delivery",
+          "View Tracking"
+        ],
+        "businessOperations": [],
+        "businessRules": 1,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 2,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "ECM-05",
+      "domain": "e-commerce",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "seller",
+        "goal": "create a product listing",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Product listing"
+        ],
+        "functions": [
+          "Create Product listing"
+        ],
+        "businessOperations": [],
+        "businessRules": 1,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "ECM-06",
+      "domain": "e-commerce",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "online shopper",
+        "goal": "return an item from my order",
+        "acceptanceCriteria": 4,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Order"
+        ],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "ECM-07",
+      "domain": "e-commerce",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "online shopper",
+        "goal": "save a product to my wishlist",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 2
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Saved product"
+        ],
+        "functions": [
+          "Remove Saved product"
+        ],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "ECM-08",
+      "domain": "e-commerce",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "online shopper",
+        "goal": "choose a delivery slot",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing",
+          "Boundary Value Analysis (BVA)"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Order"
+        ],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 1,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 1,
+        "dimensions": 0,
+        "conditionCount": 1,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "ECM-09",
+      "domain": "e-commerce",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "online shopper",
+        "goal": "compare products",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing",
+          "Boundary Value Analysis (BVA)"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 1,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "ECM-10",
+      "domain": "e-commerce",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "online shopper",
+        "goal": "subscribe to back-in-stock notifications",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 1
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 1,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 2,
+        "hasOutcome": false,
+        "findings": [
+          "incomplete-rule",
+          "missing-outcome",
+          "logic-review"
+        ]
+      }
+    },
+    {
+      "id": "ECM-11",
+      "domain": "e-commerce",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "online shopper",
+        "goal": "change the quantity of an item in my cart",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing",
+          "Boundary Value Analysis (BVA)"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Item in my cart"
+        ],
+        "functions": [
+          "Change Item in my cart"
+        ],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 1
+      },
+      "blackBox": {
+        "numericConditions": 1,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "ECM-12",
+      "domain": "e-commerce",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "online shopper",
+        "goal": "cancel my order",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Order"
+        ],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "ECM-13",
+      "domain": "e-commerce",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "seller",
+        "goal": "update my product price",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing",
+          "Boundary Value Analysis (BVA)"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Product price"
+        ],
+        "functions": [
+          "Update Product price"
+        ],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 1,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "ECM-14",
+      "domain": "e-commerce",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "online shopper",
+        "goal": "use a gift card at checkout",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 2
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Order"
+        ],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 1,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "ECM-15",
+      "domain": "e-commerce",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "seller",
+        "goal": "process a customer refund",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 2
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Order"
+        ],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "ECM-16",
+      "domain": "e-commerce",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "online shopper",
+        "goal": "filter products by price",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 1,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "ECM-17",
+      "domain": "e-commerce",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "online shopper",
+        "goal": "check out as a guest",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Order",
+          "Out as a guest"
+        ],
+        "functions": [
+          "Check Out as a guest"
+        ],
+        "businessOperations": [],
+        "businessRules": 3,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "ECM-18",
+      "domain": "e-commerce",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "seller",
+        "goal": "mark an order as dispatched",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Order"
+        ],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "ECM-19",
+      "domain": "e-commerce",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "online shopper",
+        "goal": "review a purchased product",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing",
+          "Boundary Value Analysis (BVA)"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 1,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 1,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "ECM-20",
+      "domain": "e-commerce",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "online shopper",
+        "goal": "select a pickup location",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Order"
+        ],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 1,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 1,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "TST-01",
+      "domain": "software-testing",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "test analyst",
+        "goal": "import user stories into the requirements analysis tool",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "TST-02",
+      "domain": "software-testing",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "test engineer",
+        "goal": "generate boundary value test cases from a numeric requirement",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 2
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 1,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 1,
+        "hasOutcome": false,
+        "findings": [
+          "missing-outcome"
+        ]
+      }
+    },
+    {
+      "id": "TST-03",
+      "domain": "software-testing",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "test analyst",
+        "goal": "create a decision table from business rules",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Decision table"
+        ],
+        "functions": [
+          "Create Decision table"
+        ],
+        "businessOperations": [],
+        "businessRules": 1,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "TST-04",
+      "domain": "software-testing",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "test engineer",
+        "goal": "model a workflow using a state transition diagram",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 2
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "TST-05",
+      "domain": "software-testing",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "test analyst",
+        "goal": "generate pairwise test combinations",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 1,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "TST-06",
+      "domain": "software-testing",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "test engineer",
+        "goal": "create base choice test cases",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Base choice test case"
+        ],
+        "functions": [
+          "Create Base choice test case"
+        ],
+        "businessOperations": [],
+        "businessRules": 1,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "TST-07",
+      "domain": "software-testing",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "test manager",
+        "goal": "prioritise test cases based on product risks",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": [
+          "ambiguity"
+        ]
+      }
+    },
+    {
+      "id": "TST-08",
+      "domain": "software-testing",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "test engineer",
+        "goal": "generate random test data for a numeric field",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "TST-09",
+      "domain": "software-testing",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "test analyst",
+        "goal": "define a metamorphic relation for a search function",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 2
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Function"
+        ],
+        "functions": [
+          "Search Function"
+        ],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 1,
+        "hasOutcome": false,
+        "findings": [
+          "incomplete-rule",
+          "missing-outcome"
+        ]
+      }
+    },
+    {
+      "id": "TST-10",
+      "domain": "software-testing",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "test manager",
+        "goal": "execute a quality checklist for an API release",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 2
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "TST-11",
+      "domain": "software-testing",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "test analyst",
+        "goal": "assess requirement testability",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "TST-12",
+      "domain": "software-testing",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "test engineer",
+        "goal": "track defects found during a test cycle",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing",
+          "State Transition Testing"
+        ],
+        "gaps": 2
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "During a test cycle"
+        ],
+        "functions": [
+          "Track During a test cycle"
+        ],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 1
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "TST-13",
+      "domain": "software-testing",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "test manager",
+        "goal": "assign test cases to available testers",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 2
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Test case"
+        ],
+        "functions": [
+          "Open Test case"
+        ],
+        "businessOperations": [],
+        "businessRules": 1,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "TST-14",
+      "domain": "software-testing",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "test engineer",
+        "goal": "record test execution results",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 2
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 1,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "TST-15",
+      "domain": "software-testing",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "test analyst",
+        "goal": "analyse coverage of requirements by test cases",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 1,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "TST-16",
+      "domain": "software-testing",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "test engineer",
+        "goal": "compare two test runs",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "TST-17",
+      "domain": "software-testing",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "test manager",
+        "goal": "create a test plan for a release",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Plan for a release"
+        ],
+        "functions": [
+          "Create Plan for a release"
+        ],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "TST-18",
+      "domain": "software-testing",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "test engineer",
+        "goal": "validate an API response against its schema",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 3
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 1,
+        "hasOutcome": true,
+        "findings": []
+      }
+    },
+    {
+      "id": "TST-19",
+      "domain": "software-testing",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "test analyst",
+        "goal": "review a user story for missing failure behaviour",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing",
+          "Equivalence Partitioning (EP)"
+        ],
+        "gaps": 1
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [],
+        "functions": [],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "TST-20",
+      "domain": "software-testing",
+      "r2q": {
+        "parsedStories": 1,
+        "actor": "test manager",
+        "goal": "approve a test environment for execution",
+        "acceptanceCriteria": 3,
+        "techniques": [
+          "Use Case Testing"
+        ],
+        "gaps": 2
+      },
+      "crud": {
+        "stories": 1,
+        "entities": [
+          "Blocks approval"
+        ],
+        "functions": [
+          "Check Blocks approval"
+        ],
+        "businessOperations": [],
+        "businessRules": 0,
+        "warnings": 0
+      },
+      "blackBox": {
+        "numericConditions": 0,
+        "dimensions": 0,
+        "conditionCount": 0,
+        "hasOutcome": true,
+        "findings": []
+      }
+    }
+  ]
+}

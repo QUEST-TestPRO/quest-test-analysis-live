@@ -1,0 +1,19 @@
+QUEST – TestPRO Intelligence Suite v1.8.3
+Base: v1.8.2
+
+Changes:
+- Replaced fixed -10/+10 temperature interpretation with value-driven range extraction.
+- Supports negative, positive, decimal and reversed interval bounds.
+- Supports symbolic (<, >, <=, >=) and natural-language outside conditions.
+- Connects outside alarm conditions to the matching valid-range endpoints.
+- Preserves the shared semantic model handoff to R2Q and EP.
+- Adds temperature generalisation regression coverage.
+
+Validation:
+- 30/30 Node regression scripts passed.
+- 8/8 original semantic benchmark examples retained.
+- 35 inline JavaScript syntax checks passed; 0 errors.
+- Browser-based acceptance remains pending.
+- Measurement precision default Δ=0.01 remains provisional.
+
+No GitHub commit, merge or deployment was performed.

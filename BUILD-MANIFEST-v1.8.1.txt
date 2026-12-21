@@ -1,0 +1,25 @@
+QUEST – TestPRO Intelligence Suite v1.8.1
+Base: v1.8.0 Semantic Intelligence Upgrade (itself based on v1.7.0 Set 8 Cross-Tool Parser Upgrade)
+Purpose: Corrective semantic interpretation build focused on exact-wording requirements and reliable R2Q / EP hand-off.
+Core changes:
+- Resolves eight benchmark requirements into typed domains, constraints, inclusive/exclusive bands, outcomes, dependencies and evidence.
+- Normalises descending temperature wording and represents both outside-range alarm conditions.
+- Extracts four mutually exclusive speed bands with action outcomes and exact boundary ownership.
+- Models video resolutions as discrete composite values, not continuous numeric ranges.
+- Separates interest amount input from interest-rate outcomes; flags inferred 100-to-less-than-1,000 USD lower bound for confirmation.
+- Models available seats as positive integers bounded by selected plane-model capacity.
+- Flags missing employment-duration-to-bonus mapping rather than inventing it.
+- Allows standalone natural-language requirement text in R2Q.
+- R2Q and EP consume the same shared semantic model; EP prioritises semantic dimensions over weaker legacy parsing.
+- EP candidate partitions include outside-range alarm classes and invalid classes for explicitly bounded numeric/integer domains.
+- R2Q displays constraints, relationships and semantic technique recommendations.
+Validation:
+- 28/28 Node regression scripts passed, including exact-wording acceptance for all eight examples.
+- R2Q semantic hand-off checked for all eight standalone requirements.
+- EP dimension/categorical candidate hand-off checked for all eight examples.
+- CRUD dependent-domain integration checked for aircraft capacity.
+- Set 7: 100/100 stories segmented; 100/100 entity candidates; 69/100 typed-domain candidates.
+- Set 8: 15/15 stories segmented and semantic regression passed.
+- 35 inline scripts syntax-checked; 0 syntax errors; 0 broken local references.
+- Interactive browser acceptance not completed: browser navigation was blocked by the execution environment (ERR_BLOCKED_BY_ADMINISTRATOR).
+No GitHub commit, merge, deployment or remote hosting change.

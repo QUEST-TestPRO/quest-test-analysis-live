@@ -1,0 +1,18 @@
+{
+  "engineVersion": "0.4.0",
+  "dataset": "20 user stories across 10 business domains",
+  "results": {
+    "storiesDetected": 20,
+    "structuredStories": 20,
+    "businessValuesExtracted": 20,
+    "topLevelAcceptanceCriteria": 214,
+    "individualRequirementStatements": 223,
+    "nestedListItems": 9,
+    "uniqueCandidateEntityLabels": 54,
+    "candidateFunctions": 36,
+    "explicitRelationshipCandidates": 8,
+    "noBlankLineStoryCount": 20,
+    "regressionPassed": true
+  },
+  "interpretation": "Structural checks passed. Candidate entities, functions and relationships are heuristic outputs and have not been measured against manually labelled semantic ground truth."
+}

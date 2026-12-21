@@ -1,0 +1,24 @@
+'use strict';
+const fs=require('fs');
+const engine=require('../shared/r2q-engine.js');
+const input=fs.readFileSync(require('path').join(__dirname,'fixtures/r2q-20-domain-challenge-set2.txt'),'utf8');
+const expectedIds=Array.from({length:20},(_,i)=>'US-'+(i+21));
+const expectedAc=[12,10,12,10,12,12,12,11,11,12,12,11,12,11,10,10,11,12,11,12];
+const report=engine.analyze(input,{domain:'General / Not specified'});
+const failures=[];
+if(report.stories.length!==20)failures.push(`Expected 20 stories, got ${report.stories.length}`);
+report.stories.forEach((s,i)=>{
+ if(s.id!==expectedIds[i])failures.push(`Story ${i+1}: expected ${expectedIds[i]}, got ${s.id}`);
+ if(s.acceptanceCriteriaCount!==expectedAc[i])failures.push(`${s.id}: expected ${expectedAc[i]} criteria, got ${s.acceptanceCriteriaCount}`);
+ if(!s.actor||!s.goal||!s.benefit)failures.push(`${s.id}: actor/goal/business value missing`);
+});
+if(report.summary.totalAcceptanceCriteria!==226)failures.push(`Expected 226 criteria, got ${report.summary.totalAcceptanceCriteria}`);
+if(report.summary.totalRequirementStatements!==226)failures.push(`Expected 226 statements, got ${report.summary.totalRequirementStatements}`);
+const auto=engine.analyze(input,{domain:'Automotive Systems'});
+if(auto.stories.find(s=>s.id==='US-35')?.entities.includes('adaptive cruise control')!==true)failures.push('Automotive domain vocabulary not applied to US-35');
+const html=fs.readFileSync(require('path').join(__dirname,'../requirements-intelligence.html'),'utf8');
+if(!html.includes('<details class="criteria-details">'))failures.push('Acceptance criteria are not rendered as collapsed details');
+if(!html.includes('id="domainSelect"'))failures.push('Business domain selector missing');
+const result={dataset:'Set 2: US-21–US-40',stories:report.summary.totalStories,structuredStories:report.summary.structuredStories,withBusinessValue:report.summary.storiesWithBusinessValue,acceptanceCriteria:report.summary.totalAcceptanceCriteria,individualStatements:report.summary.totalRequirementStatements,candidateEntities:report.summary.totalCandidateEntities,candidateFunctions:report.summary.totalCandidateFunctions,automotiveDomainVocabulary:auto.stories.find(s=>s.id==='US-35').entities.includes('adaptive cruise control'),passed:failures.length===0,failures};
+console.log(JSON.stringify(result,null,2));
+if(failures.length)process.exit(1);

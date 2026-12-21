@@ -1,0 +1,21 @@
+QUEST – TestPRO Combined Recovery Build
+Version: v1.8.4-EPBVA-Baseline
+
+EP/BVA baseline: QUEST-EP-BVA-Recovery-v0.1.0 (isolated runtime)
+R2Q / CRUD / shared parser: QUEST-TestPRO-Intelligence-v1.8.3 base with v1.8.4 targeted semantic corrections
+
+Integration strategy:
+- EP/BVA page and its original two dependencies are isolated under dedicated filenames.
+- R2Q and CRUD use the shared semantic parser and R2Q engine.
+- Other v1.8.3 suite pages and tools are retained.
+- v1.8.4 adds separate banking per-transaction/daily limit extraction and discrete telecom data-bundle/expiry extraction.
+
+Combined package validation:
+- 30/30 active Node regression tests passed.
+- New banking/telecom tests cover same-line and separate-line constraints, discrete bundle values, expiry semantics, R2Q design handoff and CRUD semantic handoff.
+- 34 inline scripts across 13 HTML pages syntax checked; 0 errors.
+- 6 standalone shared JavaScript files syntax checked; 0 errors.
+- 0 missing local HTML references.
+- Browser-based acceptance pending; the available Chromium runtime did not complete startup.
+
+No GitHub commit, push, merge, production change, or deployment.
