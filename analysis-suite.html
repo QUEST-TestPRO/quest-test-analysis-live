@@ -5,7 +5,7 @@
 
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>QUEST - TestPRO TA v7.3.46 | Test Analysis Suite</title>
+  <title>QUEST - TestPRO v7.3.48 | Test Analysis Suite</title>
   <style>
     :root {
       --tp-navy-950: #07111f;
@@ -659,6 +659,28 @@ header .header-actions {
   header .header-actions { margin-right: 0 !important; }
 }
 </style>
+
+<style id="quest-compact-global-header-v1">
+/* v7.3.48: reduce persistent header height without removing the global QUEST identity or Tools action. */
+body>header .header-inner{min-height:70px;padding:9px 0;gap:12px;}
+body>header .brand-group{gap:12px;}
+body>header .brand-logo-image{width:124px;min-width:116px;padding:4px 6px;}
+body>header .header-titles h1{font-size:1.12rem;line-height:1.2;}
+body>header .header-titles p{font-size:.76rem;}
+body>header .header-actions{gap:8px;}
+body>header .quest-version{font-size:11px;padding:5px 9px;}
+body>header .header-actions .btn{padding:8px 13px;}
+@media(max-width:760px){
+  body>header .header-inner{min-height:62px;padding:8px 0;gap:8px;}
+  body>header .brand-group{gap:8px;}
+  body>header .brand-logo-image{width:108px;min-width:100px;padding:3px 5px;}
+  body>header .header-titles h1{font-size:.98rem;}
+  body>header .header-titles p{font-size:.7rem;}
+  body>header .header-actions{gap:6px;}
+  body>header .quest-version{font-size:10px;padding:4px 7px;}
+  body>header .header-actions .btn{padding:7px 10px;font-size:.78rem;}
+}
+</style>
 </head>
 <body>
 
@@ -674,7 +696,7 @@ header .header-actions {
       </div>
 
       <div class="header-actions">
-        <span class="quest-version">QUEST - TestPRO TA v7.3.46</span>
+        <span class="quest-version">QUEST - TestPRO v7.3.48</span>
         <button class="btn btn-outline-disabled" id="returnToToolsButton" type="button" style="color:#fff;border-color:rgba(255,255,255,.28);background:rgba(255,255,255,.08)">← Tools</button>
         </div>
     </div>
