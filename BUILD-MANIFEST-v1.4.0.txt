@@ -1,0 +1,8 @@
+QUEST – TestPRO v1.4.0
+Base: v1.3.0 Parser Intelligence Refinement
+Scope: R2Q defect detection, CRUD AC business functions, Black Box semantic review, shared analysis disclaimer, global Back to Top.
+Offline-first: Yes
+External AI/API dependency: None
+Regression: Existing suite + v1.4 defect regression passed.
+Pages: 13 HTML pages.
+Deployment/commit: Not performed.

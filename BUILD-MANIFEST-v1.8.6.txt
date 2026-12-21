@@ -1,0 +1,33 @@
+QUEST – TestPRO Combined v1.8.6
+EP/BVA/Domain Testing Continuous Classification Parser Candidate
+
+Base: Combined v1.8.5 candidate, retaining v1.8.4 and recovered EP/BVA baselines.
+Primary change: tools/black-box-techniques-lab.html
+New regression: tests/ep-continuous-classification-regression.js
+Retained regression: tests/ep-classification-parser-regression.js
+
+Enhancements:
+- Generalises classification extraction beyond age to continuous numeric measurements.
+- Identifies parcel Weight and kg units.
+- Supports weighing less than, from ... up to, more than ... and up to, and exceeding.
+- Retains original boundaries and inclusivity metadata.
+- Uses inferred/configured measurement step for representable EP/BVA ranges.
+- Shows assumptions requiring confirmation, including measurement precision and non-negative domain.
+- Extends generic range parsing for up to and exceeding.
+- EP, BVA and Domain Testing consume the same parsed classification rules.
+
+Validation:
+- 33/33 active Node regression scripts passed (fresh rerun).
+- 34/34 inline JavaScript syntax checks passed across 13 HTML pages.
+- 0 missing local references.
+- ZIP integrity verified.
+- Browser acceptance and production deployment remain pending.
+
+Release metadata: INTEGRATION-MANIFEST.json and PACKAGE-FILE-INVENTORY.json are reconciled to v1.8.6. The inventory excludes itself and records the exact count and SHA-256 of every other package file.
+
+Release metadata: INTEGRATION-MANIFEST.json and PACKAGE-FILE-INVENTORY.json are reconciled to v1.8.6. The inventory excludes itself and records the exact count and SHA-256 of every other package file.
+
+Preservation:
+- v1.8.4 baseline ZIP unchanged.
+- v1.8.5 candidate ZIP unchanged.
+- No production repository changes or deployment performed.

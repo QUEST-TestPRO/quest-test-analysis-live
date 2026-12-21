@@ -1,0 +1,14 @@
+const fs=require('fs');
+const engine=require('../shared/r2q-engine.js');
+const corpus=JSON.parse(fs.readFileSync(__dirname+'/r2q-100-story-smoke.json','utf8'));
+const input=corpus.map(x=>x.text).join('\n\n');
+const report=engine.analyze(input);
+const failures=[];
+if(report.summary.totalStories!==100)failures.push(`expected 100 stories, got ${report.summary.totalStories}`);
+if(report.summary.structuredStories!==100)failures.push(`expected 100 structured stories, got ${report.summary.structuredStories}`);
+if(report.stories.some((s,i)=>s.source!==corpus[i].text))failures.push('one or more source stories lost traceability');
+if(new Set(report.stories.map(s=>s.id)).size!==100)failures.push('story identifiers are not unique');
+if(report.stories.some(s=>!s.actor||!s.goal||!s.benefit))failures.push('one or more actor/goal/benefit fields failed to parse');
+if(report.stories.some(s=>!Array.isArray(s.gaps)||!Array.isArray(s.techniques)))failures.push('report structure incomplete');
+console.log(JSON.stringify({fixtureStories:corpus.length,summary:report.summary,traceability:report.stories.every((s,i)=>s.source===corpus[i].text),uniqueStoryIds:new Set(report.stories.map(s=>s.id)).size,failures},null,2));
+if(failures.length)process.exit(1);

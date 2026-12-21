@@ -692,6 +692,7 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
 .quest-home-logo-link img{display:block;width:100%;height:auto}
 @media(max-width:760px){.quest-home-logo-link{width:125px;max-width:30vw}}
 </style>
+<style id="quest-global-ux-v1-4">.quest-analysis-disclaimer{display:inline-flex;align-items:center;max-width:520px;padding:7px 10px;border:1px solid #f3d19c;border-radius:8px;background:#fff8e8;color:#80520b;font-size:11px;line-height:1.35}.quest-back-to-top{position:fixed;right:22px;bottom:22px;z-index:99999;display:none;border:0;border-radius:999px;background:#0b192c;color:#fff;padding:11px 15px;font:700 13px/1.2 system-ui,sans-serif;box-shadow:0 5px 18px #07111f45;cursor:pointer}.quest-back-to-top:hover{background:#ea580c}.quest-back-to-top:focus-visible{outline:3px solid #f97316;outline-offset:3px}@media(max-width:640px){.quest-back-to-top{right:12px;bottom:12px}.quest-analysis-disclaimer{width:100%}}</style>
 </head>
 <header class="quest-master-header"><a class="quest-home-logo-link" href="../index.html" aria-label="Go to QUEST home" style="display:block;flex:0 0 auto;width:210px;max-width:32vw"><img alt="QUEST — Powered by TestPRO" class="quest-master-logo" src="../assets/quest-logo-v1.webp"/></a><div class="quest-master-copy"><h1>Decision Table Testing &amp; Rule Reduction Analyzer</h1><p>TestPRO / TestPRO v4.0 — Limited-Entry, Extended-Entry, Don't-Care (–) Collapsing &amp; Coverage</p></div><div class="quest-master-actions">
 <div aria-label="Decision Table Entry Type" class="mode-switcher-group" id="entryModeGroup" role="group">
@@ -704,6 +705,14 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
 <button class="btn btn-orange" id="btnSaveHtml" type="button">Save Tool (.html)</button>
 </div></header>
 <main class="container">
+<!-- SHARED SEMANTIC ENGINE: REQUIREMENT-TO-DECISION-TABLE HANDOFF -->
+<div class="card" style="border-top:4px solid var(--tp-orange-500);">
+ <div class="card-header"><div><h2 class="card-title">Import conditions and outcomes from a requirement</h2><p class="card-subtitle">Uses QUEST shared semantic analysis to propose decision-table rows. Review every extracted condition and action before execution.</p></div></div>
+ <div style="padding:14px;display:grid;gap:9px;">
+  <textarea id="semanticRequirementInput" rows="3" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;" placeholder="Paste a requirement with condition bands and expected outcomes (for example, speed limits and actions)."></textarea>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-orange" id="btnImportSemanticRequirement" type="button">Analyze and import candidate rules</button><span id="semanticImportStatus" role="status" style="align-self:center;font-size:.8rem;color:#475569;"></span></div>
+ </div>
+</div>
 <!-- STEP 1: DEFINE CONDITIONS & ACTIONS -->
 <div class="card" style="border-top: 4px solid var(--blue-600);">
 <div class="card-header">
@@ -826,6 +835,8 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
 </div>
 </footer>
 <script defer="" src="../shared/testpro-export.js"></script>
+<script src="../shared/quest-intelligence.js"></script>
+<script src="../shared/quest-semantic-engine.js"></script>
 <script>
     (function () {
       'use strict';
@@ -969,6 +980,34 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
         rules.forEach(function (r) { executedMap[r.id] = false; });
         renderAll();
         showToast("Loaded Extended-Entry E-Commerce Preset (6 rules)");
+      }
+
+      function importSemanticRequirement() {
+        var input = document.getElementById('semanticRequirementInput');
+        var status = document.getElementById('semanticImportStatus');
+        var raw = input ? input.value.trim() : '';
+        if (!raw) { if (status) status.textContent = 'Paste a requirement first.'; return; }
+        var engine = window.QUEST_SEMANTIC_ENGINE;
+        if (!engine || typeof engine.analyze !== 'function') { if (status) status.textContent = 'Shared semantic engine is unavailable.'; return; }
+        var model = engine.analyze(raw);
+        var candidate = model && model.testDesign ? model.testDesign.decisionTable : null;
+        if (!candidate || candidate.status !== 'ready') {
+          if (status) status.textContent = candidate && candidate.reason ? candidate.reason : 'No complete condition-to-outcome bands were identified. Define or clarify the rules manually.';
+          showToast('No safe decision-table import was generated; no rules were invented.');
+          return;
+        }
+        entryMode = 'extended';
+        conditions = [{ id: uid('c'), name: candidate.condition.name, values: candidate.condition.values.slice() }];
+        actions = candidate.actions.map(function (name) { return { id: uid('a'), name: name }; });
+        rules = candidate.rules.map(function (item) {
+          var condValues = {}; condValues[conditions[0].id] = item.conditionValue;
+          var actionStates = {}; actions.forEach(function (a) { actionStates[a.id] = a.name === item.outcome; });
+          return { id: uid('r'), condValues: condValues, actionStates: actionStates, feasible: true, semanticEvidence: item.evidence };
+        });
+        executedMap = {}; rules.forEach(function (r) { executedMap[r.id] = false; });
+        renderAll();
+        if (status) status.textContent = 'Imported ' + rules.length + ' candidate rules from ' + candidate.sourceDomain + '. Verify precision, completeness and evidence.';
+        showToast('Imported ' + rules.length + ' semantic candidate rules. Review before use.');
       }
 
       function resetAllEmpty() {
@@ -1654,6 +1693,7 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
       document.getElementById('btnCollapseRules').addEventListener('click', collapseRules);
       document.getElementById('btnExpandRules').addEventListener('click', expandAllRules);
 
+      document.getElementById('btnImportSemanticRequirement').addEventListener('click', importSemanticRequirement);
       document.getElementById('btnSampleLoan').addEventListener('click', loadLoanPreset);
       document.getElementById('btnSampleDiscount').addEventListener('click', loadEcommercePreset);
       document.getElementById('btnResetEmpty').addEventListener('click', function () {
@@ -1836,6 +1876,7 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
  document.querySelectorAll('#btnSaveHtml,#btnSaveOffline').forEach(b=>{b.style.display='none';b.setAttribute('aria-hidden','true');});
 })();
 </script>
+<script id="quest-back-to-top-v1-4">(()=>{if(document.getElementById('questBackToTop'))return;const b=document.createElement('button');b.id='questBackToTop';b.className='quest-back-to-top';b.type='button';b.textContent='↑ Back to top';b.setAttribute('aria-label','Back to top');b.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));document.body.appendChild(b);const update=()=>{b.style.display=(window.scrollY>420?'block':'none')};window.addEventListener('scroll',update,{passive:true});update();})();</script>
 </html>
 
 <style id="phase37-hide-reset-empty">#btnResetEmpty{display:none!important}</style>

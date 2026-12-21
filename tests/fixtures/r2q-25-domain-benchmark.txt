@@ -1,0 +1,324 @@
+# 25 USER STORIES WITH ACCEPTANCE CRITERIA
+
+### US-01: Product Search
+
+User Story:
+As a customer, I want to search for products by name, category, and price range so I can find products that meet my needs.
+
+Acceptance Criteria:
+1. Criterion 1 for Product Search.
+2. Criterion 2 for Product Search.
+3. Criterion 3 for Product Search.
+4. Criterion 4 for Product Search.
+5. Criterion 5 for Product Search.
+
+### US-02: Shopping Cart Management
+
+User Story:
+As a customer, I want to add, update, and remove products from my shopping cart so I can manage my purchases before checkout.
+
+Acceptance Criteria:
+1. Criterion 1 for Shopping Cart Management.
+2. Criterion 2 for Shopping Cart Management.
+3. Criterion 3 for Shopping Cart Management.
+4. Criterion 4 for Shopping Cart Management.
+5. Criterion 5 for Shopping Cart Management.
+6. Criterion 6 for Shopping Cart Management.
+
+### US-03: Apply Discount Coupon
+
+User Story:
+As a customer, I want to apply a discount coupon during checkout so I can reduce my order cost.
+
+Acceptance Criteria:
+1. Criterion 1 for Apply Discount Coupon.
+2. Criterion 2 for Apply Discount Coupon.
+3. Criterion 3 for Apply Discount Coupon.
+4. Criterion 4 for Apply Discount Coupon.
+5. Criterion 5 for Apply Discount Coupon.
+6. Criterion 6 for Apply Discount Coupon.
+
+### US-04: Money Transfer
+
+User Story:
+As a bank customer, I want to transfer money between bank accounts so I can send funds securely.
+
+Acceptance Criteria:
+1. Criterion 1 for Money Transfer.
+2. Criterion 2 for Money Transfer.
+3. Criterion 3 for Money Transfer.
+4. Criterion 4 for Money Transfer.
+5. Criterion 5 for Money Transfer.
+6. Criterion 6 for Money Transfer.
+
+### US-05: Transaction PIN Validation
+
+User Story:
+As a bank customer, I want to authorise transactions using a PIN so I can protect my account from unauthorised transfers.
+
+Acceptance Criteria:
+1. Criterion 1 for Transaction PIN Validation.
+2. Criterion 2 for Transaction PIN Validation.
+3. Criterion 3 for Transaction PIN Validation.
+4. Criterion 4 for Transaction PIN Validation.
+5. Criterion 5 for Transaction PIN Validation.
+6. Criterion 6 for Transaction PIN Validation.
+
+### US-06: Bill Payment
+
+User Story:
+As a customer, I want to pay electricity, water, and internet bills online so I can complete payments conveniently.
+
+Acceptance Criteria:
+1. Criterion 1 for Bill Payment.
+2. Criterion 2 for Bill Payment.
+3. Criterion 3 for Bill Payment.
+4. Criterion 4 for Bill Payment.
+5. Criterion 5 for Bill Payment.
+6. Criterion 6 for Bill Payment.
+
+### US-07: Doctor Appointment Booking
+
+User Story:
+As a patient, I want to book an available appointment with a doctor so I can receive medical consultation at my preferred time.
+
+Acceptance Criteria:
+1. Criterion 1 for Doctor Appointment Booking.
+2. Criterion 2 for Doctor Appointment Booking.
+3. Criterion 3 for Doctor Appointment Booking.
+4. Criterion 4 for Doctor Appointment Booking.
+5. Criterion 5 for Doctor Appointment Booking.
+6. Criterion 6 for Doctor Appointment Booking.
+
+### US-08: Appointment Cancellation
+
+User Story:
+As a patient, I want to cancel my appointment so I can change my plans when necessary.
+
+Acceptance Criteria:
+1. Criterion 1 for Appointment Cancellation.
+2. Criterion 2 for Appointment Cancellation.
+3. Criterion 3 for Appointment Cancellation.
+4. Criterion 4 for Appointment Cancellation.
+5. Criterion 5 for Appointment Cancellation.
+6. Criterion 6 for Appointment Cancellation.
+
+### US-09: Online Consultation Payment
+
+User Story:
+As a patient, I want to pay consultation fees online so I can complete my appointment booking.
+
+Acceptance Criteria:
+1. Criterion 1 for Online Consultation Payment.
+2. Criterion 2 for Online Consultation Payment.
+3. Criterion 3 for Online Consultation Payment.
+4. Criterion 4 for Online Consultation Payment.
+5. Criterion 5 for Online Consultation Payment.
+6. Criterion 6 for Online Consultation Payment.
+
+### US-10: Mobile Bundle Subscription
+
+User Story:
+As a telecom customer, I want to subscribe to mobile internet bundles so I can access the internet according to my needs.
+
+Acceptance Criteria:
+1. Criterion 1 for Mobile Bundle Subscription.
+2. Criterion 2 for Mobile Bundle Subscription.
+3. Criterion 3 for Mobile Bundle Subscription.
+4. Criterion 4 for Mobile Bundle Subscription.
+5. Criterion 5 for Mobile Bundle Subscription.
+6. Criterion 6 for Mobile Bundle Subscription.
+
+### US-11: Mobile Recharge
+
+User Story:
+As a prepaid customer, I want to recharge my mobile balance online so I can continue using telecom services.
+
+Acceptance Criteria:
+1. Criterion 1 for Mobile Recharge.
+2. Criterion 2 for Mobile Recharge.
+3. Criterion 3 for Mobile Recharge.
+4. Criterion 4 for Mobile Recharge.
+5. Criterion 5 for Mobile Recharge.
+6. Criterion 6 for Mobile Recharge.
+
+### US-12: Data Usage Notifications
+
+User Story:
+As a telecom customer, I want to receive notifications when my internet bundle is nearly exhausted so I can manage my remaining data.
+
+Acceptance Criteria:
+1. Criterion 1 for Data Usage Notifications.
+2. Criterion 2 for Data Usage Notifications.
+3. Criterion 3 for Data Usage Notifications.
+4. Criterion 4 for Data Usage Notifications.
+5. Criterion 5 for Data Usage Notifications.
+
+### US-13: Flight Booking
+
+User Story:
+As a traveller, I want to search for and book flights so I can arrange transportation for my trip.
+
+Acceptance Criteria:
+1. Criterion 1 for Flight Booking.
+2. Criterion 2 for Flight Booking.
+3. Criterion 3 for Flight Booking.
+4. Criterion 4 for Flight Booking.
+5. Criterion 5 for Flight Booking.
+6. Criterion 6 for Flight Booking.
+
+### US-14: Hotel Reservation
+
+User Story:
+As a traveller, I want to reserve a hotel room for selected dates so I can secure accommodation during my trip.
+
+Acceptance Criteria:
+1. Criterion 1 for Hotel Reservation.
+2. Criterion 2 for Hotel Reservation.
+3. Criterion 3 for Hotel Reservation.
+4. Criterion 4 for Hotel Reservation.
+5. Criterion 5 for Hotel Reservation.
+6. Criterion 6 for Hotel Reservation.
+
+### US-15: Baggage Selection
+
+User Story:
+As a airline passenger, I want to purchase additional baggage allowance so I can travel with extra luggage.
+
+Acceptance Criteria:
+1. Criterion 1 for Baggage Selection.
+2. Criterion 2 for Baggage Selection.
+3. Criterion 3 for Baggage Selection.
+4. Criterion 4 for Baggage Selection.
+5. Criterion 5 for Baggage Selection.
+6. Criterion 6 for Baggage Selection.
+
+### US-16: Multi-Tier Ticket Reservation
+
+User Story:
+As a user, I want to reserve event tickets from different tiers so I can choose tickets based on my budget and preferences.
+
+Acceptance Criteria:
+1. Criterion 1 for Multi-Tier Ticket Reservation.
+2. Criterion 2 for Multi-Tier Ticket Reservation.
+3. Criterion 3 for Multi-Tier Ticket Reservation.
+4. Criterion 4 for Multi-Tier Ticket Reservation.
+5. Criterion 5 for Multi-Tier Ticket Reservation.
+6. Criterion 6 for Multi-Tier Ticket Reservation.
+
+### US-17: Event Booking Cancellation
+
+User Story:
+As a user, I want to cancel my event booking so I can receive an eligible refund when my plans change.
+
+Acceptance Criteria:
+1. Criterion 1 for Event Booking Cancellation.
+2. Criterion 2 for Event Booking Cancellation.
+3. Criterion 3 for Event Booking Cancellation.
+4. Criterion 4 for Event Booking Cancellation.
+5. Criterion 5 for Event Booking Cancellation.
+6. Criterion 6 for Event Booking Cancellation.
+
+### US-18: National ID Renewal
+
+User Story:
+As a citizen, I want to renew my National ID online so I can receive an updated identity document without unnecessary office visits.
+
+Acceptance Criteria:
+1. Criterion 1 for National ID Renewal.
+2. Criterion 2 for National ID Renewal.
+3. Criterion 3 for National ID Renewal.
+4. Criterion 4 for National ID Renewal.
+5. Criterion 5 for National ID Renewal.
+6. Criterion 6 for National ID Renewal.
+
+### US-19: Driving Licence Renewal
+
+User Story:
+As a driver, I want to renew my driving licence online so I can continue driving with a valid licence.
+
+Acceptance Criteria:
+1. Criterion 1 for Driving Licence Renewal.
+2. Criterion 2 for Driving Licence Renewal.
+3. Criterion 3 for Driving Licence Renewal.
+4. Criterion 4 for Driving Licence Renewal.
+5. Criterion 5 for Driving Licence Renewal.
+6. Criterion 6 for Driving Licence Renewal.
+
+### US-20: Cruise Control Speed Adjustment
+
+User Story:
+As a driver, I want to adjust my cruise control speed so I can maintain a comfortable driving speed.
+
+Acceptance Criteria:
+1. Criterion 1 for Cruise Control Speed Adjustment.
+2. Criterion 2 for Cruise Control Speed Adjustment.
+3. Criterion 3 for Cruise Control Speed Adjustment.
+4. Criterion 4 for Cruise Control Speed Adjustment.
+5. Criterion 5 for Cruise Control Speed Adjustment.
+6. Criterion 6 for Cruise Control Speed Adjustment.
+
+### US-21: Speed Limiter
+
+User Story:
+As a driver, I want to set a maximum vehicle speed so I can avoid unintentionally exceeding my preferred speed limit.
+
+Acceptance Criteria:
+1. Criterion 1 for Speed Limiter.
+2. Criterion 2 for Speed Limiter.
+3. Criterion 3 for Speed Limiter.
+4. Criterion 4 for Speed Limiter.
+5. Criterion 5 for Speed Limiter.
+6. Criterion 6 for Speed Limiter.
+
+### US-22: Online Course Registration
+
+User Story:
+As a student, I want to register for available courses so I can attend classes that support my learning goals.
+
+Acceptance Criteria:
+1. Criterion 1 for Online Course Registration.
+2. Criterion 2 for Online Course Registration.
+3. Criterion 3 for Online Course Registration.
+4. Criterion 4 for Online Course Registration.
+5. Criterion 5 for Online Course Registration.
+6. Criterion 6 for Online Course Registration.
+
+### US-23: Online Examination
+
+User Story:
+As a student, I want to take an online examination so I can demonstrate my knowledge and receive a score.
+
+Acceptance Criteria:
+1. Criterion 1 for Online Examination.
+2. Criterion 2 for Online Examination.
+3. Criterion 3 for Online Examination.
+4. Criterion 4 for Online Examination.
+5. Criterion 5 for Online Examination.
+6. Criterion 6 for Online Examination.
+
+### US-24: Parcel Delivery Booking
+
+User Story:
+As a customer, I want to book a parcel delivery service so I can send packages to different locations.
+
+Acceptance Criteria:
+1. Criterion 1 for Parcel Delivery Booking.
+2. Criterion 2 for Parcel Delivery Booking.
+3. Criterion 3 for Parcel Delivery Booking.
+4. Criterion 4 for Parcel Delivery Booking.
+5. Criterion 5 for Parcel Delivery Booking.
+6. Criterion 6 for Parcel Delivery Booking.
+
+### US-25: Parcel Tracking
+
+User Story:
+As a customer, I want to track my parcel delivery status so I can know when my package will arrive.
+
+Acceptance Criteria:
+1. Criterion 1 for Parcel Tracking.
+2. Criterion 2 for Parcel Tracking.
+3. Criterion 3 for Parcel Tracking.
+4. Criterion 4 for Parcel Tracking.
+5. Criterion 5 for Parcel Tracking.
+6. Criterion 6 for Parcel Tracking.

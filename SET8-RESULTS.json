@@ -1,0 +1,1891 @@
+{
+  "counts": {
+    "stories": 15,
+    "acceptanceCriteria": 122,
+    "crudUnmapped": 0,
+    "crudEntities": 58,
+    "crudBusinessOperations": 63,
+    "r2qStructured": 15,
+    "r2qAcceptanceCriteria": 122,
+    "averageQualityScore": 89,
+    "storiesWithDetectedDomains": 15,
+    "storiesWithNumericEditorDomains": 12,
+    "storiesWith_ep": 15,
+    "storiesWith_bva": 13,
+    "storiesWith_domain": 12,
+    "storiesWith_usecase": 8,
+    "storiesWith_decision": 1,
+    "storiesWith_state": 0,
+    "storiesWith_pairwise": 3
+  },
+  "stories": [
+    {
+      "id": "US-241",
+      "domains": [
+        {
+          "name": "Age",
+          "type": "numeric-range",
+          "unit": "years",
+          "values": [
+            {
+              "operator": "between",
+              "min": 18,
+              "max": 25
+            },
+            {
+              "operator": "between",
+              "min": 26,
+              "max": 60
+            },
+            {
+              "operator": "between",
+              "min": 61,
+              "max": 75
+            }
+          ],
+          "ranges": [
+            {
+              "min": 18,
+              "max": 25,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "Customers aged 18 to 25 years are classified as Young Adults."
+            },
+            {
+              "min": 26,
+              "max": 60,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "Customers aged 26 to 60 years are classified as Adults."
+            },
+            {
+              "min": 61,
+              "max": 75,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "Customers aged 61 to 75 years are classified as Seniors."
+            }
+          ],
+          "notes": ""
+        },
+        {
+          "name": "Eligibility class",
+          "type": "categorical",
+          "unit": "status",
+          "values": [
+            "Eligible",
+            "Ineligible"
+          ],
+          "ranges": [],
+          "notes": ""
+        }
+      ],
+      "numericEditorDomains": [
+        {
+          "name": "Age",
+          "unit": "years",
+          "rules": [
+            {
+              "min": 18,
+              "max": 25,
+              "output": "Review partition: 18 to 25"
+            },
+            {
+              "min": 26,
+              "max": 60,
+              "output": "Review partition: 26 to 60"
+            },
+            {
+              "min": 61,
+              "max": 75,
+              "output": "Review partition: 61 to 75"
+            }
+          ],
+          "notes": "Input precision/step was not specified; the displayed step is provisional and must be confirmed."
+        }
+      ],
+      "entities": [
+        "Insurance Category",
+        "Insurance Plan",
+        "Age"
+      ],
+      "businessOperations": [
+        "Receive Insurance Category Based On Age",
+        "Validate required input: Age",
+        "Reject invalid input: Ages"
+      ],
+      "r2qTechniques": [
+        "Equivalence Partitioning (EP)",
+        "Boundary Value Analysis (BVA)",
+        "Domain Testing",
+        "Pairwise / Combinatorial Testing"
+      ],
+      "r2qFindings": 0
+    },
+    {
+      "id": "US-242",
+      "domains": [
+        {
+          "name": "Weight",
+          "type": "numeric-range",
+          "unit": "kg",
+          "values": [
+            {
+              "operator": "<",
+              "value": 0.5
+            },
+            {
+              "operator": "between",
+              "min": 0.5,
+              "max": 5
+            },
+            {
+              "operator": "between",
+              "min": 5,
+              "max": 15
+            },
+            {
+              "operator": "between",
+              "min": 15,
+              "max": 30
+            }
+          ],
+          "ranges": [
+            {
+              "min": 0.5,
+              "max": 5,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "Parcels weighing from 0.5 kg up to 5 kg are classified as Small."
+            },
+            {
+              "min": 5,
+              "max": 15,
+              "minInclusive": false,
+              "maxInclusive": true,
+              "source": "Parcels weighing more than 5 kg and up to 15 kg are classified as Medium."
+            },
+            {
+              "min": 15,
+              "max": 30,
+              "minInclusive": false,
+              "maxInclusive": true,
+              "source": "Parcels weighing more than 15 kg and up to 30 kg are classified as Large."
+            }
+          ],
+          "notes": "Review threshold role against the overall valid weight range."
+        },
+        {
+          "name": "Parcel category",
+          "type": "categorical",
+          "unit": "category",
+          "values": [
+            "Small",
+            "Medium",
+            "Large"
+          ],
+          "ranges": [],
+          "notes": ""
+        }
+      ],
+      "numericEditorDomains": [
+        {
+          "name": "Weight",
+          "unit": "kg",
+          "rules": [
+            {
+              "min": 0.5,
+              "max": 5,
+              "output": "Review partition: 0.5 to 5"
+            },
+            {
+              "min": 5,
+              "max": 15,
+              "output": "Review partition: 5 to 15 (lower boundary exclusive)"
+            },
+            {
+              "min": 15,
+              "max": 30,
+              "output": "Review partition: 15 to 30 (lower boundary exclusive)"
+            }
+          ],
+          "notes": "Review threshold role against the overall valid weight range. Input precision/step was not specified; the displayed step is provisional and must be confirmed."
+        }
+      ],
+      "entities": [
+        "Parcel",
+        "Weight",
+        "Delivery Service"
+      ],
+      "businessOperations": [
+        "Reject invalid input: Parcels",
+        "Classify input: Parcels",
+        "Validate required input: Parcel",
+        "Reject invalid input: Weights"
+      ],
+      "r2qTechniques": [
+        "Equivalence Partitioning (EP)",
+        "Boundary Value Analysis (BVA)",
+        "Domain Testing"
+      ],
+      "r2qFindings": 2
+    },
+    {
+      "id": "US-243",
+      "domains": [
+        {
+          "name": "Examination score",
+          "type": "numeric-range",
+          "unit": "%",
+          "values": [
+            {
+              "operator": "<",
+              "value": 0
+            },
+            {
+              "operator": ">",
+              "value": 100
+            },
+            {
+              "operator": "between",
+              "min": 0,
+              "max": 49
+            },
+            {
+              "operator": "between",
+              "min": 50,
+              "max": 64
+            },
+            {
+              "operator": "between",
+              "min": 65,
+              "max": 79
+            },
+            {
+              "operator": "between",
+              "min": 80,
+              "max": 89
+            },
+            {
+              "operator": "between",
+              "min": 90,
+              "max": 100
+            }
+          ],
+          "ranges": [
+            {
+              "min": null,
+              "max": 0,
+              "minInclusive": true,
+              "maxInclusive": false,
+              "source": "Scores below 0 or above 100 are rejected."
+            },
+            {
+              "min": 100,
+              "max": null,
+              "minInclusive": false,
+              "maxInclusive": true,
+              "source": "Scores below 0 or above 100 are rejected."
+            },
+            {
+              "min": 0,
+              "max": 49,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "Scores from 0 to 49 are classified as Fail."
+            },
+            {
+              "min": 50,
+              "max": 64,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "Scores from 50 to 64 are classified as Pass."
+            },
+            {
+              "min": 65,
+              "max": 79,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "Scores from 65 to 79 are classified as Good."
+            },
+            {
+              "min": 80,
+              "max": 89,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "Scores from 80 to 89 are classified as Very Good."
+            },
+            {
+              "min": 90,
+              "max": 100,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "Scores from 90 to 100 are classified as Excellent."
+            }
+          ],
+          "notes": ""
+        }
+      ],
+      "numericEditorDomains": [
+        {
+          "name": "Examination score",
+          "unit": "%",
+          "rules": [
+            {
+              "min": 0,
+              "max": 49,
+              "output": "Review partition: 0 to 49"
+            },
+            {
+              "min": 50,
+              "max": 64,
+              "output": "Review partition: 50 to 64"
+            },
+            {
+              "min": 65,
+              "max": 79,
+              "output": "Review partition: 65 to 79"
+            },
+            {
+              "min": 80,
+              "max": 89,
+              "output": "Review partition: 80 to 89"
+            },
+            {
+              "min": 90,
+              "max": 100,
+              "output": "Review partition: 90 to 100"
+            }
+          ],
+          "notes": "Input precision/step was not specified; the displayed step is provisional and must be confirmed."
+        }
+      ],
+      "entities": [
+        "Student",
+        "Examination",
+        "Grade",
+        "Score"
+      ],
+      "businessOperations": [
+        "Reject invalid input: Scores",
+        "Classify input: Scores",
+        "Validate required input: Scores"
+      ],
+      "r2qTechniques": [
+        "Equivalence Partitioning (EP)",
+        "Boundary Value Analysis (BVA)",
+        "Domain Testing"
+      ],
+      "r2qFindings": 0
+    },
+    {
+      "id": "US-244",
+      "domains": [
+        {
+          "name": "Account type",
+          "type": "categorical",
+          "unit": "category",
+          "values": [
+            "Prepaid",
+            "Postpaid",
+            "Business"
+          ],
+          "ranges": [],
+          "notes": "Confirm list completeness and unsupported-value behaviour."
+        },
+        {
+          "name": "Account status",
+          "type": "categorical",
+          "unit": "status",
+          "values": [
+            "Active",
+            "Suspended",
+            "Closed"
+          ],
+          "ranges": [],
+          "notes": "Status controls activation eligibility."
+        },
+        {
+          "name": "Bundle type",
+          "type": "categorical",
+          "unit": "category",
+          "values": [
+            "Prepaid",
+            "Postpaid",
+            "Business"
+          ],
+          "ranges": [],
+          "notes": "Bundle type must match account type."
+        },
+        {
+          "name": "Eligibility class",
+          "type": "categorical",
+          "unit": "status",
+          "values": [
+            "Eligible",
+            "Ineligible"
+          ],
+          "ranges": [],
+          "notes": ""
+        }
+      ],
+      "numericEditorDomains": [],
+      "entities": [
+        "Account",
+        "Account Type",
+        "Account Status",
+        "Mobile Service",
+        "Bundle"
+      ],
+      "businessOperations": [
+        "Subscribe To Mobile Service Based On Account Type And Status",
+        "Activate eligible service: Accounts",
+        "Reject invalid input: Account"
+      ],
+      "r2qTechniques": [
+        "Use Case Testing",
+        "Equivalence Partitioning (EP)"
+      ],
+      "r2qFindings": 0
+    },
+    {
+      "id": "US-245",
+      "domains": [
+        {
+          "name": "Payment method",
+          "type": "categorical",
+          "unit": "category",
+          "values": [
+            "Credit Card",
+            "Debit Card",
+            "Digital Wallet",
+            "Cash on Delivery"
+          ],
+          "ranges": [],
+          "notes": "Confirm list completeness and unsupported-value behaviour."
+        },
+        {
+          "name": "Order origin",
+          "type": "categorical",
+          "unit": "category",
+          "values": [
+            "Domestic",
+            "Non-domestic"
+          ],
+          "ranges": [],
+          "notes": "Cash on Delivery is restricted to domestic orders."
+        }
+      ],
+      "numericEditorDomains": [],
+      "entities": [
+        "Credit Card",
+        "Debit Card",
+        "Payment",
+        "Order",
+        "Payment Method",
+        "Card",
+        "Digital Wallet",
+        "Expiry Date"
+      ],
+      "businessOperations": [
+        "Pay",
+        "Validate required input: Card",
+        "Reject invalid input: Cards",
+        "Validate required input: Wallet",
+        "Reject invalid input: Payment",
+        "Confirm transaction: Payment"
+      ],
+      "r2qTechniques": [
+        "Use Case Testing",
+        "Equivalence Partitioning (EP)"
+      ],
+      "r2qFindings": 0
+    },
+    {
+      "id": "US-246",
+      "domains": [
+        {
+          "name": "Days before expiry",
+          "type": "temporal-duration",
+          "unit": "days",
+          "values": [
+            {
+              "operator": "<=",
+              "value": 90
+            }
+          ],
+          "ranges": [
+            {
+              "min": 0,
+              "max": 90,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "Renewal is permitted starting 90 calendar days before the expiry date."
+            }
+          ],
+          "notes": ""
+        },
+        {
+          "name": "Days after expiry",
+          "type": "temporal-duration",
+          "unit": "days",
+          "values": [
+            {
+              "operator": "<=",
+              "value": 365
+            }
+          ],
+          "ranges": [
+            {
+              "min": 0,
+              "max": 365,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "Expired National IDs can be renewed up to 365 calendar days after expiry."
+            }
+          ],
+          "notes": ""
+        },
+        {
+          "name": "National ID length",
+          "type": "integer-exact",
+          "unit": "digits",
+          "values": [
+            {
+              "operator": "exact-length",
+              "value": 14
+            }
+          ],
+          "ranges": [
+            {
+              "min": 14,
+              "max": 14,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "The applicant must provide a 14-digit National ID number."
+            }
+          ],
+          "notes": ""
+        }
+      ],
+      "numericEditorDomains": [
+        {
+          "name": "Days before expiry",
+          "unit": "days",
+          "rules": [
+            {
+              "min": 0,
+              "max": 90,
+              "output": "Review partition: 0 to 90"
+            }
+          ],
+          "notes": ""
+        },
+        {
+          "name": "Days after expiry",
+          "unit": "days",
+          "rules": [
+            {
+              "min": 0,
+              "max": 365,
+              "output": "Review partition: 0 to 365"
+            }
+          ],
+          "notes": ""
+        },
+        {
+          "name": "National ID length",
+          "unit": "digits",
+          "rules": [
+            {
+              "min": 14,
+              "max": 14,
+              "output": "Review partition: 14 to 14"
+            }
+          ],
+          "notes": ""
+        }
+      ],
+      "entities": [
+        "Renewal Request",
+        "Applicant",
+        "National ID",
+        "Renewal Application",
+        "Expiry Date"
+      ],
+      "businessOperations": [
+        "Renew National Id When It Approaches Expiry",
+        "Process renewal: Date",
+        "Accept eligible input: Date",
+        "Reject invalid input: Id"
+      ],
+      "r2qTechniques": [
+        "Use Case Testing",
+        "Equivalence Partitioning (EP)",
+        "Boundary Value Analysis (BVA)",
+        "Domain Testing"
+      ],
+      "r2qFindings": 0
+    },
+    {
+      "id": "US-247",
+      "domains": [
+        {
+          "name": "Transfer amount",
+          "type": "numeric-range",
+          "unit": "EGP",
+          "values": [
+            {
+              "operator": ">=",
+              "value": 10
+            },
+            {
+              "operator": "<=",
+              "value": 50000
+            }
+          ],
+          "ranges": [
+            {
+              "min": 10,
+              "max": 50000,
+              "minInclusive": true,
+              "maxInclusive": true
+            }
+          ],
+          "notes": ""
+        },
+        {
+          "name": "Daily transfer total",
+          "type": "numeric-range",
+          "unit": "EGP",
+          "values": [
+            {
+              "operator": "<=",
+              "value": 100000
+            }
+          ],
+          "ranges": [
+            {
+              "min": 0,
+              "max": 100000,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "The daily cumulative transfer limit is 100,000 EGP."
+            }
+          ],
+          "notes": ""
+        }
+      ],
+      "numericEditorDomains": [
+        {
+          "name": "Transfer amount",
+          "unit": "EGP",
+          "rules": [
+            {
+              "min": 10,
+              "max": 50000,
+              "output": "Review partition: 10 to 50000"
+            }
+          ],
+          "notes": "Input precision/step was not specified; the displayed step is provisional and must be confirmed."
+        },
+        {
+          "name": "Daily transfer total",
+          "unit": "EGP",
+          "rules": [
+            {
+              "min": 0,
+              "max": 100000,
+              "output": "Review partition: 0 to 100000"
+            }
+          ],
+          "notes": "Input precision/step was not specified; the displayed step is provisional and must be confirmed."
+        }
+      ],
+      "entities": [
+        "Available Balance",
+        "Transfer Amount",
+        "Transaction",
+        "Account",
+        "Transfer"
+      ],
+      "businessOperations": [
+        "Transfer Money",
+        "Reject withdrawal exceeding available balance",
+        "Enforce daily withdrawal limit",
+        "Validate required input: Transfer",
+        "Reject invalid input: Transfers",
+        "Accept eligible input: Transfers"
+      ],
+      "r2qTechniques": [
+        "Use Case Testing",
+        "Equivalence Partitioning (EP)",
+        "Boundary Value Analysis (BVA)",
+        "Domain Testing"
+      ],
+      "r2qFindings": 1
+    },
+    {
+      "id": "US-248",
+      "domains": [
+        {
+          "name": "Ticket quantity",
+          "type": "integer-range",
+          "unit": "tickets",
+          "values": [
+            {
+              "operator": ">=",
+              "value": 1
+            },
+            {
+              "operator": "<=",
+              "value": 10
+            },
+            {
+              "operator": "integer"
+            }
+          ],
+          "ranges": [
+            {
+              "min": 1,
+              "max": 10,
+              "minInclusive": true,
+              "maxInclusive": true
+            }
+          ],
+          "notes": "Whole-number values only."
+        }
+      ],
+      "numericEditorDomains": [
+        {
+          "name": "Ticket quantity",
+          "unit": "tickets",
+          "rules": [
+            {
+              "min": 1,
+              "max": 10,
+              "output": "Review partition: 1 to 10"
+            }
+          ],
+          "notes": "Whole-number values only."
+        }
+      ],
+      "entities": [
+        "Ticket",
+        "Ticket Tier",
+        "Booking",
+        "Quantity"
+      ],
+      "businessOperations": [
+        "Purchase Multiple Event Tickets",
+        "Determine the price per ticket",
+        "Validate required input: Ticket",
+        "Reject invalid input: Quantities",
+        "Purchase items: Tickets",
+        "Calculate result: Booking"
+      ],
+      "r2qTechniques": [
+        "Use Case Testing",
+        "Equivalence Partitioning (EP)",
+        "Boundary Value Analysis (BVA)",
+        "Domain Testing"
+      ],
+      "r2qFindings": 0
+    },
+    {
+      "id": "US-249",
+      "domains": [
+        {
+          "name": "Stay duration",
+          "type": "integer-range",
+          "unit": "nights",
+          "values": [
+            {
+              "operator": ">=",
+              "value": 1
+            },
+            {
+              "operator": "<=",
+              "value": 30
+            }
+          ],
+          "ranges": [
+            {
+              "min": 1,
+              "max": 30,
+              "minInclusive": true,
+              "maxInclusive": true
+            }
+          ],
+          "notes": ""
+        }
+      ],
+      "numericEditorDomains": [
+        {
+          "name": "Stay duration",
+          "unit": "nights",
+          "rules": [
+            {
+              "min": 1,
+              "max": 30,
+              "output": "Review partition: 1 to 30"
+            }
+          ],
+          "notes": ""
+        }
+      ],
+      "entities": [
+        "Accommodation",
+        "Reservation",
+        "Guest",
+        "Stay Duration"
+      ],
+      "businessOperations": [
+        "Reserve Accommodation",
+        "Validate required input: Date",
+        "Calculate result: Stay",
+        "Reject invalid input: Reservations"
+      ],
+      "r2qTechniques": [
+        "Equivalence Partitioning (EP)",
+        "Boundary Value Analysis (BVA)",
+        "Domain Testing"
+      ],
+      "r2qFindings": 0
+    },
+    {
+      "id": "US-250",
+      "domains": [
+        {
+          "name": "File size",
+          "type": "numeric-range",
+          "unit": "MB",
+          "values": [
+            {
+              "operator": "<=",
+              "value": 10
+            }
+          ],
+          "ranges": [
+            {
+              "min": 0,
+              "max": 10,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "The maximum permitted file size is 10 MB."
+            }
+          ],
+          "notes": ""
+        },
+        {
+          "name": "File count",
+          "type": "integer-range",
+          "unit": "files",
+          "values": [
+            {
+              "operator": "<=",
+              "value": 5
+            }
+          ],
+          "ranges": [
+            {
+              "min": 1,
+              "max": 5,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "Each submission can contain a maximum of five files."
+            }
+          ],
+          "notes": ""
+        },
+        {
+          "name": "File format",
+          "type": "categorical",
+          "unit": "category",
+          "values": [
+            "PDF",
+            "JPG",
+            "PNG",
+            "DOCX"
+          ],
+          "ranges": [],
+          "notes": "Confirm list completeness and unsupported-value behaviour."
+        }
+      ],
+      "numericEditorDomains": [
+        {
+          "name": "File size",
+          "unit": "MB",
+          "rules": [
+            {
+              "min": 0,
+              "max": 10,
+              "output": "Review partition: 0 to 10"
+            }
+          ],
+          "notes": "Input precision/step was not specified; the displayed step is provisional and must be confirmed."
+        },
+        {
+          "name": "File count",
+          "unit": "files",
+          "rules": [
+            {
+              "min": 1,
+              "max": 5,
+              "output": "Review partition: 1 to 5"
+            }
+          ],
+          "notes": ""
+        }
+      ],
+      "entities": [
+        "File",
+        "Document",
+        "Submission",
+        "File Format"
+      ],
+      "businessOperations": [
+        "Reject invalid input: Files",
+        "Accept eligible input: Files",
+        "Reject invalid input: File"
+      ],
+      "r2qTechniques": [
+        "Equivalence Partitioning (EP)",
+        "Boundary Value Analysis (BVA)"
+      ],
+      "r2qFindings": 1
+    },
+    {
+      "id": "US-251",
+      "domains": [
+        {
+          "name": "Age",
+          "type": "numeric-range",
+          "unit": "years",
+          "values": [
+            {
+              "operator": "between",
+              "min": 21,
+              "max": 60
+            }
+          ],
+          "ranges": [
+            {
+              "min": 21,
+              "max": 60,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "Applicants must be between 21 and 60 years old, inclusive."
+            }
+          ],
+          "notes": ""
+        },
+        {
+          "name": "Household income",
+          "type": "numeric-range",
+          "unit": "EGP",
+          "values": [
+            {
+              "operator": ">=",
+              "value": 5000
+            },
+            {
+              "operator": "<",
+              "value": 10000
+            },
+            {
+              "operator": "between",
+              "min": 5000,
+              "max": 10000
+            },
+            {
+              "operator": "<",
+              "value": 20000
+            },
+            {
+              "operator": "between",
+              "min": 10000,
+              "max": 20000
+            },
+            {
+              "operator": ">=",
+              "value": 20000
+            }
+          ],
+          "ranges": [
+            {
+              "min": 5000,
+              "max": null,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "Monthly income must be at least 5,000 EGP."
+            },
+            {
+              "min": 0,
+              "max": 10000,
+              "minInclusive": true,
+              "maxInclusive": false,
+              "source": "Applicants earning between 5,000 and less than 10,000 EGP may request loans up to 100,000 EGP."
+            },
+            {
+              "min": 5000,
+              "max": 10000,
+              "minInclusive": true,
+              "maxInclusive": false,
+              "source": "Applicants earning between 5,000 and less than 10,000 EGP may request loans up to 100,000 EGP."
+            },
+            {
+              "min": 0,
+              "max": 20000,
+              "minInclusive": true,
+              "maxInclusive": false,
+              "source": "Applicants earning between 10,000 and less than 20,000 EGP may request loans up to 250,000 EGP."
+            },
+            {
+              "min": 10000,
+              "max": 20000,
+              "minInclusive": true,
+              "maxInclusive": false,
+              "source": "Applicants earning between 10,000 and less than 20,000 EGP may request loans up to 250,000 EGP."
+            },
+            {
+              "min": 20000,
+              "max": null,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "Applicants earning 20,000 EGP or more may request loans up to 500,000 EGP."
+            }
+          ],
+          "notes": ""
+        },
+        {
+          "name": "Loan amount",
+          "type": "numeric-range",
+          "unit": "EGP",
+          "values": [
+            {
+              "operator": "between",
+              "min": 10000,
+              "max": 500000
+            },
+            {
+              "operator": "<=",
+              "value": 100000
+            },
+            {
+              "operator": "<=",
+              "value": 250000
+            },
+            {
+              "operator": "<=",
+              "value": 500000
+            }
+          ],
+          "ranges": [
+            {
+              "min": 10000,
+              "max": 500000,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "The requested loan amount must be between 10,000 and 500,000 EGP."
+            }
+          ],
+          "notes": "Income-category-specific loan cap; analyse together with applicant income."
+        },
+        {
+          "name": "Credit score",
+          "type": "numeric-range",
+          "unit": "",
+          "values": [
+            {
+              "operator": "<",
+              "value": 600
+            }
+          ],
+          "ranges": [
+            {
+              "min": null,
+              "max": 600,
+              "minInclusive": true,
+              "maxInclusive": false,
+              "source": "Applicants with a credit score below 600 are not eligible."
+            }
+          ],
+          "notes": ""
+        },
+        {
+          "name": "Eligibility class",
+          "type": "categorical",
+          "unit": "status",
+          "values": [
+            "Eligible",
+            "Ineligible"
+          ],
+          "ranges": [],
+          "notes": ""
+        }
+      ],
+      "numericEditorDomains": [
+        {
+          "name": "Age",
+          "unit": "years",
+          "rules": [
+            {
+              "min": 21,
+              "max": 60,
+              "output": "Review partition: 21 to 60"
+            }
+          ],
+          "notes": "Input precision/step was not specified; the displayed step is provisional and must be confirmed."
+        },
+        {
+          "name": "Loan amount",
+          "unit": "EGP",
+          "rules": [
+            {
+              "min": 10000,
+              "max": 500000,
+              "output": "Review partition: 10000 to 500000"
+            }
+          ],
+          "notes": "Income-category-specific loan cap; analyse together with applicant income. Input precision/step was not specified; the displayed step is provisional and must be confirmed."
+        }
+      ],
+      "entities": [
+        "Applicant",
+        "Loan",
+        "Income",
+        "Credit Score",
+        "Score"
+      ],
+      "businessOperations": [
+        "Apply",
+        "Validate required input: Income",
+        "Validate required input: Loan",
+        "Reject invalid input: Loan",
+        "Determine eligibility: Score"
+      ],
+      "r2qTechniques": [
+        "Use Case Testing",
+        "Equivalence Partitioning (EP)",
+        "Boundary Value Analysis (BVA)",
+        "Domain Testing"
+      ],
+      "r2qFindings": 0
+    },
+    {
+      "id": "US-252",
+      "domains": [
+        {
+          "name": "Weight",
+          "type": "numeric-range",
+          "unit": "kg",
+          "values": [
+            {
+              "operator": "between",
+              "min": 0.5,
+              "max": 30
+            },
+            {
+              "operator": "<=",
+              "value": 5
+            },
+            {
+              "operator": ">",
+              "value": 5
+            },
+            {
+              "operator": ">",
+              "value": 20
+            }
+          ],
+          "ranges": [
+            {
+              "min": 0.5,
+              "max": 30,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "Parcel weight must be between 0.5 and 30 kg, inclusive."
+            }
+          ],
+          "notes": "Review threshold role against the overall valid weight range."
+        },
+        {
+          "name": "Delivery distance",
+          "type": "numeric-range",
+          "unit": "km",
+          "values": [
+            {
+              "operator": "between",
+              "min": 1,
+              "max": 500
+            }
+          ],
+          "ranges": [
+            {
+              "min": 1,
+              "max": 500,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "Delivery distance must be between 1 and 500 km, inclusive."
+            }
+          ],
+          "notes": ""
+        }
+      ],
+      "numericEditorDomains": [
+        {
+          "name": "Weight",
+          "unit": "kg",
+          "rules": [
+            {
+              "min": 0.5,
+              "max": 30,
+              "output": "Review partition: 0.5 to 30"
+            }
+          ],
+          "notes": "Review threshold role against the overall valid weight range. Input precision/step was not specified; the displayed step is provisional and must be confirmed."
+        },
+        {
+          "name": "Delivery distance",
+          "unit": "km",
+          "rules": [
+            {
+              "min": 1,
+              "max": 500,
+              "output": "Review partition: 1 to 500"
+            }
+          ],
+          "notes": "Input precision/step was not specified; the displayed step is provisional and must be confirmed."
+        }
+      ],
+      "entities": [
+        "Order",
+        "Parcel",
+        "Weight",
+        "Shipment",
+        "Distance",
+        "Delivery Fee"
+      ],
+      "businessOperations": [
+        "Calculate the total fee as the base delivery fee plus the additional weight charge",
+        "Validate required input: Parcel",
+        "Validate required input: Distance",
+        "Reject invalid input: Weight",
+        "Calculate result: Weight"
+      ],
+      "r2qTechniques": [
+        "Equivalence Partitioning (EP)",
+        "Boundary Value Analysis (BVA)",
+        "Domain Testing"
+      ],
+      "r2qFindings": 0
+    },
+    {
+      "id": "US-253",
+      "domains": [
+        {
+          "name": "GPA",
+          "type": "numeric-range",
+          "unit": "",
+          "values": [
+            {
+              "operator": "between",
+              "min": 0,
+              "max": 4
+            },
+            {
+              "operator": "<",
+              "value": 3
+            },
+            {
+              "operator": "<",
+              "value": 10
+            },
+            {
+              "operator": "between",
+              "min": 3,
+              "max": 3.5
+            },
+            {
+              "operator": "<",
+              "value": 15
+            },
+            {
+              "operator": "between",
+              "min": 3.5,
+              "max": 3.8
+            },
+            {
+              "operator": "<",
+              "value": 20
+            },
+            {
+              "operator": ">=",
+              "value": 3.8
+            }
+          ],
+          "ranges": [
+            {
+              "min": 0,
+              "max": 4,
+              "minInclusive": true,
+              "maxInclusive": false,
+              "source": "Student GPA must be between 0.0 and 4.0."
+            },
+            {
+              "min": 0,
+              "max": 3,
+              "minInclusive": true,
+              "maxInclusive": false,
+              "source": "Students with a GPA below 3.0 are not eligible."
+            },
+            {
+              "min": 0,
+              "max": 10,
+              "minInclusive": true,
+              "maxInclusive": false,
+              "source": "Students with a GPA from 3.0 to less than 3.5 qualify for a 25% scholarship when household income is below 10,000 EGP."
+            },
+            {
+              "min": 3,
+              "max": 3.5,
+              "minInclusive": true,
+              "maxInclusive": false,
+              "source": "Students with a GPA from 3.0 to less than 3.5 qualify for a 25% scholarship when household income is below 10,000 EGP."
+            },
+            {
+              "min": 0,
+              "max": 15,
+              "minInclusive": true,
+              "maxInclusive": false,
+              "source": "Students with a GPA from 3.5 to less than 3.8 qualify for a 50% scholarship when household income is below 15,000 EGP."
+            },
+            {
+              "min": 3.5,
+              "max": 3.8,
+              "minInclusive": true,
+              "maxInclusive": false,
+              "source": "Students with a GPA from 3.5 to less than 3.8 qualify for a 50% scholarship when household income is below 15,000 EGP."
+            },
+            {
+              "min": 0,
+              "max": 20,
+              "minInclusive": true,
+              "maxInclusive": false,
+              "source": "Students with a GPA of 3.8 or above qualify for a 75% scholarship when household income is below 20,000 EGP."
+            },
+            {
+              "min": 3.8,
+              "max": null,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "Students with a GPA of 3.8 or above qualify for a 75% scholarship when household income is below 20,000 EGP."
+            }
+          ],
+          "notes": "Below-threshold class is ineligible; confirm GPA precision."
+        },
+        {
+          "name": "Household income",
+          "type": "numeric-range",
+          "unit": "EGP",
+          "values": [
+            {
+              "operator": "<",
+              "value": 10000
+            },
+            {
+              "operator": "<",
+              "value": 15000
+            },
+            {
+              "operator": "<",
+              "value": 20000
+            }
+          ],
+          "ranges": [
+            {
+              "min": 0,
+              "max": 10000,
+              "minInclusive": true,
+              "maxInclusive": false,
+              "source": "Students with a GPA from 3.0 to less than 3.5 qualify for a 25% scholarship when household income is below 10,000 EGP."
+            },
+            {
+              "min": null,
+              "max": 10000,
+              "minInclusive": true,
+              "maxInclusive": false,
+              "source": "Students with a GPA from 3.0 to less than 3.5 qualify for a 25% scholarship when household income is below 10,000 EGP."
+            },
+            {
+              "min": 0,
+              "max": 15000,
+              "minInclusive": true,
+              "maxInclusive": false,
+              "source": "Students with a GPA from 3.5 to less than 3.8 qualify for a 50% scholarship when household income is below 15,000 EGP."
+            },
+            {
+              "min": null,
+              "max": 15000,
+              "minInclusive": true,
+              "maxInclusive": false,
+              "source": "Students with a GPA from 3.5 to less than 3.8 qualify for a 50% scholarship when household income is below 15,000 EGP."
+            },
+            {
+              "min": 0,
+              "max": 20000,
+              "minInclusive": true,
+              "maxInclusive": false,
+              "source": "Students with a GPA of 3.8 or above qualify for a 75% scholarship when household income is below 20,000 EGP."
+            },
+            {
+              "min": null,
+              "max": 20000,
+              "minInclusive": true,
+              "maxInclusive": false,
+              "source": "Students with a GPA of 3.8 or above qualify for a 75% scholarship when household income is below 20,000 EGP."
+            }
+          ],
+          "notes": ""
+        },
+        {
+          "name": "Eligibility class",
+          "type": "categorical",
+          "unit": "status",
+          "values": [
+            "Eligible",
+            "Ineligible"
+          ],
+          "ranges": [],
+          "notes": ""
+        }
+      ],
+      "numericEditorDomains": [
+        {
+          "name": "GPA",
+          "unit": "",
+          "rules": [
+            {
+              "min": 3,
+              "max": 3.5,
+              "output": "Review partition: 3 to 3.5 (upper boundary exclusive)"
+            },
+            {
+              "min": 3.5,
+              "max": 3.8,
+              "output": "Review partition: 3.5 to 3.8 (upper boundary exclusive)"
+            },
+            {
+              "min": 3.8,
+              "max": null,
+              "output": "Review partition: 3.8 to +∞"
+            }
+          ],
+          "notes": "Below-threshold class is ineligible; confirm GPA precision. Input precision/step was not specified; the displayed step is provisional and must be confirmed."
+        }
+      ],
+      "entities": [
+        "Student",
+        "Income",
+        "Scholarship",
+        "GPA",
+        "Household Income",
+        "Tuition Fee"
+      ],
+      "businessOperations": [
+        "Apply",
+        "Apply applied to the student's tuition fees",
+        "Validate required input: Gpa",
+        "Validate required input: Income",
+        "Determine eligibility: Gpa",
+        "Calculate result: Income"
+      ],
+      "r2qTechniques": [
+        "Use Case Testing",
+        "Equivalence Partitioning (EP)",
+        "Boundary Value Analysis (BVA)",
+        "Domain Testing",
+        "Decision Table Testing"
+      ],
+      "r2qFindings": 2
+    },
+    {
+      "id": "US-254",
+      "domains": [
+        {
+          "name": "Age",
+          "type": "numeric-range",
+          "unit": "years",
+          "values": [
+            {
+              "operator": ">=",
+              "value": 21
+            },
+            {
+              "operator": ">=",
+              "value": 23
+            },
+            {
+              "operator": ">=",
+              "value": 25
+            },
+            {
+              "operator": ">",
+              "value": 70
+            }
+          ],
+          "ranges": [
+            {
+              "min": 21,
+              "max": null,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "Applicants must be at least 21 years old."
+            },
+            {
+              "min": 23,
+              "max": null,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "Standard vehicles require a minimum driver age of 23 years and at least 2 years of driving experience."
+            },
+            {
+              "min": 25,
+              "max": null,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "Luxury vehicles require a minimum driver age of 25 years and at least 5 years of driving experience."
+            },
+            {
+              "min": 70,
+              "max": null,
+              "minInclusive": false,
+              "maxInclusive": true,
+              "source": "Applicants exceeding 70 years of age cannot rent Luxury vehicles."
+            }
+          ],
+          "notes": ""
+        },
+        {
+          "name": "Driving experience",
+          "type": "integer-range",
+          "unit": "years",
+          "values": [
+            {
+              "operator": ">=",
+              "value": 1
+            },
+            {
+              "operator": ">=",
+              "value": 2
+            },
+            {
+              "operator": ">=",
+              "value": 5
+            }
+          ],
+          "ranges": [
+            {
+              "min": 1,
+              "max": null,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "Economy vehicles require a minimum driver age of 21 years and at least 1 year of driving experience."
+            },
+            {
+              "min": 2,
+              "max": null,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "Standard vehicles require a minimum driver age of 23 years and at least 2 years of driving experience."
+            },
+            {
+              "min": 5,
+              "max": null,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "Luxury vehicles require a minimum driver age of 25 years and at least 5 years of driving experience."
+            }
+          ],
+          "notes": "Completed whole years are required where specified."
+        },
+        {
+          "name": "Vehicle category",
+          "type": "categorical",
+          "unit": "category",
+          "values": [
+            "Economy",
+            "Standard",
+            "Luxury"
+          ],
+          "ranges": [],
+          "notes": "Confirm list completeness and unsupported-value behaviour."
+        },
+        {
+          "name": "Eligibility class",
+          "type": "categorical",
+          "unit": "status",
+          "values": [
+            "Eligible",
+            "Ineligible"
+          ],
+          "ranges": [],
+          "notes": ""
+        }
+      ],
+      "numericEditorDomains": [],
+      "entities": [
+        "Applicant",
+        "Vehicle",
+        "Driving Experience",
+        "Rental Category",
+        "Age"
+      ],
+      "businessOperations": [
+        "Validate required input: Vehicles",
+        "Reject invalid input: Vehicle",
+        "Determine eligibility: Vehicle"
+      ],
+      "r2qTechniques": [
+        "Equivalence Partitioning (EP)",
+        "Boundary Value Analysis (BVA)",
+        "Domain Testing",
+        "Pairwise / Combinatorial Testing"
+      ],
+      "r2qFindings": 0
+    },
+    {
+      "id": "US-255",
+      "domains": [
+        {
+          "name": "Age",
+          "type": "numeric-range",
+          "unit": "years",
+          "values": [
+            {
+              "operator": "between",
+              "min": 18,
+              "max": 75
+            },
+            {
+              "operator": "between",
+              "min": 18,
+              "max": 25
+            },
+            {
+              "operator": "between",
+              "min": 26,
+              "max": 60
+            },
+            {
+              "operator": "between",
+              "min": 61,
+              "max": 75
+            }
+          ],
+          "ranges": [
+            {
+              "min": 18,
+              "max": 75,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "Applicants must be between 18 and 75 years old, inclusive."
+            },
+            {
+              "min": 18,
+              "max": 25,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "Customers aged 18 to 25 incur a 20% surcharge."
+            },
+            {
+              "min": 26,
+              "max": 60,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "Customers aged 26 to 60 pay the standard base premium."
+            },
+            {
+              "min": 61,
+              "max": 75,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "Customers aged 61 to 75 incur a 30% surcharge."
+            }
+          ],
+          "notes": ""
+        },
+        {
+          "name": "Base annual premium",
+          "type": "numeric-range",
+          "unit": "EGP",
+          "values": [
+            {
+              "operator": "=",
+              "value": 2000
+            },
+            {
+              "operator": "=",
+              "value": 3500
+            },
+            {
+              "operator": "=",
+              "value": 5000
+            }
+          ],
+          "ranges": [
+            {
+              "min": 2000,
+              "max": 2000,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "3. Basic coverage has a base annual premium of 2,000 EGP."
+            },
+            {
+              "min": 3500,
+              "max": 3500,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "4. Standard coverage has a base annual premium of 3,500 EGP."
+            },
+            {
+              "min": 5000,
+              "max": 5000,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "5. Premium coverage has a base annual premium of 5,000 EGP."
+            }
+          ],
+          "notes": ""
+        },
+        {
+          "name": "Age surcharge",
+          "type": "numeric-range",
+          "unit": "%",
+          "values": [
+            {
+              "operator": "=",
+              "value": 20
+            },
+            {
+              "operator": "=",
+              "value": 30
+            }
+          ],
+          "ranges": [
+            {
+              "min": 20,
+              "max": 20,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "20% surcharge"
+            },
+            {
+              "min": 30,
+              "max": 30,
+              "minInclusive": true,
+              "maxInclusive": true,
+              "source": "30% surcharge"
+            }
+          ],
+          "notes": ""
+        },
+        {
+          "name": "Coverage type",
+          "type": "categorical",
+          "unit": "category",
+          "values": [
+            "Basic",
+            "Standard",
+            "Premium"
+          ],
+          "ranges": [],
+          "notes": "Confirm list completeness and unsupported-value behaviour."
+        }
+      ],
+      "numericEditorDomains": [
+        {
+          "name": "Age",
+          "unit": "years",
+          "rules": [
+            {
+              "min": 18,
+              "max": 25,
+              "output": "Review partition: 18 to 25"
+            },
+            {
+              "min": 26,
+              "max": 60,
+              "output": "Review partition: 26 to 60"
+            },
+            {
+              "min": 61,
+              "max": 75,
+              "output": "Review partition: 61 to 75"
+            }
+          ],
+          "notes": "Input precision/step was not specified; the displayed step is provisional and must be confirmed."
+        },
+        {
+          "name": "Base annual premium",
+          "unit": "EGP",
+          "rules": [
+            {
+              "min": 2000,
+              "max": 2000,
+              "output": "Review partition: 2000 to 2000"
+            },
+            {
+              "min": 3500,
+              "max": 3500,
+              "output": "Review partition: 3500 to 3500"
+            },
+            {
+              "min": 5000,
+              "max": 5000,
+              "output": "Review partition: 5000 to 5000"
+            }
+          ],
+          "notes": "Input precision/step was not specified; the displayed step is provisional and must be confirmed."
+        },
+        {
+          "name": "Age surcharge",
+          "unit": "%",
+          "rules": [
+            {
+              "min": 20,
+              "max": 20,
+              "output": "Review partition: 20 to 20"
+            },
+            {
+              "min": 30,
+              "max": 30,
+              "output": "Review partition: 30 to 30"
+            }
+          ],
+          "notes": "Input precision/step was not specified; the displayed step is provisional and must be confirmed."
+        }
+      ],
+      "entities": [
+        "Applicant",
+        "Insurance Plan",
+        "Coverage",
+        "Insurance Premium",
+        "Age"
+      ],
+      "businessOperations": [
+        "Calculate result: Premium",
+        "Reject invalid input: Coverage"
+      ],
+      "r2qTechniques": [
+        "Use Case Testing",
+        "Equivalence Partitioning (EP)",
+        "Boundary Value Analysis (BVA)",
+        "Domain Testing",
+        "Pairwise / Combinatorial Testing"
+      ],
+      "r2qFindings": 0
+    }
+  ]
+}

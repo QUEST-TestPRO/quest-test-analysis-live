@@ -1,0 +1,13 @@
+QUEST – TestPRO v1.6.0
+
+Baseline: v1.5.0
+Scope: Retake-story parser refinement and typed multi-domain extraction.
+
+Changes:
+- Black Box EP/BVA normalizes examination score (<50%), retake attempts (0–1), and days since original result (0–30) into separate numeric dimensions.
+- Numbered acceptance-criterion lines are supported by structured dimension extraction.
+- Multi-domain review includes categorical examination outcome and score-record integrity domains.
+- CRUD extracts Student, Examination, Retake and Examination Result candidates plus five acceptance-criterion business functions.
+- R2Q adds evidence-linked review prompts for the score/pass boundary, retake allowance scope, deadline inclusivity and score-record relationship.
+
+Validation: see tests/retake-multi-domain-regression.js and release notes.

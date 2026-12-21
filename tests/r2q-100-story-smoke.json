@@ -1,0 +1,502 @@
+[
+  {
+    "domain": "telecom",
+    "id": "TEL-01",
+    "text": "As a subscriber, I want to view my data balance so that I can manage my mobile service."
+  },
+  {
+    "domain": "banking",
+    "id": "BNK-01",
+    "text": "As a bank customer, I want to view my account balance so that I can manage my finances securely."
+  },
+  {
+    "domain": "healthcare",
+    "id": "HLC-01",
+    "text": "As a patient, I want to book an appointment so that I can manage my care."
+  },
+  {
+    "domain": "e-commerce",
+    "id": "ECM-01",
+    "text": "As an online shopper, I want to add a product to my shopping cart so that I can complete my purchase conveniently."
+  },
+  {
+    "domain": "government",
+    "id": "GOV-01",
+    "text": "As a citizen, I want to renew my passport online so that I can access government services remotely."
+  },
+  {
+    "domain": "telecom",
+    "id": "TEL-02",
+    "text": "As a subscriber, I want to recharge my prepaid line so that I can manage my mobile service."
+  },
+  {
+    "domain": "banking",
+    "id": "BNK-02",
+    "text": "As a bank customer, I want to transfer money between accounts so that I can manage my finances securely."
+  },
+  {
+    "domain": "healthcare",
+    "id": "HLC-02",
+    "text": "As a patient, I want to view my medical record so that I can manage my care."
+  },
+  {
+    "domain": "e-commerce",
+    "id": "ECM-02",
+    "text": "As an online shopper, I want to track my order status so that I can complete my purchase conveniently."
+  },
+  {
+    "domain": "government",
+    "id": "GOV-02",
+    "text": "As a citizen, I want to submit a renewal application so that I can access government services remotely."
+  },
+  {
+    "domain": "telecom",
+    "id": "TEL-03",
+    "text": "As a subscriber, I want to change my subscription plan so that I can manage my mobile service."
+  },
+  {
+    "domain": "banking",
+    "id": "BNK-03",
+    "text": "As a bank customer, I want to freeze my bank card so that I can manage my finances securely."
+  },
+  {
+    "domain": "healthcare",
+    "id": "HLC-03",
+    "text": "As a patient, I want to request a prescription renewal so that I can manage my care."
+  },
+  {
+    "domain": "e-commerce",
+    "id": "ECM-03",
+    "text": "As an online shopper, I want to pay for my order so that I can complete my purchase conveniently."
+  },
+  {
+    "domain": "government",
+    "id": "GOV-03",
+    "text": "As a citizen, I want to upload a supporting document so that I can access government services remotely."
+  },
+  {
+    "domain": "telecom",
+    "id": "TEL-04",
+    "text": "As a subscriber, I want to activate roaming so that I can manage my mobile service."
+  },
+  {
+    "domain": "banking",
+    "id": "BNK-04",
+    "text": "As a bank customer, I want to download a transaction statement so that I can manage my finances securely."
+  },
+  {
+    "domain": "healthcare",
+    "id": "HLC-04",
+    "text": "As a patient, I want to receive a test result notification so that I can manage my care."
+  },
+  {
+    "domain": "e-commerce",
+    "id": "ECM-04",
+    "text": "As an online shopper, I want to update my delivery address so that I can complete my purchase conveniently."
+  },
+  {
+    "domain": "government",
+    "id": "GOV-04",
+    "text": "As a citizen, I want to track my application status so that I can access government services remotely."
+  },
+  {
+    "domain": "telecom",
+    "id": "TEL-05",
+    "text": "As a subscriber, I want to suspend my SIM so that I can manage my mobile service."
+  },
+  {
+    "domain": "banking",
+    "id": "BNK-05",
+    "text": "As a bank customer, I want to pay a bill so that I can manage my finances securely."
+  },
+  {
+    "domain": "healthcare",
+    "id": "HLC-05",
+    "text": "As a patient, I want to cancel an appointment so that I can manage my care."
+  },
+  {
+    "domain": "e-commerce",
+    "id": "ECM-05",
+    "text": "As an online shopper, I want to return a product so that I can complete my purchase conveniently."
+  },
+  {
+    "domain": "government",
+    "id": "GOV-05",
+    "text": "As a citizen, I want to pay the renewal fee so that I can access government services remotely."
+  },
+  {
+    "domain": "telecom",
+    "id": "TEL-06",
+    "text": "As a subscriber, I want to view my data balance so that I can manage my mobile service."
+  },
+  {
+    "domain": "banking",
+    "id": "BNK-06",
+    "text": "As a bank customer, I want to view my account balance so that I can manage my finances securely."
+  },
+  {
+    "domain": "healthcare",
+    "id": "HLC-06",
+    "text": "As a patient, I want to book an appointment so that I can manage my care."
+  },
+  {
+    "domain": "e-commerce",
+    "id": "ECM-06",
+    "text": "As an online shopper, I want to add a product to my shopping cart so that I can complete my purchase conveniently."
+  },
+  {
+    "domain": "government",
+    "id": "GOV-06",
+    "text": "As a citizen, I want to renew my passport online so that I can access government services remotely."
+  },
+  {
+    "domain": "telecom",
+    "id": "TEL-07",
+    "text": "As a subscriber, I want to recharge my prepaid line so that I can manage my mobile service."
+  },
+  {
+    "domain": "banking",
+    "id": "BNK-07",
+    "text": "As a bank customer, I want to transfer money between accounts so that I can manage my finances securely."
+  },
+  {
+    "domain": "healthcare",
+    "id": "HLC-07",
+    "text": "As a patient, I want to view my medical record so that I can manage my care."
+  },
+  {
+    "domain": "e-commerce",
+    "id": "ECM-07",
+    "text": "As an online shopper, I want to track my order status so that I can complete my purchase conveniently."
+  },
+  {
+    "domain": "government",
+    "id": "GOV-07",
+    "text": "As a citizen, I want to submit a renewal application so that I can access government services remotely."
+  },
+  {
+    "domain": "telecom",
+    "id": "TEL-08",
+    "text": "As a subscriber, I want to change my subscription plan so that I can manage my mobile service."
+  },
+  {
+    "domain": "banking",
+    "id": "BNK-08",
+    "text": "As a bank customer, I want to freeze my bank card so that I can manage my finances securely."
+  },
+  {
+    "domain": "healthcare",
+    "id": "HLC-08",
+    "text": "As a patient, I want to request a prescription renewal so that I can manage my care."
+  },
+  {
+    "domain": "e-commerce",
+    "id": "ECM-08",
+    "text": "As an online shopper, I want to pay for my order so that I can complete my purchase conveniently."
+  },
+  {
+    "domain": "government",
+    "id": "GOV-08",
+    "text": "As a citizen, I want to upload a supporting document so that I can access government services remotely."
+  },
+  {
+    "domain": "telecom",
+    "id": "TEL-09",
+    "text": "As a subscriber, I want to activate roaming so that I can manage my mobile service."
+  },
+  {
+    "domain": "banking",
+    "id": "BNK-09",
+    "text": "As a bank customer, I want to download a transaction statement so that I can manage my finances securely."
+  },
+  {
+    "domain": "healthcare",
+    "id": "HLC-09",
+    "text": "As a patient, I want to receive a test result notification so that I can manage my care."
+  },
+  {
+    "domain": "e-commerce",
+    "id": "ECM-09",
+    "text": "As an online shopper, I want to update my delivery address so that I can complete my purchase conveniently."
+  },
+  {
+    "domain": "government",
+    "id": "GOV-09",
+    "text": "As a citizen, I want to track my application status so that I can access government services remotely."
+  },
+  {
+    "domain": "telecom",
+    "id": "TEL-10",
+    "text": "As a subscriber, I want to suspend my SIM so that I can manage my mobile service."
+  },
+  {
+    "domain": "banking",
+    "id": "BNK-10",
+    "text": "As a bank customer, I want to pay a bill so that I can manage my finances securely."
+  },
+  {
+    "domain": "healthcare",
+    "id": "HLC-10",
+    "text": "As a patient, I want to cancel an appointment so that I can manage my care."
+  },
+  {
+    "domain": "e-commerce",
+    "id": "ECM-10",
+    "text": "As an online shopper, I want to return a product so that I can complete my purchase conveniently."
+  },
+  {
+    "domain": "government",
+    "id": "GOV-10",
+    "text": "As a citizen, I want to pay the renewal fee so that I can access government services remotely."
+  },
+  {
+    "domain": "telecom",
+    "id": "TEL-11",
+    "text": "As a subscriber, I want to view my data balance so that I can manage my mobile service."
+  },
+  {
+    "domain": "banking",
+    "id": "BNK-11",
+    "text": "As a bank customer, I want to view my account balance so that I can manage my finances securely."
+  },
+  {
+    "domain": "healthcare",
+    "id": "HLC-11",
+    "text": "As a patient, I want to book an appointment so that I can manage my care."
+  },
+  {
+    "domain": "e-commerce",
+    "id": "ECM-11",
+    "text": "As an online shopper, I want to add a product to my shopping cart so that I can complete my purchase conveniently."
+  },
+  {
+    "domain": "government",
+    "id": "GOV-11",
+    "text": "As a citizen, I want to renew my passport online so that I can access government services remotely."
+  },
+  {
+    "domain": "telecom",
+    "id": "TEL-12",
+    "text": "As a subscriber, I want to recharge my prepaid line so that I can manage my mobile service."
+  },
+  {
+    "domain": "banking",
+    "id": "BNK-12",
+    "text": "As a bank customer, I want to transfer money between accounts so that I can manage my finances securely."
+  },
+  {
+    "domain": "healthcare",
+    "id": "HLC-12",
+    "text": "As a patient, I want to view my medical record so that I can manage my care."
+  },
+  {
+    "domain": "e-commerce",
+    "id": "ECM-12",
+    "text": "As an online shopper, I want to track my order status so that I can complete my purchase conveniently."
+  },
+  {
+    "domain": "government",
+    "id": "GOV-12",
+    "text": "As a citizen, I want to submit a renewal application so that I can access government services remotely."
+  },
+  {
+    "domain": "telecom",
+    "id": "TEL-13",
+    "text": "As a subscriber, I want to change my subscription plan so that I can manage my mobile service."
+  },
+  {
+    "domain": "banking",
+    "id": "BNK-13",
+    "text": "As a bank customer, I want to freeze my bank card so that I can manage my finances securely."
+  },
+  {
+    "domain": "healthcare",
+    "id": "HLC-13",
+    "text": "As a patient, I want to request a prescription renewal so that I can manage my care."
+  },
+  {
+    "domain": "e-commerce",
+    "id": "ECM-13",
+    "text": "As an online shopper, I want to pay for my order so that I can complete my purchase conveniently."
+  },
+  {
+    "domain": "government",
+    "id": "GOV-13",
+    "text": "As a citizen, I want to upload a supporting document so that I can access government services remotely."
+  },
+  {
+    "domain": "telecom",
+    "id": "TEL-14",
+    "text": "As a subscriber, I want to activate roaming so that I can manage my mobile service."
+  },
+  {
+    "domain": "banking",
+    "id": "BNK-14",
+    "text": "As a bank customer, I want to download a transaction statement so that I can manage my finances securely."
+  },
+  {
+    "domain": "healthcare",
+    "id": "HLC-14",
+    "text": "As a patient, I want to receive a test result notification so that I can manage my care."
+  },
+  {
+    "domain": "e-commerce",
+    "id": "ECM-14",
+    "text": "As an online shopper, I want to update my delivery address so that I can complete my purchase conveniently."
+  },
+  {
+    "domain": "government",
+    "id": "GOV-14",
+    "text": "As a citizen, I want to track my application status so that I can access government services remotely."
+  },
+  {
+    "domain": "telecom",
+    "id": "TEL-15",
+    "text": "As a subscriber, I want to suspend my SIM so that I can manage my mobile service."
+  },
+  {
+    "domain": "banking",
+    "id": "BNK-15",
+    "text": "As a bank customer, I want to pay a bill so that I can manage my finances securely."
+  },
+  {
+    "domain": "healthcare",
+    "id": "HLC-15",
+    "text": "As a patient, I want to cancel an appointment so that I can manage my care."
+  },
+  {
+    "domain": "e-commerce",
+    "id": "ECM-15",
+    "text": "As an online shopper, I want to return a product so that I can complete my purchase conveniently."
+  },
+  {
+    "domain": "government",
+    "id": "GOV-15",
+    "text": "As a citizen, I want to pay the renewal fee so that I can access government services remotely."
+  },
+  {
+    "domain": "telecom",
+    "id": "TEL-16",
+    "text": "As a subscriber, I want to view my data balance so that I can manage my mobile service."
+  },
+  {
+    "domain": "banking",
+    "id": "BNK-16",
+    "text": "As a bank customer, I want to view my account balance so that I can manage my finances securely."
+  },
+  {
+    "domain": "healthcare",
+    "id": "HLC-16",
+    "text": "As a patient, I want to book an appointment so that I can manage my care."
+  },
+  {
+    "domain": "e-commerce",
+    "id": "ECM-16",
+    "text": "As an online shopper, I want to add a product to my shopping cart so that I can complete my purchase conveniently."
+  },
+  {
+    "domain": "government",
+    "id": "GOV-16",
+    "text": "As a citizen, I want to renew my passport online so that I can access government services remotely."
+  },
+  {
+    "domain": "telecom",
+    "id": "TEL-17",
+    "text": "As a subscriber, I want to recharge my prepaid line so that I can manage my mobile service."
+  },
+  {
+    "domain": "banking",
+    "id": "BNK-17",
+    "text": "As a bank customer, I want to transfer money between accounts so that I can manage my finances securely."
+  },
+  {
+    "domain": "healthcare",
+    "id": "HLC-17",
+    "text": "As a patient, I want to view my medical record so that I can manage my care."
+  },
+  {
+    "domain": "e-commerce",
+    "id": "ECM-17",
+    "text": "As an online shopper, I want to track my order status so that I can complete my purchase conveniently."
+  },
+  {
+    "domain": "government",
+    "id": "GOV-17",
+    "text": "As a citizen, I want to submit a renewal application so that I can access government services remotely."
+  },
+  {
+    "domain": "telecom",
+    "id": "TEL-18",
+    "text": "As a subscriber, I want to change my subscription plan so that I can manage my mobile service."
+  },
+  {
+    "domain": "banking",
+    "id": "BNK-18",
+    "text": "As a bank customer, I want to freeze my bank card so that I can manage my finances securely."
+  },
+  {
+    "domain": "healthcare",
+    "id": "HLC-18",
+    "text": "As a patient, I want to request a prescription renewal so that I can manage my care."
+  },
+  {
+    "domain": "e-commerce",
+    "id": "ECM-18",
+    "text": "As an online shopper, I want to pay for my order so that I can complete my purchase conveniently."
+  },
+  {
+    "domain": "government",
+    "id": "GOV-18",
+    "text": "As a citizen, I want to upload a supporting document so that I can access government services remotely."
+  },
+  {
+    "domain": "telecom",
+    "id": "TEL-19",
+    "text": "As a subscriber, I want to activate roaming so that I can manage my mobile service."
+  },
+  {
+    "domain": "banking",
+    "id": "BNK-19",
+    "text": "As a bank customer, I want to download a transaction statement so that I can manage my finances securely."
+  },
+  {
+    "domain": "healthcare",
+    "id": "HLC-19",
+    "text": "As a patient, I want to receive a test result notification so that I can manage my care."
+  },
+  {
+    "domain": "e-commerce",
+    "id": "ECM-19",
+    "text": "As an online shopper, I want to update my delivery address so that I can complete my purchase conveniently."
+  },
+  {
+    "domain": "government",
+    "id": "GOV-19",
+    "text": "As a citizen, I want to track my application status so that I can access government services remotely."
+  },
+  {
+    "domain": "telecom",
+    "id": "TEL-20",
+    "text": "As a subscriber, I want to suspend my SIM so that I can manage my mobile service."
+  },
+  {
+    "domain": "banking",
+    "id": "BNK-20",
+    "text": "As a bank customer, I want to pay a bill so that I can manage my finances securely."
+  },
+  {
+    "domain": "healthcare",
+    "id": "HLC-20",
+    "text": "As a patient, I want to cancel an appointment so that I can manage my care."
+  },
+  {
+    "domain": "e-commerce",
+    "id": "ECM-20",
+    "text": "As an online shopper, I want to return a product so that I can complete my purchase conveniently."
+  },
+  {
+    "domain": "government",
+    "id": "GOV-20",
+    "text": "As a citizen, I want to pay the renewal fee so that I can access government services remotely."
+  }
+]

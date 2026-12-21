@@ -1,0 +1,202 @@
+[
+  {
+    "id": "US-01",
+    "title": "Product Search",
+    "actor": "customer",
+    "goal": "search for products by name, category, and price range",
+    "benefit": "find products that meet my needs",
+    "criteria": 5
+  },
+  {
+    "id": "US-02",
+    "title": "Shopping Cart Management",
+    "actor": "customer",
+    "goal": "add, update, and remove products from my shopping cart",
+    "benefit": "manage my purchases before checkout",
+    "criteria": 6
+  },
+  {
+    "id": "US-03",
+    "title": "Apply Discount Coupon",
+    "actor": "customer",
+    "goal": "apply a discount coupon during checkout",
+    "benefit": "reduce my order cost",
+    "criteria": 6
+  },
+  {
+    "id": "US-04",
+    "title": "Money Transfer",
+    "actor": "bank customer",
+    "goal": "transfer money between bank accounts",
+    "benefit": "send funds securely",
+    "criteria": 6
+  },
+  {
+    "id": "US-05",
+    "title": "Transaction PIN Validation",
+    "actor": "bank customer",
+    "goal": "authorise transactions using a PIN",
+    "benefit": "protect my account from unauthorised transfers",
+    "criteria": 6
+  },
+  {
+    "id": "US-06",
+    "title": "Bill Payment",
+    "actor": "customer",
+    "goal": "pay electricity, water, and internet bills online",
+    "benefit": "complete payments conveniently",
+    "criteria": 6
+  },
+  {
+    "id": "US-07",
+    "title": "Doctor Appointment Booking",
+    "actor": "patient",
+    "goal": "book an available appointment with a doctor",
+    "benefit": "receive medical consultation at my preferred time",
+    "criteria": 6
+  },
+  {
+    "id": "US-08",
+    "title": "Appointment Cancellation",
+    "actor": "patient",
+    "goal": "cancel my appointment",
+    "benefit": "change my plans when necessary",
+    "criteria": 6
+  },
+  {
+    "id": "US-09",
+    "title": "Online Consultation Payment",
+    "actor": "patient",
+    "goal": "pay consultation fees online",
+    "benefit": "complete my appointment booking",
+    "criteria": 6
+  },
+  {
+    "id": "US-10",
+    "title": "Mobile Bundle Subscription",
+    "actor": "telecom customer",
+    "goal": "subscribe to mobile internet bundles",
+    "benefit": "access the internet according to my needs",
+    "criteria": 6
+  },
+  {
+    "id": "US-11",
+    "title": "Mobile Recharge",
+    "actor": "prepaid customer",
+    "goal": "recharge my mobile balance online",
+    "benefit": "continue using telecom services",
+    "criteria": 6
+  },
+  {
+    "id": "US-12",
+    "title": "Data Usage Notifications",
+    "actor": "telecom customer",
+    "goal": "receive notifications when my internet bundle is nearly exhausted",
+    "benefit": "manage my remaining data",
+    "criteria": 5
+  },
+  {
+    "id": "US-13",
+    "title": "Flight Booking",
+    "actor": "traveller",
+    "goal": "search for and book flights",
+    "benefit": "arrange transportation for my trip",
+    "criteria": 6
+  },
+  {
+    "id": "US-14",
+    "title": "Hotel Reservation",
+    "actor": "traveller",
+    "goal": "reserve a hotel room for selected dates",
+    "benefit": "secure accommodation during my trip",
+    "criteria": 6
+  },
+  {
+    "id": "US-15",
+    "title": "Baggage Selection",
+    "actor": "airline passenger",
+    "goal": "purchase additional baggage allowance",
+    "benefit": "travel with extra luggage",
+    "criteria": 6
+  },
+  {
+    "id": "US-16",
+    "title": "Multi-Tier Ticket Reservation",
+    "actor": "user",
+    "goal": "reserve event tickets from different tiers",
+    "benefit": "choose tickets based on my budget and preferences",
+    "criteria": 6
+  },
+  {
+    "id": "US-17",
+    "title": "Event Booking Cancellation",
+    "actor": "user",
+    "goal": "cancel my event booking",
+    "benefit": "receive an eligible refund when my plans change",
+    "criteria": 6
+  },
+  {
+    "id": "US-18",
+    "title": "National ID Renewal",
+    "actor": "citizen",
+    "goal": "renew my National ID online",
+    "benefit": "receive an updated identity document without unnecessary office visits",
+    "criteria": 6
+  },
+  {
+    "id": "US-19",
+    "title": "Driving Licence Renewal",
+    "actor": "driver",
+    "goal": "renew my driving licence online",
+    "benefit": "continue driving with a valid licence",
+    "criteria": 6
+  },
+  {
+    "id": "US-20",
+    "title": "Cruise Control Speed Adjustment",
+    "actor": "driver",
+    "goal": "adjust my cruise control speed",
+    "benefit": "maintain a comfortable driving speed",
+    "criteria": 6
+  },
+  {
+    "id": "US-21",
+    "title": "Speed Limiter",
+    "actor": "driver",
+    "goal": "set a maximum vehicle speed",
+    "benefit": "avoid unintentionally exceeding my preferred speed limit",
+    "criteria": 6
+  },
+  {
+    "id": "US-22",
+    "title": "Online Course Registration",
+    "actor": "student",
+    "goal": "register for available courses",
+    "benefit": "attend classes that support my learning goals",
+    "criteria": 6
+  },
+  {
+    "id": "US-23",
+    "title": "Online Examination",
+    "actor": "student",
+    "goal": "take an online examination",
+    "benefit": "demonstrate my knowledge and receive a score",
+    "criteria": 6
+  },
+  {
+    "id": "US-24",
+    "title": "Parcel Delivery Booking",
+    "actor": "customer",
+    "goal": "book a parcel delivery service",
+    "benefit": "send packages to different locations",
+    "criteria": 6
+  },
+  {
+    "id": "US-25",
+    "title": "Parcel Tracking",
+    "actor": "customer",
+    "goal": "track my parcel delivery status",
+    "benefit": "know when my package will arrive",
+    "criteria": 6
+  }
+]

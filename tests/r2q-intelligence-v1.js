@@ -1,0 +1,18 @@
+const assert=require('assert');
+const E=require('../shared/r2q-engine.js');
+const job=`As a part-timer, I want to find a job on the platform so I can get more money.\nDetails:\n- I want to search for tech jobs and apply.\n- I want to work remote.`;
+const r=E.analyze(job); assert.equal(r.summary.totalStories,1); const s=r.stories[0];
+assert.match(s.actor,/part.timer/i); assert.match(s.goal,/find a job/i); assert.match(s.benefit,/get more money/i);
+assert(s.whatIsMissing.some(x=>/remote-work preference/i.test(x.kind)),'remote ambiguity finding');
+assert(s.whatIsMissing.some(x=>/application process/i.test(x.kind)),'application process gap');
+assert(s.whatIsMissing.some(x=>/search filters/i.test(x.kind)),'search criteria gap');
+assert(s.techniques.some(x=>x.name==='Use Case Testing'));
+for(const bad of ['Equivalence Partitioning (EP)','Boundary Value Analysis (BVA)','Decision Table Testing','State Transition Testing','Pairwise / Combinatorial Testing']) assert(!s.techniques.some(x=>x.name===bad),`unexpected ${bad}`);
+assert(s.techniques.every(x=>x.evidence),'technique evidence');
+const schedule=`As student i want to check my schedule to arrange my day\nDetails:\n- all my registered subjects appear across days of the week\n- different color format for subjects`;
+const q=E.analyze(schedule).stories[0]; assert(q.whatIsMissing.length>=3); assert(q.techniques.some(x=>x.name==='Use Case Testing')); assert(!q.techniques.some(x=>/Boundary Value|State Transition|Decision Table|Equivalence Partitioning/.test(x.name)));
+const weak=`As a customer, I want to search for products easily so I can find what I need.\nAcceptance Criteria:\n1. The system should provide a good search experience.\n2. Search results should appear quickly.`;
+const w=E.analyze(weak).stories[0]; assert(w.whatIsMissing.length>0); assert(w.whatIsMissing.some(x=>/Ambiguous wording/.test(x.kind)));
+const contradiction=`US-106: As an attendee, I want to book multiple tickets so I can attend an event with friends.\nAcceptance Criteria:\n1. Customers can purchase between 1 and 10 tickets per booking.\n2. Customers cannot purchase more than 5 tickets in one booking.\n3. VIP customers may purchase up to 15 tickets.`;
+const c=E.analyze(contradiction).stories[0]; assert(c.whatIsMissing.some(x=>/contradiction/i.test(x.kind)));
+console.log(JSON.stringify({job:{actor:s.actor,goal:s.goal,benefit:s.benefit,missing:s.whatIsMissing.map(x=>x.kind),techniques:s.techniques.map(x=>x.name)},schedule:{missing:q.whatIsMissing.length,techniques:q.techniques.map(x=>x.name)},weakStoryMissing:w.whatIsMissing.length,contradictionDetected:true},null,2));

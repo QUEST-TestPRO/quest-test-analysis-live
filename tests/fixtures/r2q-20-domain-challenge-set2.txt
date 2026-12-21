@@ -1,0 +1,428 @@
+# REQUIREMENTS PARSER CHALLENGE DATASET
+## SET 2: 20 USER STORIES ACROSS 10 BUSINESS DOMAINS
+
+# DOMAIN 1: E-COMMERCE
+
+### US-21: Order Return and Refund Management
+
+User Story:
+
+As a customer, I want to return purchased products and receive eligible refunds so I can resolve problems with my orders.
+
+Acceptance Criteria:
+
+1. Each return request must reference one completed order.
+2. Customers can request returns within 14 days of delivery.
+3. Products marked as Non-Returnable cannot be returned.
+4. Customers must select a return reason from Damaged, Incorrect Item or Changed Mind.
+5. Damaged products are eligible for a full refund.
+6. Incorrect items are eligible for a full refund.
+7. Changed Mind returns incur a 10% restocking fee.
+8. Return requests can have Submitted, Under Review, Approved, Rejected and Refunded statuses.
+9. Approved returns must be refunded within 7 days.
+10. Rejected return requests cannot transition to Refunded.
+11. Each return request must include at least one returned product.
+12. The refund amount is calculated from the returned products' original purchase prices.
+
+### US-22: Customer Loyalty Points
+
+User Story:
+
+As a customer, I want to earn and redeem loyalty points on eligible purchases so I can receive rewards for shopping.
+
+Acceptance Criteria:
+
+1. Customers earn 1 loyalty point for every 10 EGP spent on eligible products.
+2. Loyalty points are awarded only after the order status becomes Delivered.
+3. Cancelled orders do not earn loyalty points.
+4. Every 100 loyalty points are worth 10 EGP.
+5. Customers must redeem at least 100 points per transaction.
+6. The maximum redemption value is 20% of the order total.
+7. Customers cannot redeem more points than their available balance.
+8. Redeemed points are deducted only after successful payment.
+9. Loyalty points expire 12 months after the date they are earned.
+10. The system displays the customer's available, redeemed and expired points separately.
+
+# DOMAIN 2: DIGITAL BANKING
+
+### US-23: Scheduled Bank Transfers
+
+User Story:
+
+As a bank customer, I want to schedule future money transfers so I can automate regular payments.
+
+Acceptance Criteria:
+
+1. Customers can schedule transfers for dates between 1 and 90 days in the future.
+2. Each scheduled transfer must identify a source account, destination account and transfer amount.
+3. The transfer amount must be between 100 and 25,000 EGP.
+4. Customers can select One-Time, Weekly or Monthly recurrence.
+5. Scheduled transfers remain Pending until their execution date.
+6. Customers can modify Pending transfers until 24 hours before execution.
+7. Transfers with insufficient balance at execution time change to Failed.
+8. Successful transfers change to Completed.
+9. Cancelled transfers cannot be executed.
+10. Each execution must generate a unique transaction reference.
+11. The system sends a notification after each successful or failed execution.
+12. A failed recurring execution does not automatically cancel future scheduled executions.
+
+### US-24: Card Transaction Dispute
+
+User Story:
+
+As a cardholder, I want to dispute an incorrect card transaction so I can request an investigation and possible refund.
+
+Acceptance Criteria:
+
+1. The disputed transaction must belong to a card registered to the customer.
+2. Disputes can be created within 60 days of the transaction date.
+3. Customers must select a dispute reason: Duplicate Charge, Incorrect Amount or Unrecognised Transaction.
+4. Customers may upload supporting documents in PDF, JPG or PNG format.
+5. Each attachment must not exceed 10 MB.
+6. A transaction cannot have more than one active dispute.
+7. Dispute statuses include Submitted, Under Investigation, Resolved and Rejected.
+8. Resolved disputes must record the resolution decision.
+9. Rejected disputes cannot be modified.
+10. Each submitted dispute receives a unique reference number.
+
+# DOMAIN 3: HEALTHCARE
+
+### US-25: Laboratory Test Booking
+
+User Story:
+
+As a patient, I want to book laboratory tests and select a collection method so I can complete my medical investigations conveniently.
+
+Acceptance Criteria:
+
+1. Patients can select one or more laboratory tests per booking.
+2. Each laboratory test has a unique test code, name and price.
+3. Test bookings may contain a maximum of 10 different tests.
+4. Patients can select Clinic Visit or Home Collection.
+5. Home Collection incurs an additional fee of 150 EGP.
+6. Home Collection is available only within supported service areas.
+7. Patients must select an available collection date and time.
+8. The booking total equals the sum of selected test prices plus any applicable collection fee.
+9. Confirmed bookings cannot be modified within 12 hours of the collection time.
+10. Bookings can have Pending, Confirmed, Sample Collected, Results Available and Cancelled statuses.
+11. Laboratory results are accessible only after the booking reaches Results Available.
+12. Cancelled bookings cannot proceed to Sample Collected.
+
+### US-26: Health Insurance Claim Submission
+
+User Story:
+
+As an insured patient, I want to submit medical insurance claims so I can request reimbursement for eligible healthcare expenses.
+
+Acceptance Criteria:
+
+1. Each claim must reference one active insurance policy.
+2. Each policy has a unique policy number, coverage limit and expiry date.
+3. Claims can be submitted within 30 days of the treatment date.
+4. The minimum claim amount is 100 EGP.
+5. The maximum claim amount cannot exceed the remaining policy coverage.
+6. Claims must include at least one medical invoice.
+7. Each uploaded invoice must contain an invoice number, treatment date and amount.
+8. Claims missing mandatory invoices cannot be submitted.
+9. Claim statuses include Draft, Submitted, Under Review, Approved, Rejected and Paid.
+10. Only Approved claims can transition to Paid.
+11. Rejected claims cannot be paid.
+12. Each submitted claim receives a unique claim reference.
+
+# DOMAIN 4: TELECOMMUNICATIONS
+
+### US-27: International Roaming Package Activation
+
+User Story:
+
+As a telecom customer, I want to activate international roaming packages based on my destination so I can use mobile services while travelling abroad.
+
+Acceptance Criteria:
+
+1. Customers must select a destination country before viewing roaming packages.
+2. Each roaming package specifies supported countries, data allowance, price and validity period.
+3. The Europe package provides 5 GB for 500 EGP and remains valid for 7 days.
+4. The Global package provides 10 GB for 900 EGP and remains valid for 14 days.
+5. Packages cannot be activated for unsupported destinations.
+6. Prepaid customers must have sufficient balance to activate a package.
+7. Postpaid customers must have an Active account.
+8. Successful activation records the package, mobile number and activation date.
+9. The system sends a notification when 80% of the roaming data allowance is consumed.
+10. Expired packages cannot be used.
+11. Failed activations must not deduct the package price.
+12. Each successful activation receives a unique reference.
+
+### US-28: Family Mobile Plan Management
+
+User Story:
+
+As a family plan owner, I want to add and remove mobile numbers from my shared plan so I can manage my family's communication services.
+
+Acceptance Criteria:
+
+1. Each family plan has one registered owner.
+2. Each plan supports between 2 and 6 mobile numbers, including the owner's number.
+3. Only the plan owner can add or remove members.
+4. A mobile number cannot belong to more than one active family plan.
+5. New members must accept an invitation before joining.
+6. Invitations expire after 48 hours.
+7. Accepted invitations add the mobile number to the plan.
+8. Rejected or expired invitations cannot be accepted.
+9. The owner's number cannot be removed while the plan remains active.
+10. Removing a member updates the active member count.
+11. Each membership change must record the responsible owner and timestamp.
+
+# DOMAIN 5: TRAVEL AND TOURISM
+
+### US-29: Flight Seat Upgrade
+
+User Story:
+
+As a passenger, I want to upgrade my flight seat to a higher cabin class so I can enjoy additional comfort during my journey.
+
+Acceptance Criteria:
+
+1. Available cabin classes are Economy, Premium Economy and Business.
+2. Passengers can request upgrades only for Confirmed bookings.
+3. Upgrade requests must be submitted at least 24 hours before departure.
+4. Economy passengers may upgrade to Premium Economy or Business.
+5. Premium Economy passengers may upgrade only to Business.
+6. Business passengers cannot request a higher cabin upgrade.
+7. Upgrades are allowed only when seats are available in the selected cabin.
+8. The upgrade fee equals the new cabin fare minus the original fare.
+9. The booking cabin class changes only after successful payment.
+10. Failed payments must not modify the original booking.
+11. Each successful upgrade generates an updated booking confirmation.
+
+### US-30: Car Rental Reservation
+
+User Story:
+
+As a traveller, I want to reserve a rental car based on vehicle category and rental duration so I can arrange transportation during my trip.
+
+Acceptance Criteria:
+
+1. Customers must be at least 21 years old.
+2. Luxury vehicles require a minimum driver age of 25 years.
+3. Available vehicle categories are Economy, Standard and Luxury.
+4. Daily rental prices are 800 EGP for Economy, 1,200 EGP for Standard and 2,000 EGP for Luxury.
+5. Rental duration must be between 1 and 30 days.
+6. Customers must provide a valid driving licence.
+7. Vehicles cannot be booked when unavailable for the selected dates.
+8. The total rental price equals the daily rate multiplied by the selected rental duration.
+9. Reservations can have Pending, Confirmed, Active, Completed and Cancelled statuses.
+10. Successful payment changes a Pending reservation to Confirmed.
+11. Cancelled reservations cannot transition to Active.
+12. Each confirmed reservation receives a unique reservation reference.
+
+# DOMAIN 6: EVENT MANAGEMENT
+
+### US-31: Event Waiting List Management
+
+User Story:
+
+As an event attendee, I want to join a waiting list when tickets are sold out so I can receive an opportunity to book if tickets become available.
+
+Acceptance Criteria:
+
+1. Customers can join a waiting list only when the selected ticket category is sold out.
+2. Each waiting list entry must reference one event and one ticket category.
+3. A customer cannot join the same ticket category waiting list more than once.
+4. Waiting list entries are ordered by registration timestamp.
+5. When tickets become available, the first eligible customer receives an offer.
+6. Customers have 2 hours to accept a ticket offer.
+7. Accepted offers temporarily reserve the offered tickets.
+8. Expired offers release the reserved tickets.
+9. Customers who decline an offer are removed from the waiting list.
+10. Waiting list statuses include Waiting, Offered, Accepted, Declined and Expired.
+11. Cancelled events must close their waiting lists.
+12. Customers receive notifications when ticket offers become available.
+
+### US-32: Event Access Validation
+
+User Story:
+
+As an event organiser, I want to validate attendee tickets at the entrance so I can prevent unauthorised access.
+
+Acceptance Criteria:
+
+1. Each confirmed ticket has a unique QR code.
+2. Tickets must reference one event and one attendee.
+3. Tickets are valid only for their associated event.
+4. Cancelled tickets must be rejected.
+5. Tickets already marked as Used must be rejected.
+6. Only tickets with Valid status can be accepted.
+7. Successful validation changes the ticket status from Valid to Used.
+8. Each validation records the entry timestamp and validating staff member.
+9. Invalid QR codes must display an error message.
+10. Tickets cannot be validated before the permitted event entry time.
+11. A ticket cannot be used more than once.
+
+# DOMAIN 7: GOVERNMENT SERVICES
+
+### US-33: Passport Renewal Application
+
+User Story:
+
+As a citizen, I want to renew my passport online so I can obtain a valid travel document before my next trip.
+
+Acceptance Criteria:
+
+1. Applicants must provide a passport number containing 8–9 alphanumeric characters.
+2. Renewal is permitted when the passport expires within 180 days or has already expired.
+3. Applicants must provide a valid National ID.
+4. Applicants must upload a recent photograph.
+5. Photograph files must be JPG or PNG and must not exceed 5 MB.
+6. Applicants must select Standard or Express processing.
+7. Standard processing costs 1,000 EGP.
+8. Express processing costs 1,800 EGP.
+9. Applications cannot be submitted with missing mandatory information.
+10. Application statuses include Draft, Submitted, Under Review, Approved, Rejected and Ready for Collection.
+11. Approved applications cannot be modified.
+12. Each submitted application receives a unique application number.
+
+### US-34: Vehicle Registration Renewal
+
+User Story:
+
+As a vehicle owner, I want to renew my vehicle registration online so I can maintain valid registration documents.
+
+Acceptance Criteria:
+
+1. Each vehicle must have a unique registration number.
+2. Registration renewal is allowed within 60 days before expiry or after expiry.
+3. Vehicles with unpaid traffic fines cannot complete renewal.
+4. Vehicle insurance must be valid on the application date.
+5. Applicants must provide proof of ownership.
+6. Passenger vehicles require a renewal fee of 600 EGP.
+7. Commercial vehicles require a renewal fee of 1,200 EGP.
+8. Applications with missing required documents cannot be submitted.
+9. Renewal requests can have Draft, Submitted, Under Review, Approved and Rejected statuses.
+10. Only Approved applications can generate renewed registration documents.
+11. Every submitted application receives a unique reference number.
+
+# DOMAIN 8: AUTOMOTIVE SYSTEMS
+
+### US-35: Adaptive Cruise Control Following Distance
+
+User Story:
+
+As a driver, I want to adjust the following distance maintained by adaptive cruise control so I can choose a suitable gap from the vehicle ahead.
+
+Acceptance Criteria:
+
+1. Adaptive cruise control supports Short, Medium and Long following-distance settings.
+2. Medium is the default following-distance setting.
+3. Drivers can change the following-distance setting while adaptive cruise control is Active.
+4. The dashboard must display the selected following-distance setting.
+5. The system adjusts vehicle speed to maintain the selected following-distance setting when a vehicle ahead is detected.
+6. If no vehicle is detected ahead, the system maintains the selected cruising speed when conditions permit.
+7. Pressing the brake pedal changes adaptive cruise control from Active to Standby.
+8. A critical sensor fault prevents adaptive cruise control activation.
+9. The system displays a warning when a critical sensor fault is detected.
+10. Deactivating adaptive cruise control stops automatic speed regulation.
+
+### US-36: Parking Sensor Alert Management
+
+User Story:
+
+As a driver, I want the parking assistance system to provide distance-based alerts so I can identify nearby obstacles while parking.
+
+Acceptance Criteria:
+
+1. Parking assistance activates automatically when Reverse gear is selected.
+2. Parking assistance becomes inactive when Reverse gear is deselected.
+3. Obstacles farther than 150 cm do not trigger an audible alert.
+4. Obstacles between 100 cm and 150 cm trigger a slow intermittent alert.
+5. Obstacles between 50 cm and less than 100 cm trigger a fast intermittent alert.
+6. Obstacles closer than 50 cm trigger a continuous alert.
+7. Detected obstacle distance must be displayed on the dashboard.
+8. The system must display a warning when a parking sensor malfunction is detected.
+9. A malfunctioning sensor must not produce a falsely precise distance reading.
+10. Audible alerts stop when parking assistance becomes inactive.
+
+# DOMAIN 9: EDUCATION
+
+### US-37: Student Scholarship Eligibility
+
+User Story:
+
+As a student, I want to apply for scholarships based on academic performance and financial eligibility so I can receive financial support for my studies.
+
+Acceptance Criteria:
+
+1. Applicants must be enrolled students with Active academic status.
+2. Applicants must have a GPA of at least 3.0.
+3. Applicants with a GPA of 3.8 or above qualify for the Merit scholarship category.
+4. Applicants with a GPA between 3.0 and less than 3.8 qualify for the Standard scholarship category.
+5. Applicants' household monthly income must not exceed 20,000 EGP.
+6. Applicants must upload proof of household income.
+7. Students with an active disciplinary suspension are not eligible.
+8. Each student may submit one scholarship application per academic year.
+9. Application statuses include Draft, Submitted, Under Review, Approved and Rejected.
+10. Approved scholarships cannot exceed the student's remaining tuition fees.
+11. Each submitted application receives a unique reference number.
+
+### US-38: Assignment Submission and Late Penalties
+
+User Story:
+
+As a student, I want to submit assignments online and receive feedback so I can complete course requirements and monitor my performance.
+
+Acceptance Criteria:
+
+1. Each assignment belongs to one course.
+2. Each assignment has a title, deadline and maximum score.
+3. Students can upload PDF, DOCX or ZIP files.
+4. The maximum upload size is 20 MB.
+5. Assignments submitted on or before the deadline receive no late penalty.
+6. Assignments submitted after the deadline but within 24 hours receive a 10% score deduction.
+7. Assignments submitted more than 24 hours but within 48 hours after the deadline receive a 20% score deduction.
+8. Assignments submitted more than 48 hours after the deadline are rejected.
+9. Students can replace submissions before the deadline.
+10. Each submission records the student ID and submission timestamp.
+11. Grades cannot exceed the assignment's maximum score.
+12. Students can view feedback after the assignment is graded.
+
+# DOMAIN 10: LOGISTICS AND DELIVERY
+
+### US-39: Delivery Driver Assignment
+
+User Story:
+
+As a logistics dispatcher, I want to assign delivery orders to available drivers so I can distribute deliveries efficiently.
+
+Acceptance Criteria:
+
+1. Each driver has a unique driver ID, status and assigned delivery zone.
+2. Driver statuses include Available, Assigned, On Delivery and Unavailable.
+3. Only Available drivers can receive new assignments.
+4. Drivers can be assigned only to orders within their registered delivery zone.
+5. Each delivery order can have only one active assigned driver.
+6. Assigning an order changes the driver's status from Available to Assigned.
+7. The order status changes from Pending Assignment to Assigned.
+8. Cancelled orders cannot be assigned.
+9. Each assignment must record the driver ID, order ID and assignment timestamp.
+10. Completing a delivery changes the driver's status back to Available when no other active assignments remain.
+11. The system must prevent simultaneous assignments that violate driver availability rules.
+
+### US-40: Failed Delivery and Redelivery
+
+User Story:
+
+As a customer, I want to reschedule a failed delivery attempt so I can receive my parcel at a more convenient time.
+
+Acceptance Criteria:
+
+1. Delivery attempts can have Successful, Failed or Cancelled statuses.
+2. Each failed attempt must include a failure reason and timestamp.
+3. Customers may reschedule deliveries after a failed attempt.
+4. Each parcel is allowed a maximum of three delivery attempts.
+5. A fourth delivery attempt must be rejected.
+6. Redelivery dates must be within 7 days of the most recent failed attempt.
+7. Customers must select an available delivery time slot.
+8. Delivered parcels cannot be rescheduled.
+9. Cancelled parcels cannot be rescheduled.
+10. Successful delivery changes the parcel status to Delivered.
+11. Customers receive a notification when redelivery is confirmed.
+12. Each delivery attempt must reference its associated parcel and responsible driver.

@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "stories": 30,
+  "criteria": 150,
+  "structured": 30,
+  "averageCompleteness": 75,
+  "storiesWithMissingFindings": 30,
+  "storiesWithPotentialContradictions": [
+    "US-106",
+    "US-107",
+    "US-108",
+    "US-109",
+    "US-110"
+  ],
+  "escapedNewlineStories": 2
+}

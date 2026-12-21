@@ -1,0 +1,413 @@
+# SET 5: WEAK, VAGUE AND INCOMPLETE USER STORIES
+
+## CATEGORY 1: VAGUE FUNCTIONAL REQUIREMENTS
+
+### US-81: Product Search
+Domain: E-Commerce
+
+User Story:
+As a customer, I want to search for products easily so I can find what I need.
+
+Acceptance Criteria:
+1. The system should provide a good search experience.
+2. Search results should appear quickly.
+3. Users should find relevant products.
+4. The system should handle different search inputs.
+5. Search should work correctly.
+
+### US-82: Bank Account Management
+Domain: Digital Banking
+
+User Story:
+As a customer, I want to manage my bank accounts so I can control my finances.
+
+Acceptance Criteria:
+1. Customers should be able to manage their accounts.
+2. The system should display important account information.
+3. Users should be able to perform common banking operations.
+4. Account information should always be accurate.
+5. The system should prevent invalid operations.
+
+### US-83: Doctor Appointment Booking
+Domain: Healthcare
+
+User Story:
+As a patient, I want to book appointments conveniently so I can visit doctors when needed.
+
+Acceptance Criteria:
+1. Patients should be able to find suitable doctors.
+2. The system should display available appointments.
+3. Booking should be simple and fast.
+4. Patients should receive confirmation.
+5. The system should handle unavailable appointments appropriately.
+
+### US-84: Mobile Bundle Management
+Domain: Telecommunications
+
+User Story:
+As a customer, I want to manage my mobile bundles so I can use the services I need.
+
+Acceptance Criteria:
+1. Customers should see available bundles.
+2. Customers should be able to select suitable bundles.
+3. The system should validate subscriptions.
+4. Bundle information should be updated correctly.
+5. Customers should receive appropriate notifications.
+
+### US-85: Hotel Reservation
+Domain: Travel and Tourism
+
+User Story:
+As a traveller, I want to reserve hotel rooms quickly so I can arrange my accommodation.
+
+Acceptance Criteria:
+1. Users should find available hotels.
+2. Room prices should be reasonable.
+3. Customers should be able to select suitable rooms.
+4. The reservation process should be straightforward.
+5. The system should confirm successful reservations.
+
+---
+
+## CATEGORY 2: INCOMPLETE BUSINESS RULES
+
+### US-86: Event Ticket Reservation
+Domain: Event Management
+
+User Story:
+As an attendee, I want to reserve event tickets so I can attend events.
+
+Acceptance Criteria:
+1. Events may have different ticket categories.
+2. Customers can select a ticket category.
+3. Customers may purchase multiple tickets.
+4. The system calculates the total booking price.
+5. Reservations are confirmed after payment.
+
+### US-87: Money Transfer
+Domain: Digital Banking
+
+User Story:
+As a customer, I want to transfer money to another account so I can send payments.
+
+Acceptance Criteria:
+1. Customers can transfer money between supported accounts.
+2. Transfer amounts must be within permitted limits.
+3. Customers must have sufficient balance.
+4. Transfers require authorisation.
+5. Successful transfers generate a confirmation.
+
+### US-88: National ID Renewal
+Domain: Government Services
+
+User Story:
+As a citizen, I want to renew my National ID online so I can maintain valid identification.
+
+Acceptance Criteria:
+1. Applicants must provide their National ID number.
+2. Renewal is permitted when the document approaches expiry.
+3. Applicants must upload the required documents.
+4. Renewal fees must be paid.
+5. Eligible applications are approved.
+
+### US-89: Insurance Claim Submission
+Domain: Insurance Management
+
+User Story:
+As a policyholder, I want to submit an insurance claim so I can request compensation.
+
+Acceptance Criteria:
+1. Claims must relate to valid insurance policies.
+2. Claims must be submitted within the allowed period.
+3. Supporting documents are required.
+4. Compensation depends on the policy coverage.
+5. Approved claims are processed for payment.
+
+### US-90: Gym Membership Subscription
+Domain: Fitness and Gym Management
+
+User Story:
+As a customer, I want to subscribe to a gym membership so I can access fitness facilities.
+
+Acceptance Criteria:
+1. Different membership plans are available.
+2. Each plan has a price.
+3. Customers can select a membership duration.
+4. Discounts may apply to longer subscriptions.
+5. Membership becomes active after successful payment.
+
+---
+
+## CATEGORY 3: AMBIGUOUS REQUIREMENTS
+
+### US-91: Order Cancellation
+Domain: E-Commerce
+
+User Story:
+As a customer, I want to cancel my order before it is processed so I can change my purchasing decision.
+
+Acceptance Criteria:
+1. Customers can cancel orders that have not been processed.
+2. Orders may be cancelled shortly after confirmation.
+3. Refunds depend on the order status.
+4. Cancelled orders cannot be modified.
+5. Customers receive notifications when appropriate.
+
+### US-92: Flight Booking
+Domain: Travel and Tourism
+
+User Story:
+As a passenger, I want to book tickets for my family so we can travel together.
+
+Acceptance Criteria:
+1. Adults and children can be included in the same booking.
+2. Children receive discounted ticket prices.
+3. Infants may travel without separate seats.
+4. Each booking must contain a responsible adult.
+5. Large bookings may require additional approval.
+
+### US-93: Employee Leave Request
+Domain: Human Resources
+
+User Story:
+As an employee, I want to request leave so I can take time away from work.
+
+Acceptance Criteria:
+1. Employees can request leave when sufficient balance is available.
+2. Long leave requests require management approval.
+3. Leave requests should not overlap unnecessarily.
+4. Employees may cancel approved leave under certain conditions.
+5. Leave balances are updated after approval.
+
+### US-94: Parking Fee Calculation
+Domain: Car Park Management
+
+User Story:
+As a driver, I want to pay parking fees based on my parking duration so I can exit the car park.
+
+Acceptance Criteria:
+1. Parking fees depend on the duration.
+2. Short parking sessions may be free.
+3. Longer sessions may receive discounts.
+4. Additional charges apply when parking exceeds the allowed duration.
+5. The system calculates the final amount.
+
+### US-95: Online Examination
+Domain: Education
+
+User Story:
+As a student, I want to complete an online examination so I can demonstrate my knowledge.
+
+Acceptance Criteria:
+1. Students must complete the examination within the permitted time.
+2. Questions may have different scores.
+3. Some questions may allow multiple answers.
+4. Late submissions may be rejected.
+5. Students receive results after evaluation.
+
+---
+
+## CATEGORY 4: MISSING ENTITY RELATIONSHIPS
+
+### US-96: Property Maintenance
+Domain: Property Management
+
+User Story:
+As a tenant, I want to request maintenance services so I can resolve property issues.
+
+Acceptance Criteria:
+1. Tenants can submit maintenance requests.
+2. Requests contain a description and category.
+3. Technicians are assigned to maintenance activities.
+4. Property owners can review maintenance information.
+5. Completed maintenance activities are recorded.
+
+### US-97: Prescription Management
+Domain: Healthcare
+
+User Story:
+As a doctor, I want to create prescriptions so patients can receive medication.
+
+Acceptance Criteria:
+1. Doctors can create prescriptions.
+2. Prescriptions contain medication information.
+3. Patients can view their prescriptions.
+4. Pharmacists can dispense prescribed medication.
+5. Prescription records are maintained.
+
+### US-98: Delivery Assignment
+Domain: Logistics
+
+User Story:
+As a dispatcher, I want to assign delivery tasks so parcels can reach customers.
+
+Acceptance Criteria:
+1. Delivery tasks are created.
+2. Drivers receive assignments.
+3. Parcels have delivery statuses.
+4. Customers receive delivery notifications.
+5. Completed deliveries are recorded.
+
+### US-99: Course Registration
+Domain: Education
+
+User Story:
+As a student, I want to register for courses so I can complete my studies.
+
+Acceptance Criteria:
+1. Courses have registration requirements.
+2. Students can select courses.
+3. Instructors are associated with courses.
+4. Departments manage academic programmes.
+5. Registration information is updated.
+
+### US-100: Construction Material Management
+Domain: Construction
+
+User Story:
+As a project manager, I want to manage construction materials so projects can progress.
+
+Acceptance Criteria:
+1. Projects require different materials.
+2. Suppliers provide construction materials.
+3. Material requests are submitted.
+4. Purchase orders can be created.
+5. Material deliveries are recorded.
+
+---
+
+## CATEGORY 5: WEAK NON-FUNCTIONAL REQUIREMENTS
+
+### US-101: Application Performance
+Domain: Digital Banking
+
+User Story:
+As a customer, I want the banking application to respond quickly so I can complete transactions without delays.
+
+Acceptance Criteria:
+1. The application should be fast.
+2. Transactions should complete within a reasonable time.
+3. The system should support many simultaneous users.
+4. Performance should remain acceptable during peak usage.
+5. The application should not consume excessive resources.
+
+### US-102: Application Security
+Domain: Cybersecurity
+
+User Story:
+As a user, I want my personal information to remain secure so I can use the application confidently.
+
+Acceptance Criteria:
+1. User information must be protected.
+2. Sensitive information should be encrypted appropriately.
+3. Unauthorised access must be prevented.
+4. Suspicious activity should be detected.
+5. Security incidents should be handled promptly.
+
+### US-103: Application Usability
+Domain: Government Services
+
+User Story:
+As a citizen, I want government services to be easy to use so I can complete applications without assistance.
+
+Acceptance Criteria:
+1. The application must be user-friendly.
+2. Navigation should be intuitive.
+3. Forms should be simple.
+4. Error messages should be understandable.
+5. Users should complete tasks with minimal effort.
+
+### US-104: System Reliability
+Domain: Telecommunications
+
+User Story:
+As a customer, I want the telecom application to remain available so I can access services whenever needed.
+
+Acceptance Criteria:
+1. The application should be highly available.
+2. The system should recover from failures quickly.
+3. Data should not be lost.
+4. Services should continue during unexpected problems.
+5. System interruptions should be minimised.
+
+### US-105: Accessibility
+Domain: Education
+
+User Story:
+As a student, I want the learning platform to be accessible so I can use its features regardless of my accessibility needs.
+
+Acceptance Criteria:
+1. The platform should support users with different disabilities.
+2. Content should be easy to read.
+3. Navigation should be accessible.
+4. Assistive technologies should work properly.
+5. Accessibility problems should be minimised.
+
+---
+
+## CATEGORY 6: CONTRADICTORY REQUIREMENTS
+
+### US-106: Ticket Booking Quantity
+Domain: Event Management
+
+User Story:
+As an attendee, I want to book multiple tickets so I can attend an event with friends.
+
+Acceptance Criteria:
+1. Customers can purchase between 1 and 10 tickets per booking.
+2. Customers cannot purchase more than 5 tickets in one booking.
+3. The minimum ticket quantity is 1.
+4. VIP customers may purchase up to 15 tickets.
+5. All customers must follow the maximum booking limit.
+
+### US-107: Bank Transfer Limits
+Domain: Digital Banking
+
+User Story:
+As a customer, I want to transfer money between bank accounts so I can manage my finances.
+
+Acceptance Criteria:
+1. The maximum transfer amount is 50,000 EGP.
+2. Customers can transfer up to 100,000 EGP per transaction.
+3. Transfers exceeding 50,000 EGP require additional verification.
+4. Transfers must not exceed the maximum permitted transaction amount.
+5. Successful transfers update account balances.
+
+### US-108: Appointment Cancellation
+Domain: Healthcare
+
+User Story:
+As a patient, I want to cancel medical appointments so I can adjust my schedule.
+
+Acceptance Criteria:
+1. Patients can cancel appointments at any time.
+2. Appointments cannot be cancelled within 24 hours of the scheduled time.
+3. Confirmed appointments are eligible for cancellation.
+4. Completed appointments cannot be cancelled.
+5. Cancellation requests must follow the cancellation policy.
+
+### US-109: Membership Expiration
+Domain: Fitness and Gym Management
+
+User Story:
+As a gym member, I want to know when my membership expires so I can renew it on time.
+
+Acceptance Criteria:
+1. Memberships expire 30 days after activation.
+2. Annual memberships remain active for 12 months.
+3. All memberships follow the same expiry duration.
+4. Membership expiry depends on the selected subscription plan.
+5. Expired memberships cannot access gym facilities.
+
+### US-110: Parcel Weight Validation
+Domain: Logistics
+
+User Story:
+As a customer, I want to book parcel deliveries so I can send packages.
+
+Acceptance Criteria:
+1. Parcel weight must be between 1 and 30 kg.
+2. Parcels weighing more than 25 kg are rejected.
+3. Express delivery supports parcels up to 40 kg.
+4. All deliveries must follow the maximum weight limit.
+5. Valid parcels can proceed to booking confirmation.

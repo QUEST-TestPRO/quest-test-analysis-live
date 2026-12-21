@@ -1,0 +1,250 @@
+# SET 8: EP, BVA AND DOMAIN TESTING
+## 15 User Stories with Acceptance Criteria
+
+# PART 1: EQUIVALENCE PARTITIONING
+
+### US-241: Customer Age Classification
+Domain: Insurance
+
+User Story:
+As an insurance customer, I want to receive an insurance category based on my age so I can select an eligible insurance plan.
+
+Acceptance Criteria:
+1. Customers younger than 18 years are not eligible.
+2. Customers aged 18 to 25 years are classified as Young Adults.
+3. Customers aged 26 to 60 years are classified as Adults.
+4. Customers aged 61 to 75 years are classified as Seniors.
+5. Customers older than 75 years are not eligible.
+6. Age must be provided as a whole number.
+7. Negative ages and non-numeric values are rejected.
+
+### US-242: Parcel Delivery Category
+Domain: Logistics
+
+User Story:
+As a customer, I want the system to classify my parcel by weight so I can select a suitable delivery service.
+
+Acceptance Criteria:
+1. Parcels weighing less than 0.5 kg are rejected.
+2. Parcels weighing from 0.5 kg up to 5 kg are classified as Small.
+3. Parcels weighing more than 5 kg and up to 15 kg are classified as Medium.
+4. Parcels weighing more than 15 kg and up to 30 kg are classified as Large.
+5. Parcels exceeding 30 kg are rejected.
+6. Parcel weight must be expressed in kilograms.
+7. Negative and non-numeric weights are rejected.
+
+### US-243: Student Examination Grade Classification
+Domain: Education
+
+User Story:
+As a student, I want my examination score classified into a grade so I can understand my academic performance.
+
+Acceptance Criteria:
+1. Scores below 0 or above 100 are rejected.
+2. Scores from 0 to 49 are classified as Fail.
+3. Scores from 50 to 64 are classified as Pass.
+4. Scores from 65 to 79 are classified as Good.
+5. Scores from 80 to 89 are classified as Very Good.
+6. Scores from 90 to 100 are classified as Excellent.
+7. Scores must be whole numbers.
+8. Missing and non-numeric scores are rejected.
+
+### US-244: Mobile Subscription Eligibility
+Domain: Telecommunications
+
+User Story:
+As a telecom customer, I want to subscribe to a mobile service based on my account type and status so I can access eligible packages.
+
+Acceptance Criteria:
+1. Supported account types are Prepaid, Postpaid and Business.
+2. Prepaid customers can activate prepaid bundles only.
+3. Postpaid customers can activate postpaid bundles only.
+4. Business customers can activate business bundles only.
+5. Suspended accounts cannot activate any bundles.
+6. Closed accounts cannot activate any bundles.
+7. Accounts with Active status can activate bundles allowed for their account type.
+8. Unsupported account types are rejected.
+
+### US-245: Payment Method Validation
+Domain: E-Commerce
+
+User Story:
+As a customer, I want to pay using supported payment methods so I can complete my purchase.
+
+Acceptance Criteria:
+1. Supported payment methods are Credit Card, Debit Card, Digital Wallet and Cash on Delivery.
+2. Credit Card and Debit Card payments require a valid card number and expiry date.
+3. Expired cards are rejected.
+4. Digital Wallet payments require a registered wallet identifier.
+5. Cash on Delivery is available only for domestic orders.
+6. Unsupported payment methods are rejected.
+7. Orders are confirmed only after the selected payment method meets its validation requirements.
+
+# PART 2: BOUNDARY VALUE ANALYSIS
+
+### US-246: National ID Renewal Eligibility
+Domain: Government Services
+
+User Story:
+As a citizen, I want to renew my National ID when it approaches expiry so I can maintain valid identification.
+
+Acceptance Criteria:
+1. Renewal is permitted starting 90 calendar days before the expiry date.
+2. Applications submitted more than 90 days before expiry are rejected.
+3. Applications submitted on the expiry date are accepted.
+4. Expired National IDs can be renewed up to 365 calendar days after expiry.
+5. Renewal requests submitted more than 365 days after expiry are rejected.
+6. The applicant must provide a 14-digit National ID number.
+7. National ID numbers containing fewer or more than 14 digits are rejected.
+
+### US-247: Online Bank Transfer Limits
+Domain: Digital Banking
+
+User Story:
+As a bank customer, I want to transfer money within permitted limits so I can manage my finances securely.
+
+Acceptance Criteria:
+1. The minimum transfer amount is 10 EGP.
+2. The maximum transfer amount per transaction is 50,000 EGP.
+3. The daily cumulative transfer limit is 100,000 EGP.
+4. Transfer amounts must be entered with no more than two decimal places.
+5. Transfers exceeding the available balance are rejected.
+6. Transfers exceeding either the transaction limit or the remaining daily limit are rejected.
+7. Transfers equal to the minimum or maximum permitted amount are accepted when all other conditions are satisfied.
+
+### US-248: Event Ticket Quantity Validation
+Domain: Event Management
+
+User Story:
+As an attendee, I want to purchase multiple event tickets so I can attend with friends or family.
+
+Acceptance Criteria:
+1. The minimum ticket quantity is 1.
+2. The maximum ticket quantity is 10.
+3. Ticket quantity must be a whole number.
+4. Zero and negative quantities are rejected.
+5. Quantities greater than 10 are rejected.
+6. Customers cannot purchase more tickets than the available quantity.
+7. The selected ticket tier determines the price per ticket.
+8. The booking total equals the ticket price multiplied by the selected quantity.
+
+### US-249: Hotel Stay Duration
+Domain: Hospitality
+
+User Story:
+As a guest, I want to reserve accommodation for a selected number of nights so I can plan my stay.
+
+Acceptance Criteria:
+1. The minimum stay duration is 1 night.
+2. The maximum stay duration is 30 nights.
+3. The check-in date cannot be in the past.
+4. The check-out date must be later than the check-in date.
+5. The stay duration is calculated as the number of calendar nights between check-in and check-out.
+6. Reservations lasting 0 nights are rejected.
+7. Reservations exceeding 30 nights are rejected.
+8. The total accommodation price equals the nightly rate multiplied by the number of nights.
+
+### US-250: File Upload Validation
+Domain: Document Management
+
+User Story:
+As a user, I want to upload documents within permitted size and format limits so I can attach supporting information securely.
+
+Acceptance Criteria:
+1. Supported file formats are PDF, JPG, PNG and DOCX.
+2. The maximum permitted file size is 10 MB.
+3. Files with a size of 0 bytes are rejected.
+4. Files larger than 10 MB are rejected.
+5. Files exactly 10 MB in size are accepted.
+6. Each submission can contain a maximum of five files.
+7. Submissions containing more than five files are rejected.
+8. Unsupported file formats are rejected.
+
+# PART 3: DOMAIN TESTING AND DOMAIN ANALYSIS
+
+### US-251: Loan Eligibility Based on Income and Amount
+Domain: Digital Banking
+
+User Story:
+As a bank customer, I want to apply for a loan based on my monthly income and requested loan amount so I can receive financing within my repayment capacity.
+
+Acceptance Criteria:
+1. Applicants must be between 21 and 60 years old, inclusive.
+2. Monthly income must be at least 5,000 EGP.
+3. The requested loan amount must be between 10,000 and 500,000 EGP.
+4. Applicants earning between 5,000 and less than 10,000 EGP may request loans up to 100,000 EGP.
+5. Applicants earning between 10,000 and less than 20,000 EGP may request loans up to 250,000 EGP.
+6. Applicants earning 20,000 EGP or more may request loans up to 500,000 EGP.
+7. Applications exceeding the maximum loan amount permitted for the applicant's income category are rejected.
+8. Applicants with a credit score below 600 are not eligible.
+9. Applications satisfying every eligibility condition are accepted for processing.
+
+### US-252: Shipping Cost Based on Weight and Distance
+Domain: Logistics
+
+User Story:
+As a customer, I want shipping fees calculated according to parcel weight and delivery distance so I can understand the cost before placing an order.
+
+Acceptance Criteria:
+1. Parcel weight must be between 0.5 and 30 kg, inclusive.
+2. Delivery distance must be between 1 and 500 km, inclusive.
+3. For distances up to 50 km, the base delivery fee is 50 EGP.
+4. For distances greater than 50 km and up to 200 km, the base delivery fee is 100 EGP.
+5. For distances greater than 200 km, the base delivery fee is 200 EGP.
+6. Parcels weighing up to 5 kg incur no additional weight charge.
+7. Parcels weighing more than 5 kg incur an additional 10 EGP per kilogram above 5 kg.
+8. Parcels weighing more than 20 kg cannot be delivered to destinations farther than 200 km.
+9. Invalid weight-and-distance combinations are rejected.
+10. The system calculates the total fee as the base delivery fee plus the additional weight charge.
+
+### US-253: Scholarship Eligibility Based on GPA and Income
+Domain: Education
+
+User Story:
+As a student, I want to apply for a scholarship based on academic performance and household income so I can receive appropriate financial support.
+
+Acceptance Criteria:
+1. Student GPA must be between 0.0 and 4.0.
+2. Household monthly income must be zero or greater.
+3. Students with a GPA below 3.0 are not eligible.
+4. Students with a GPA from 3.0 to less than 3.5 qualify for a 25% scholarship when household income is below 10,000 EGP.
+5. Students with a GPA from 3.5 to less than 3.8 qualify for a 50% scholarship when household income is below 15,000 EGP.
+6. Students with a GPA of 3.8 or above qualify for a 75% scholarship when household income is below 20,000 EGP.
+7. Students with household income equal to or above the applicable income threshold are not eligible.
+8. The scholarship percentage is applied to the student's tuition fees.
+
+### US-254: Vehicle Rental Eligibility Based on Age and Category
+Domain: Car Rental
+
+User Story:
+As a customer, I want to rent a vehicle based on my age and driving experience so I can select a vehicle I am eligible to drive.
+
+Acceptance Criteria:
+1. Applicants must be at least 21 years old.
+2. Rental categories include Economy, Standard and Luxury.
+3. Economy vehicles require a minimum driver age of 21 years and at least 1 year of driving experience.
+4. Standard vehicles require a minimum driver age of 23 years and at least 2 years of driving experience.
+5. Luxury vehicles require a minimum driver age of 25 years and at least 5 years of driving experience.
+6. Applicants exceeding 70 years of age cannot rent Luxury vehicles.
+7. Driving experience must be expressed in completed whole years.
+8. Applicants failing the requirements for the selected vehicle category are rejected.
+9. Eligible applicants can proceed to vehicle availability selection.
+
+### US-255: Insurance Premium Based on Age and Coverage
+Domain: Insurance
+
+User Story:
+As a customer, I want my insurance premium calculated based on my age and selected coverage so I can choose an affordable insurance plan.
+
+Acceptance Criteria:
+1. Applicants must be between 18 and 75 years old, inclusive.
+2. Coverage types include Basic, Standard and Premium.
+3. Basic coverage has a base annual premium of 2,000 EGP.
+4. Standard coverage has a base annual premium of 3,500 EGP.
+5. Premium coverage has a base annual premium of 5,000 EGP.
+6. Customers aged 18 to 25 incur a 20% surcharge.
+7. Customers aged 26 to 60 pay the standard base premium.
+8. Customers aged 61 to 75 incur a 30% surcharge.
+9. Premium coverage is unavailable to customers older than 65.
+10. The total annual premium equals the base premium plus the applicable age surcharge.
+11. Applications with unsupported coverage types or ineligible ages are rejected.

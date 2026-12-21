@@ -1,0 +1,21 @@
+QUEST - TestPRO Intelligence v1.3.0
+Build: R2Q / CRUD / Black Box Parser Intelligence Refinement
+
+Scope:
+- R2Q Requirements Intelligence
+- CRUD Testing Matrix & Lifecycle Analyzer
+- Black Box Techniques Lab — EP, BVA and Domain Testing
+
+Shared intelligence version: 1.3.0
+R2Q engine version: 1.2.0
+
+Benchmark: Set 7 — 100 stories / 494 acceptance criteria / 25 business domains.
+Test suite: 17/17 JavaScript regression files passed.
+Offline-first: Yes. No external AI, API, network, or cloud dependency added.
+
+Unchanged:
+- Test Analysis Suite and Test Management Suite remain separate.
+- Other structured-input tools retain their specialised workflows.
+- No GitHub commit, merge, or deployment.
+
+See README-QUEST-Intelligence-Upgrade-v1.3.0.txt for detailed changes, benchmark results, validation and limitations.

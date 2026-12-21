@@ -1,0 +1,1246 @@
+# SET 7: MIXED-QUALITY REQUIREMENTS PARSER DATASET
+## 100 User Stories Across 25 Business Domains
+
+# DOMAIN 1: E-COMMERCE
+
+### US-141: Product Catalogue Filtering
+
+User Story:
+As a customer, I want to filter products by price, category and availability so I can find suitable products.
+
+Acceptance Criteria:
+1. Customers can specify minimum and maximum prices between 0 and 50,000 EGP.
+2. The minimum price must not exceed the maximum price.
+3. Customers can select multiple product categories.
+4. Unavailable products are excluded when the In Stock filter is selected.
+
+### US-142: Customer Wishlist
+
+User Story:
+As a customer, I want to save products I like so I can purchase them later.
+
+Acceptance Criteria:
+1. Customers can add interesting products to their wishlist.
+2. The wishlist should be easy to manage.
+3. Products should remain available whenever customers need them.
+4. The system should prevent inappropriate wishlist operations.
+
+### US-143: Shopping Cart Discount
+
+User Story:
+As a customer, I want to receive discounts based on my cart value so I can save money.
+
+Acceptance Criteria:
+1. Orders exceeding 500 EGP receive a 5% discount.
+2. Orders of 500 EGP or more receive a 10% discount.
+3. Discount amounts cannot exceed 200 EGP.
+4. Premium customers receive an additional discount.
+5. The system calculates the final order total.
+
+### US-144: Product Review Submission
+
+User Story:
+As a customer, I want to review purchased products so I can share my experience with other shoppers.
+
+Acceptance Criteria:
+1. Only customers who purchased a product can review it.
+2. Review ratings must be between 1 and 5.
+3. Review comments must contain between 20 and 1,000 characters.
+4. Each customer can submit one review per purchased product.
+5. Approved reviews become visible on the product details page.
+
+# DOMAIN 2: DIGITAL BANKING
+
+### US-145: Beneficiary Management
+
+User Story:
+As a bank customer, I want to manage transfer beneficiaries so I can send money conveniently.
+
+Acceptance Criteria:
+1. Customers can add beneficiaries.
+2. Beneficiary information should be validated.
+3. Customers may modify beneficiary details when necessary.
+4. The system should prevent duplicate beneficiaries.
+
+### US-146: International Money Transfer
+
+User Story:
+As a bank customer, I want to transfer money internationally so I can support family members living abroad.
+
+Acceptance Criteria:
+1. Customers can select a destination country and currency.
+2. Transfers must be between 100 and 20,000 EGP equivalent.
+3. The system calculates the converted amount using the applicable exchange rate.
+4. A transfer fee of 1.5% applies, with a minimum fee of 50 EGP.
+5. Transfers require successful transaction PIN verification.
+
+### US-147: Account Closure Request
+
+User Story:
+As a customer, I want to close my bank account so I can stop using banking services.
+
+Acceptance Criteria:
+1. Customers can request account closure.
+2. Accounts with outstanding obligations cannot be closed.
+3. Some account types require additional approval.
+4. Closure requests should be processed within a reasonable period.
+5. Customers receive confirmation when the account is closed.
+
+### US-148: ATM Withdrawal Limits
+
+User Story:
+As a customer, I want to withdraw cash within permitted limits so I can access my money safely.
+
+Acceptance Criteria:
+1. The minimum withdrawal amount is 100 EGP.
+2. The maximum withdrawal amount per transaction is 5,000 EGP.
+3. The daily withdrawal limit is 20,000 EGP.
+4. Withdrawal amounts must be multiples of 100 EGP.
+5. Withdrawals exceeding the available balance are rejected.
+
+# DOMAIN 3: HEALTHCARE
+
+### US-149: Medical Appointment Reminder
+
+User Story:
+As a patient, I want appointment reminders so I do not forget my medical visits.
+
+Acceptance Criteria:
+1. Patients should receive reminders before appointments.
+2. Important appointments may require additional reminders.
+3. Reminders should be delivered using a suitable communication channel.
+4. Cancelled appointments should not generate unnecessary reminders.
+
+### US-150: Medical Test Results
+
+User Story:
+As a patient, I want to view laboratory test results online so I can monitor my health.
+
+Acceptance Criteria:
+1. Each laboratory result must reference one patient and one laboratory test.
+2. Results are visible only when their status is Published.
+3. Patients can download published results as PDF files.
+4. Results marked Pending or Under Review must not be downloadable.
+5. Each published result displays the test date and laboratory name.
+
+### US-151: Prescription Renewal
+
+User Story:
+As a patient, I want to renew my prescriptions so I can continue taking medication.
+
+Acceptance Criteria:
+1. Patients can request prescription renewal.
+2. Certain medications require additional approval.
+3. Renewal eligibility depends on the prescription.
+4. Expired prescriptions may require consultation.
+5. Successful renewals should update medication records.
+
+### US-152: Hospital Bed Allocation
+
+User Story:
+As a hospital administrator, I want to allocate beds to admitted patients so I can manage hospital capacity.
+
+Acceptance Criteria:
+1. Each hospital ward contains multiple beds.
+2. Each bed has a unique bed number and availability status.
+3. Only Available beds can be assigned to patients.
+4. A bed cannot be assigned to more than one admitted patient simultaneously.
+5. Discharging a patient releases the assigned bed.
+
+# DOMAIN 4: TELECOMMUNICATIONS
+
+### US-153: Mobile Data Sharing
+
+User Story:
+As a telecom customer, I want to share mobile data with family members so I can help them stay connected.
+
+Acceptance Criteria:
+1. Customers can share data with supported mobile numbers.
+2. Data transfers must follow permitted limits.
+3. Customers cannot share more data than they have available.
+4. Some subscription plans may not support sharing.
+5. Successful transfers update the remaining data balance.
+
+### US-154: SIM Replacement
+
+User Story:
+As a customer, I want to request a replacement SIM card so I can restore mobile service after losing my SIM.
+
+Acceptance Criteria:
+1. Customers must provide their registered mobile number.
+2. Replacement requests require identity verification.
+3. Each replacement request incurs a 50 EGP fee.
+4. Successful activation of the replacement SIM deactivates the previous SIM.
+5. Each request receives a unique reference number.
+
+### US-155: Internet Speed Monitoring
+
+User Story:
+As a broadband customer, I want to monitor my internet speed so I can determine whether my service is working correctly.
+
+Acceptance Criteria:
+1. The application should display internet speed.
+2. Speed measurements should be accurate.
+3. Customers should be informed when performance is poor.
+4. Speed information should update regularly.
+
+### US-156: Roaming Spending Limit
+
+User Story:
+As a mobile customer, I want to configure a roaming spending limit so I can control charges while travelling.
+
+Acceptance Criteria:
+1. Customers can configure a spending limit between 100 and 5,000 EGP.
+2. The limit must be entered in increments of 100 EGP.
+3. The system notifies customers when accumulated roaming charges reach 80% of the configured limit.
+4. Additional chargeable roaming usage is blocked when the configured limit is reached.
+5. Customers can modify the configured limit while roaming is active.
+
+# DOMAIN 5: TRAVEL AND TOURISM
+
+### US-157: Flight Cancellation
+
+User Story:
+As a traveller, I want to cancel my flight booking so I can adjust my travel plans.
+
+Acceptance Criteria:
+1. Confirmed bookings can be cancelled.
+2. Refund amounts depend on the ticket category.
+3. Some tickets are non-refundable.
+4. Cancellation charges may apply.
+5. Customers receive cancellation confirmation.
+
+### US-158: Airport Lounge Access
+
+User Story:
+As a passenger, I want to reserve airport lounge access so I can relax before departure.
+
+Acceptance Criteria:
+1. Lounge access is available for passengers with confirmed flights.
+2. Standard access costs 500 EGP.
+3. Premium access costs 900 EGP.
+4. Reservations can be made up to 24 hours before departure.
+5. Successful payments generate lounge access vouchers.
+
+### US-159: Travel Insurance Purchase
+
+User Story:
+As a traveller, I want to purchase travel insurance so I can receive financial protection during my trip.
+
+Acceptance Criteria:
+1. Customers can select travel insurance packages.
+2. Insurance prices depend on destination and trip duration.
+3. Certain destinations may require additional coverage.
+4. Insurance policies should be issued after payment.
+5. Customers can download their insurance documents.
+
+### US-160: Airport Transfer Booking
+
+User Story:
+As a traveller, I want to reserve airport transportation so I can reach my destination conveniently.
+
+Acceptance Criteria:
+1. Customers can select Sedan, SUV or Minibus vehicles.
+2. Sedans accommodate up to 3 passengers.
+3. SUVs accommodate up to 6 passengers.
+4. Minibuses accommodate up to 12 passengers.
+5. The system rejects bookings when the passenger count exceeds vehicle capacity.
+
+# DOMAIN 6: EDUCATION
+
+### US-161: Course Withdrawal
+
+User Story:
+As a student, I want to withdraw from courses so I can adjust my academic schedule.
+
+Acceptance Criteria:
+1. Students can withdraw from registered courses.
+2. Withdrawals must occur before the permitted deadline.
+3. Some courses require academic adviser approval.
+4. Withdrawal fees may apply.
+5. Student academic records are updated after withdrawal.
+
+### US-162: Examination Retake
+
+User Story:
+As a student, I want to retake failed examinations so I can improve my academic results.
+
+Acceptance Criteria:
+1. Students scoring below 50% qualify for a retake.
+2. Each student can attempt one retake per examination.
+3. Retakes must be completed within 30 days of the original result.
+4. Students who passed the original examination cannot request a retake.
+5. The system records the original and retake scores separately.
+
+### US-163: Student Performance Dashboard
+
+User Story:
+As a teacher, I want to monitor student performance so I can identify students needing additional support.
+
+Acceptance Criteria:
+1. Teachers should see useful performance indicators.
+2. Low-performing students should be highlighted.
+3. Performance information should remain accurate.
+4. The dashboard should support different assessment types.
+
+### US-164: Library Study Room Booking
+
+User Story:
+As a student, I want to reserve study rooms so I can work on assignments with classmates.
+
+Acceptance Criteria:
+1. Study rooms accommodate between 2 and 8 students.
+2. Reservations must have a duration between 1 and 4 hours.
+3. Students cannot have overlapping confirmed reservations.
+4. Study rooms cannot be double-booked.
+5. Successful reservations generate a booking reference.
+
+# DOMAIN 7: REAL ESTATE
+
+### US-165: Property Viewing Appointment
+
+User Story:
+As a property buyer, I want to schedule viewings so I can inspect properties before purchasing.
+
+Acceptance Criteria:
+1. Buyers can select properties for viewing.
+2. Viewing appointments depend on agent availability.
+3. Certain properties require advance notice.
+4. Customers should receive appointment confirmation.
+5. Appointments can be rescheduled when necessary.
+
+### US-166: Rental Deposit Calculation
+
+User Story:
+As a tenant, I want to calculate the required rental deposit so I can prepare for moving into a property.
+
+Acceptance Criteria:
+1. Residential apartments require a deposit equal to two months' rent.
+2. Villas require a deposit equal to three months' rent.
+3. Commercial properties require a deposit equal to six months' rent.
+4. Monthly rent must be greater than zero.
+5. The calculated deposit is displayed before rental agreement confirmation.
+
+### US-167: Property Listing Approval
+
+User Story:
+As a property administrator, I want to approve property listings so I can maintain accurate platform information.
+
+Acceptance Criteria:
+1. Property owners can submit listings.
+2. Listings require verification.
+3. Incomplete listings should not be published.
+4. Administrators may reject unsuitable listings.
+5. Approved listings become publicly visible.
+
+### US-168: Tenant Rent Payment
+
+User Story:
+As a tenant, I want to pay rent online so I can fulfil my rental obligations.
+
+Acceptance Criteria:
+1. Each rent payment must reference an active rental agreement.
+2. Rent payments are due on the first day of each month.
+3. Payments received after the fifth day incur a 5% late fee.
+4. Successful payments update the outstanding rent balance.
+5. Each successful payment generates a receipt.
+
+# DOMAIN 8: HUMAN RESOURCES
+
+### US-169: Employee Promotion
+
+User Story:
+As an HR manager, I want to manage employee promotions so I can reward employee performance.
+
+Acceptance Criteria:
+1. Employees become eligible for promotion based on performance.
+2. Minimum employment duration may apply.
+3. Promotions require management approval.
+4. Promotions may increase employee salaries.
+5. Employee records are updated after promotion.
+
+### US-170: Overtime Calculation
+
+User Story:
+As an employee, I want my overtime hours calculated so I can receive correct compensation.
+
+Acceptance Criteria:
+1. Overtime begins after 8 working hours per day.
+2. Weekday overtime is paid at 150% of the standard hourly rate.
+3. Weekend overtime is paid at 200% of the standard hourly rate.
+4. Employees cannot claim more than 20 overtime hours per week.
+5. Approved overtime is included in payroll calculations.
+
+### US-171: Employee Training Requests
+
+User Story:
+As an employee, I want to request professional training so I can improve my skills.
+
+Acceptance Criteria:
+1. Employees can browse available training programmes.
+2. Some programmes require manager approval.
+3. Training requests depend on available budgets.
+4. Employees should receive updates about request progress.
+5. Completed training should appear in employee records.
+
+### US-172: Recruitment Interview Scheduling
+
+User Story:
+As a recruiter, I want to schedule interviews with candidates so I can evaluate suitable applicants.
+
+Acceptance Criteria:
+1. Each interview must reference one candidate and one job vacancy.
+2. Interview types include Online and In-Person.
+3. Interviews cannot be scheduled in the past.
+4. An interviewer cannot have overlapping confirmed interviews.
+5. Confirmed interviews generate notifications for candidates and interviewers.
+
+# DOMAIN 9: INSURANCE
+
+### US-173: Policy Renewal
+
+User Story:
+As a policyholder, I want to renew my insurance policy so I can maintain coverage.
+
+Acceptance Criteria:
+1. Policies can be renewed before expiry.
+2. Renewal costs depend on policy conditions.
+3. Some customers may receive discounts.
+4. Policies with outstanding payments require additional processing.
+5. Successful renewals extend the policy coverage period.
+
+### US-174: Health Insurance Deductible
+
+User Story:
+As a policyholder, I want to calculate my share of medical expenses so I can understand my financial responsibility.
+
+Acceptance Criteria:
+1. Basic plans require a 20% customer contribution.
+2. Standard plans require a 10% customer contribution.
+3. Premium plans require a 5% customer contribution.
+4. The maximum customer contribution per claim is 2,000 EGP.
+5. The system calculates the customer and insurer portions separately.
+
+### US-175: Accident Claim Registration
+
+User Story:
+As a policyholder, I want to report accidents so I can request insurance compensation.
+
+Acceptance Criteria:
+1. Accident reports must include the incident date.
+2. Supporting evidence may be required.
+3. Claims should be submitted promptly.
+4. Claims involving serious damage require additional review.
+5. Approved claims proceed to settlement.
+
+### US-176: Insurance Agent Commission
+
+User Story:
+As an insurance agent, I want my commission calculated automatically so I can track my earnings.
+
+Acceptance Criteria:
+1. Basic policies provide a 3% commission.
+2. Comprehensive policies provide a 5% commission.
+3. Premium policies provide a 7% commission.
+4. Commission is calculated from the paid policy premium.
+5. Cancelled policies do not generate commissions.
+
+# DOMAIN 10: RESTAURANT MANAGEMENT
+
+### US-177: Online Food Ordering
+
+User Story:
+As a customer, I want to order food online so I can receive meals without visiting the restaurant.
+
+Acceptance Criteria:
+1. Customers can select menu items.
+2. Orders must meet the minimum purchase requirement.
+3. Delivery fees depend on location.
+4. Customers can modify orders before preparation starts.
+5. Confirmed orders are sent to the restaurant.
+
+### US-178: Restaurant Loyalty Rewards
+
+User Story:
+As a restaurant customer, I want to earn loyalty points so I can receive discounts on future orders.
+
+Acceptance Criteria:
+1. Customers earn 1 point for every 20 EGP spent.
+2. Points are awarded after successful order completion.
+3. Every 50 points can be redeemed for a 25 EGP discount.
+4. Customers cannot redeem more points than their available balance.
+5. Cancelled orders do not earn points.
+
+### US-179: Table Cancellation
+
+User Story:
+As a customer, I want to cancel restaurant reservations so I can change my plans.
+
+Acceptance Criteria:
+1. Reservations can be cancelled before arrival.
+2. Late cancellations may incur additional charges.
+3. VIP customers receive special treatment.
+4. Cancelled reservations should release the reserved table.
+5. Customers receive cancellation confirmation.
+
+### US-180: Meal Preparation Tracking
+
+User Story:
+As a restaurant manager, I want to track meal preparation so I can monitor kitchen operations.
+
+Acceptance Criteria:
+1. Orders can have Received, Preparing, Ready and Served statuses.
+2. Only Received orders can transition directly to Preparing.
+3. Preparing orders can transition to Ready.
+4. Ready orders can transition to Served.
+5. Served orders cannot return to Preparing.
+
+# DOMAIN 11: MANUFACTURING
+
+### US-181: Raw Material Reordering
+
+User Story:
+As a production manager, I want to reorder raw materials when stock becomes low so I can avoid production delays.
+
+Acceptance Criteria:
+1. Each material has a minimum stock threshold.
+2. Reordering should occur when stock becomes insufficient.
+3. Preferred suppliers should receive priority.
+4. Purchase quantities depend on production requirements.
+5. The system should avoid unnecessary purchases.
+
+### US-182: Machine Maintenance Scheduling
+
+User Story:
+As a maintenance supervisor, I want to schedule machine maintenance so I can reduce equipment failures.
+
+Acceptance Criteria:
+1. Machines require preventive maintenance every 500 operating hours.
+2. A maintenance warning is generated after 450 operating hours.
+3. Machines exceeding 500 operating hours cannot begin new production jobs.
+4. Completed maintenance resets the operating-hour counter.
+5. Each maintenance record identifies the machine and responsible technician.
+
+### US-183: Production Quality Monitoring
+
+User Story:
+As a quality inspector, I want to identify defective products so I can maintain manufacturing standards.
+
+Acceptance Criteria:
+1. Inspectors can record product defects.
+2. Products with unacceptable defects should be rejected.
+3. Defect severity affects inspection decisions.
+4. Inspection results should be documented.
+5. Management should receive reports about quality problems.
+
+### US-184: Production Batch Release
+
+User Story:
+As a quality manager, I want to approve production batches so I can release compliant products for distribution.
+
+Acceptance Criteria:
+1. Every production batch must have a completed inspection.
+2. Batches with a defect rate below 2% can be approved.
+3. Batches with a defect rate of 2% or higher must be rejected.
+4. Only Approved batches can transition to Released.
+5. Released batches cannot be modified.
+
+# DOMAIN 12: LOGISTICS
+
+### US-185: Courier Delivery Assignment
+
+User Story:
+As a dispatcher, I want to assign deliveries to couriers so I can complete customer orders efficiently.
+
+Acceptance Criteria:
+1. Orders should be assigned to suitable couriers.
+2. Courier availability must be considered.
+3. Delivery distance may affect assignment priority.
+4. Urgent orders should receive appropriate attention.
+5. Assignment changes should be recorded.
+
+### US-186: Delivery Fee Calculation
+
+User Story:
+As a customer, I want to calculate delivery charges so I can understand shipping costs.
+
+Acceptance Criteria:
+1. Local deliveries cost 30 EGP for the first 5 km.
+2. Additional distance costs 5 EGP per kilometre.
+3. Express delivery adds a 50 EGP surcharge.
+4. Orders exceeding 1,000 EGP receive free Standard delivery.
+5. The calculated delivery fee is displayed before order confirmation.
+
+### US-187: Parcel Damage Reporting
+
+User Story:
+As a delivery customer, I want to report damaged parcels so I can request compensation.
+
+Acceptance Criteria:
+1. Customers can submit damage reports.
+2. Supporting photographs should be uploaded.
+3. Claims must be submitted within the permitted period.
+4. Compensation depends on the damage assessment.
+5. Customers are notified when claims are resolved.
+
+### US-188: Delivery Attempt Tracking
+
+User Story:
+As a customer, I want to track delivery attempts so I can arrange successful parcel delivery.
+
+Acceptance Criteria:
+1. Each parcel supports a maximum of three delivery attempts.
+2. Failed attempts must record a reason.
+3. A fourth delivery attempt is rejected.
+4. Successful delivery changes the parcel status to Delivered.
+5. Delivered parcels cannot receive additional delivery attempts.
+
+# DOMAIN 13: GOVERNMENT SERVICES
+
+### US-189: Business Licence Renewal
+
+User Story:
+As a business owner, I want to renew my business licence online so I can continue operating legally.
+
+Acceptance Criteria:
+1. Applicants must provide their licence number.
+2. Renewal is available before licence expiry.
+3. Outstanding violations may prevent renewal.
+4. Renewal fees depend on business category.
+5. Successful applications generate updated licences.
+
+### US-190: Birth Certificate Request
+
+User Story:
+As a citizen, I want to request a birth certificate online so I can obtain official documentation.
+
+Acceptance Criteria:
+1. Applicants must provide a valid 14-digit National ID.
+2. Each request must identify the person whose certificate is required.
+3. Standard certificate processing costs 100 EGP.
+4. Express processing costs 200 EGP.
+5. Successful submissions generate a request reference.
+
+### US-191: Vehicle Ownership Transfer
+
+User Story:
+As a vehicle seller, I want to transfer registered vehicle ownership so I can complete vehicle sales correctly.
+
+Acceptance Criteria:
+1. Sellers must provide vehicle information.
+2. Buyers must confirm ownership transfer.
+3. Outstanding vehicle obligations must be resolved.
+4. Transfers require appropriate documentation.
+5. Official ownership records are updated after approval.
+
+### US-192: Passport Collection Appointment
+
+User Story:
+As a citizen, I want to reserve a passport collection appointment so I can collect my renewed passport conveniently.
+
+Acceptance Criteria:
+1. Collection appointments are available only for applications with Ready for Collection status.
+2. Citizens can select an available collection date and time.
+3. Appointments cannot be scheduled in the past.
+4. Each application can have only one active collection appointment.
+5. Successful reservations generate confirmation numbers.
+
+# DOMAIN 14: FITNESS AND WELLNESS
+
+### US-193: Personal Training Package
+
+User Story:
+As a gym member, I want to purchase personal training sessions so I can improve my fitness.
+
+Acceptance Criteria:
+1. Customers can choose training packages.
+2. Larger packages should provide better value.
+3. Sessions depend on trainer availability.
+4. Unused sessions may expire.
+5. Customers can monitor remaining sessions.
+
+### US-194: Fitness Goal Tracking
+
+User Story:
+As a gym member, I want to track my fitness goals so I can monitor progress.
+
+Acceptance Criteria:
+1. Members can create weight-loss or muscle-gain goals.
+2. Weight goals must be between 30 and 250 kg.
+3. Members can record weight measurements.
+4. The system calculates progress against the selected target.
+5. Progress history is displayed chronologically.
+
+### US-195: Gym Access Control
+
+User Story:
+As a gym administrator, I want to control facility access so only eligible members can enter.
+
+Acceptance Criteria:
+1. Active members may enter the gym.
+2. Expired memberships cannot access facilities.
+3. Suspended members require management permission.
+4. Certain membership plans have restricted access.
+5. Every successful entry is recorded.
+
+### US-196: Fitness Class Waiting List
+
+User Story:
+As a gym member, I want to join waiting lists for full classes so I can attend when places become available.
+
+Acceptance Criteria:
+1. Members can join a waiting list only when a class is full.
+2. Members cannot join the same class waiting list twice.
+3. Waiting list entries are ordered by registration time.
+4. Available spaces are offered to waiting members in order.
+5. Offers expire after 60 minutes.
+
+# DOMAIN 15: LIBRARY MANAGEMENT
+
+### US-197: Book Reservation
+
+User Story:
+As a library member, I want to reserve unavailable books so I can borrow them later.
+
+Acceptance Criteria:
+1. Members can reserve books.
+2. Reservations depend on available copies.
+3. Members should receive notifications when books become available.
+4. Reservations expire after a suitable period.
+5. Members can cancel reservations.
+
+### US-198: Borrowing Limit Management
+
+User Story:
+As a library member, I want to borrow available books so I can access reading materials.
+
+Acceptance Criteria:
+1. Standard members can borrow up to five books.
+2. Premium members can borrow up to ten books.
+3. Borrowing duration is 14 days.
+4. Members with overdue books cannot borrow additional books.
+5. Each borrowing record contains a due date.
+
+### US-199: Digital Library Access
+
+User Story:
+As a library member, I want to access electronic books so I can read remotely.
+
+Acceptance Criteria:
+1. Members should be able to search digital books.
+2. Access depends on subscription type.
+3. Some books may have borrowing restrictions.
+4. Digital books should be accessible on supported devices.
+5. Borrowing activity should be recorded.
+
+### US-200: Overdue Fine Payment
+
+User Story:
+As a library member, I want to pay overdue fines so I can restore borrowing privileges.
+
+Acceptance Criteria:
+1. Overdue fines are 5 EGP per day.
+2. The maximum fine per book is 100 EGP.
+3. Partial payments are permitted.
+4. Paid fines cannot receive additional payments.
+5. Borrowing privileges are restored after all outstanding fines are cleared.
+
+# DOMAIN 16: PROPERTY MAINTENANCE
+
+### US-201: Emergency Repair Request
+
+User Story:
+As a tenant, I want to report emergency repairs so I can receive help with urgent property issues.
+
+Acceptance Criteria:
+1. Tenants can submit emergency requests.
+2. Emergency issues should receive priority.
+3. Appropriate technicians should be assigned.
+4. Response times depend on issue severity.
+5. Tenants should receive progress notifications.
+
+### US-202: Maintenance Technician Assignment
+
+User Story:
+As a property manager, I want to assign maintenance requests to technicians so repairs can be completed efficiently.
+
+Acceptance Criteria:
+1. Only Available technicians can receive new assignments.
+2. Each technician can have a maximum of five active assignments.
+3. Requests must be assigned to technicians qualified for the maintenance category.
+4. Assignment changes the request status to Assigned.
+5. Each assignment records the technician ID and timestamp.
+
+### US-203: Maintenance Cost Approval
+
+User Story:
+As a property owner, I want to approve maintenance expenses so I can control property spending.
+
+Acceptance Criteria:
+1. Maintenance costs below 1,000 EGP are automatically approved.
+2. Costs of 1,000 EGP or more require owner approval.
+3. Emergency repairs may bypass standard approval.
+4. Approved costs are recorded against the property.
+5. Rejected requests cannot proceed to payment.
+
+### US-204: Maintenance Completion Confirmation
+
+User Story:
+As a tenant, I want to confirm completed maintenance work so I can ensure repairs have resolved the problem.
+
+Acceptance Criteria:
+1. Technicians can mark assigned requests as Resolved.
+2. Only Resolved requests can be confirmed by tenants.
+3. Tenant confirmation changes the request status to Closed.
+4. Closed requests cannot return to In Progress.
+5. Each confirmation records the tenant ID and timestamp.
+
+# DOMAIN 17: ENERGY MANAGEMENT
+
+### US-205: Electricity Usage Alert
+
+User Story:
+As a customer, I want alerts about high electricity usage so I can avoid excessive consumption.
+
+Acceptance Criteria:
+1. Customers can configure consumption thresholds.
+2. Alerts should be generated when consumption becomes unusually high.
+3. Customers should receive timely notifications.
+4. Thresholds should be adjustable.
+5. Alerts should not be repeated unnecessarily.
+
+### US-206: Prepaid Electricity Recharge
+
+User Story:
+As a customer, I want to recharge my prepaid electricity meter so I can maintain power availability.
+
+Acceptance Criteria:
+1. Recharge amounts must be between 20 and 2,000 EGP.
+2. Recharge amounts must be multiples of 10 EGP.
+3. Only Active meters can receive recharges.
+4. Successful payment increases the meter's available credit.
+5. Failed payments must not modify meter credit.
+
+### US-207: Solar Energy Credit Calculation
+
+User Story:
+As a property owner, I want credits for electricity generated by solar panels so I can reduce my energy bills.
+
+Acceptance Criteria:
+1. Generated electricity should be measured.
+2. Exported electricity qualifies for credits.
+3. Credit rates depend on the applicable tariff.
+4. Credits are deducted from electricity bills.
+5. Unused credits may be carried forward.
+
+### US-208: Meter Reading Validation
+
+User Story:
+As a utility employee, I want to validate electricity meter readings so I can prevent incorrect billing.
+
+Acceptance Criteria:
+1. Each reading must reference a registered meter.
+2. Readings cannot be negative.
+3. New readings lower than previous readings are flagged for review.
+4. Each accepted reading records the submission date.
+5. Rejected readings must not generate billing charges.
+
+# DOMAIN 18: AGRICULTURE
+
+### US-209: Fertiliser Application Scheduling
+
+User Story:
+As a farm manager, I want to schedule fertiliser applications so I can improve crop productivity.
+
+Acceptance Criteria:
+1. Recommended fertiliser amounts depend on crop type.
+2. Application schedules should consider soil conditions.
+3. Excessive fertiliser use should be prevented.
+4. Farmers should receive reminders.
+5. Completed applications are recorded.
+
+### US-210: Agricultural Equipment Booking
+
+User Story:
+As a farmer, I want to reserve shared agricultural equipment so I can perform farm activities.
+
+Acceptance Criteria:
+1. Equipment bookings must last between 1 and 7 days.
+2. Equipment must have Available status.
+3. Confirmed reservations cannot overlap.
+4. Daily rental fees are calculated from the selected equipment rate.
+5. Each confirmed booking receives a reservation reference.
+
+### US-211: Crop Disease Reporting
+
+User Story:
+As a farmer, I want to report crop diseases so I can receive treatment recommendations.
+
+Acceptance Criteria:
+1. Farmers can select an affected crop.
+2. Reports should include symptoms.
+3. Images may be uploaded.
+4. Severe cases should be prioritised.
+5. Treatment recommendations should be appropriate.
+
+### US-212: Harvest Quantity Recording
+
+User Story:
+As a farm supervisor, I want to record harvested crop quantities so I can monitor agricultural production.
+
+Acceptance Criteria:
+1. Each harvest record must reference one field and one crop.
+2. Harvest quantities must be greater than zero.
+3. Quantities are recorded in kilograms.
+4. Each record includes the harvest date and responsible employee.
+5. The system calculates total harvested quantity by crop.
+
+# DOMAIN 19: AUCTION PLATFORMS
+
+### US-213: Auction Item Listing
+
+User Story:
+As a seller, I want to list items for auction so buyers can place competitive bids.
+
+Acceptance Criteria:
+1. Sellers can create auctions.
+2. Each auction requires an item description.
+3. Starting prices should be reasonable.
+4. Auction durations may vary.
+5. Listings require approval before publication.
+
+### US-214: Automatic Bidding
+
+User Story:
+As a bidder, I want to configure automatic bids so I can compete without monitoring auctions continuously.
+
+Acceptance Criteria:
+1. Bidders can specify a maximum bid amount.
+2. Automatic bids must not exceed the configured maximum.
+3. Each automatic increment is 50 EGP.
+4. Bidding stops when the auction closes.
+5. Each automatic bid is recorded with its timestamp.
+
+### US-215: Auction Cancellation
+
+User Story:
+As a seller, I want to cancel auctions so I can withdraw items from sale.
+
+Acceptance Criteria:
+1. Auctions may be cancelled before bidding starts.
+2. Auctions with existing bids require approval.
+3. Some auctions cannot be cancelled.
+4. Bidders should receive cancellation notifications.
+5. Cancelled auctions stop accepting bids.
+
+### US-216: Auction Winner Payment
+
+User Story:
+As a winning bidder, I want to pay for auction items so I can complete my purchase.
+
+Acceptance Criteria:
+1. Payment must be completed within 48 hours of auction closure.
+2. A 5% service fee is added to the winning amount.
+3. Successful payments change the purchase status to Paid.
+4. Unpaid purchases expire after 48 hours.
+5. Paid purchases cannot return to Awaiting Payment.
+
+# DOMAIN 20: PET CARE
+
+### US-217: Veterinary Consultation Booking
+
+User Story:
+As a pet owner, I want to book veterinary consultations so I can obtain medical care for my pet.
+
+Acceptance Criteria:
+1. Pet owners can select a veterinarian.
+2. Appointment availability should be displayed.
+3. Certain treatments may require special facilities.
+4. Consultation fees depend on the service.
+5. Successful bookings generate confirmation.
+
+### US-218: Pet Vaccination Reminder
+
+User Story:
+As a pet owner, I want vaccination reminders so I can maintain my pet's healthcare schedule.
+
+Acceptance Criteria:
+1. Each vaccination record must reference a registered pet.
+2. Every vaccination record includes the administration date and next due date.
+3. Reminders are sent 14 days before the next due date.
+4. Completed vaccinations update the next scheduled vaccination date.
+5. Cancelled vaccination appointments do not create vaccination records.
+
+### US-219: Pet Boarding Fees
+
+User Story:
+As a pet owner, I want to calculate boarding fees so I can estimate accommodation costs.
+
+Acceptance Criteria:
+1. Standard boarding costs 200 EGP per night.
+2. Premium boarding costs 400 EGP per night.
+3. Long stays may receive discounts.
+4. Additional services incur extra charges.
+5. Total fees depend on the selected services and duration.
+
+### US-220: Pet Adoption Application
+
+User Story:
+As a prospective pet owner, I want to apply for pet adoption so I can provide a home for an animal.
+
+Acceptance Criteria:
+1. Applicants must be at least 21 years old.
+2. Each application must reference one available pet.
+3. Applicants must provide contact information and proof of address.
+4. Approved applications change the pet's adoption status to Reserved.
+5. Rejected applications must not alter the pet's availability.
+
+# DOMAIN 21: CYBERSECURITY
+
+### US-221: Suspicious Login Detection
+
+User Story:
+As a security administrator, I want to detect suspicious login attempts so I can protect user accounts.
+
+Acceptance Criteria:
+1. Unusual login activity should be identified.
+2. Suspicious attempts should trigger alerts.
+3. Repeated failures may result in account restrictions.
+4. Security incidents should be recorded.
+5. Administrators should receive important alerts.
+
+### US-222: Password Reset
+
+User Story:
+As a user, I want to reset my forgotten password so I can regain access to my account.
+
+Acceptance Criteria:
+1. Password reset links expire after 15 minutes.
+2. Each reset link can be used only once.
+3. New passwords must contain between 12 and 64 characters.
+4. Passwords must include at least one uppercase letter, lowercase letter, number and special character.
+5. Successful password resets invalidate the used reset link.
+
+### US-223: User Session Management
+
+User Story:
+As a user, I want inactive sessions to expire so my account remains protected.
+
+Acceptance Criteria:
+1. Sessions should expire after inactivity.
+2. Sensitive applications may require shorter timeouts.
+3. Users should receive expiry warnings.
+4. Expired sessions require authentication.
+5. Session activities should be logged.
+
+### US-224: Account Lockout
+
+User Story:
+As a security administrator, I want accounts locked after repeated failed authentication attempts so I can reduce unauthorised access.
+
+Acceptance Criteria:
+1. Accounts are locked after five consecutive failed login attempts.
+2. Lock duration is 30 minutes.
+3. Successful authentication resets the failed-attempt counter.
+4. Locked accounts cannot authenticate during the lock period.
+5. Each lockout event is recorded in the security log.
+
+# DOMAIN 22: CHARITY AND NON-PROFIT
+
+### US-225: Donation Campaign Creation
+
+User Story:
+As a charity administrator, I want to create donation campaigns so I can raise funds for community projects.
+
+Acceptance Criteria:
+1. Campaigns require a title and description.
+2. Fundraising targets should be achievable.
+3. Campaigns must have appropriate closing dates.
+4. Donations should be associated with campaigns.
+5. Campaign progress should be visible.
+
+### US-226: Recurring Donation Management
+
+User Story:
+As a donor, I want to configure recurring donations so I can support charitable causes regularly.
+
+Acceptance Criteria:
+1. Donation frequency can be Weekly or Monthly.
+2. Recurring donation amounts must be between 50 and 10,000 EGP.
+3. Donations are processed using the registered payment method.
+4. Donors can cancel future recurring donations.
+5. Successfully processed donations generate receipts.
+
+### US-227: Volunteer Attendance
+
+User Story:
+As a volunteer coordinator, I want to monitor volunteer attendance so I can evaluate participation.
+
+Acceptance Criteria:
+1. Volunteers should check in when attending activities.
+2. Attendance records should identify volunteers.
+3. Late arrivals may affect participation records.
+4. Coordinators can review attendance information.
+5. Attendance reports should be available.
+
+### US-228: Donation Refund Request
+
+User Story:
+As a donor, I want to request refunds for eligible donations so I can correct accidental payments.
+
+Acceptance Criteria:
+1. Refund requests must reference a successful donation.
+2. Refund requests are accepted within 24 hours of payment.
+3. Refund amounts cannot exceed the original donation.
+4. Approved refunds reduce the campaign's collected amount.
+5. Each approved refund generates a transaction reference.
+
+# DOMAIN 23: CONSTRUCTION
+
+### US-229: Construction Worker Attendance
+
+User Story:
+As a site supervisor, I want to track workers' attendance so I can monitor project labour.
+
+Acceptance Criteria:
+1. Workers can check in and check out.
+2. Attendance should be associated with construction projects.
+3. Overtime may require approval.
+4. Late attendance should be identified.
+5. Attendance reports should support payroll preparation.
+
+### US-230: Material Delivery Inspection
+
+User Story:
+As a site inspector, I want to inspect delivered construction materials so I can verify quality and quantity.
+
+Acceptance Criteria:
+1. Each inspection must reference a purchase order and delivery.
+2. Delivered quantities cannot exceed the accepted quantities without review.
+3. Rejected materials are excluded from accepted inventory.
+4. Every inspection records the inspector ID and inspection date.
+5. Approved deliveries update available material stock.
+
+### US-231: Project Budget Monitoring
+
+User Story:
+As a project manager, I want to monitor project expenses so I can prevent budget overruns.
+
+Acceptance Criteria:
+1. Each project has an approved budget.
+2. Project expenses should be monitored regularly.
+3. Significant budget overruns should trigger warnings.
+4. Some expenses require additional approval.
+5. Budget reports should be accurate.
+
+### US-232: Construction Progress Payment
+
+User Story:
+As a contractor, I want to request milestone payments so I can receive compensation for completed work.
+
+Acceptance Criteria:
+1. Each payment request must reference a completed project milestone.
+2. Payment requests cannot exceed the milestone's approved value.
+3. Payment requests require project manager approval.
+4. Approved payments reduce the remaining project budget.
+5. Each successful payment generates a receipt.
+
+# DOMAIN 24: ENVIRONMENTAL MANAGEMENT
+
+### US-233: Recycling Collection Request
+
+User Story:
+As a resident, I want to schedule recycling collection so I can dispose of materials responsibly.
+
+Acceptance Criteria:
+1. Residents can select recyclable materials.
+2. Collection schedules depend on location.
+3. Minimum collection quantities may apply.
+4. Residents should receive collection confirmation.
+5. Collected materials are recorded.
+
+### US-234: Waste Collection Fee
+
+User Story:
+As a resident, I want to calculate waste collection fees so I can understand disposal costs.
+
+Acceptance Criteria:
+1. General waste collection costs 50 EGP.
+2. Recyclable waste collection is free.
+3. Hazardous waste collection costs 150 EGP.
+4. Requests exceeding 50 kg incur an additional 10 EGP per kilogram above 50 kg.
+5. The final collection fee is displayed before confirmation.
+
+### US-235: Air Quality Monitoring
+
+User Story:
+As an environmental officer, I want to monitor air quality readings so I can detect pollution problems.
+
+Acceptance Criteria:
+1. Air quality sensors should provide readings.
+2. High pollution levels should trigger alerts.
+3. Sensor information should remain accurate.
+4. Faulty sensors should be identified.
+5. Historical readings should be accessible.
+
+### US-236: Environmental Incident Reporting
+
+User Story:
+As a citizen, I want to report environmental incidents so authorities can investigate potential hazards.
+
+Acceptance Criteria:
+1. Reports must include an incident category and location.
+2. Categories include Air Pollution, Water Pollution and Illegal Dumping.
+3. Descriptions must contain between 20 and 1,000 characters.
+4. Citizens may upload up to five supporting images.
+5. Each submitted report generates a unique reference.
+
+# DOMAIN 25: EQUIPMENT RENTAL
+
+### US-237: Equipment Availability Search
+
+User Story:
+As a customer, I want to search for rental equipment so I can find suitable tools.
+
+Acceptance Criteria:
+1. Customers can browse rental equipment.
+2. Equipment availability should be accurate.
+3. Rental prices should be clearly displayed.
+4. Customers should find equipment easily.
+5. Unavailable equipment should be handled appropriately.
+
+### US-238: Equipment Rental Extension
+
+User Story:
+As a customer, I want to extend my equipment rental so I can continue using the equipment.
+
+Acceptance Criteria:
+1. Only Active rentals can be extended.
+2. Each extension must be between 1 and 7 days.
+3. Extensions are rejected when the equipment is reserved by another customer during the requested period.
+4. Extension charges equal the daily rental rate multiplied by the additional days.
+5. Successful payment updates the rental end date.
+
+### US-239: Equipment Damage Charges
+
+User Story:
+As a rental administrator, I want to calculate damage charges so customers pay for equipment damage.
+
+Acceptance Criteria:
+1. Minor damage incurs a 200 EGP fee.
+2. Major damage requires an estimated repair charge.
+3. Unusable equipment requires replacement compensation.
+4. Damage fees cannot exceed permitted limits.
+5. Charges are included in the final rental invoice.
+
+### US-240: Equipment Return Processing
+
+User Story:
+As a rental employee, I want to process equipment returns so I can maintain accurate equipment availability.
+
+Acceptance Criteria:
+1. Each return must reference an active rental agreement.
+2. Returned equipment must undergo condition inspection.
+3. Equipment with Good condition becomes Available after successful return processing.
+4. Equipment requiring repairs changes to Under Maintenance.
+5. Completed returns record the return timestamp and responsible employee.

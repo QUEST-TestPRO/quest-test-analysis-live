@@ -1088,6 +1088,7 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
 .quest-home-logo-link img{display:block;width:100%;height:auto}
 @media(max-width:760px){.quest-home-logo-link{width:125px;max-width:30vw}}
 </style>
+<style id="quest-global-ux-v1-4">.quest-analysis-disclaimer{display:inline-flex;align-items:center;max-width:520px;padding:7px 10px;border:1px solid #f3d19c;border-radius:8px;background:#fff8e8;color:#80520b;font-size:11px;line-height:1.35}.quest-back-to-top{position:fixed;right:22px;bottom:22px;z-index:99999;display:none;border:0;border-radius:999px;background:#0b192c;color:#fff;padding:11px 15px;font:700 13px/1.2 system-ui,sans-serif;box-shadow:0 5px 18px #07111f45;cursor:pointer}.quest-back-to-top:hover{background:#ea580c}.quest-back-to-top:focus-visible{outline:3px solid #f97316;outline-offset:3px}@media(max-width:640px){.quest-back-to-top{right:12px;bottom:12px}.quest-analysis-disclaimer{width:100%}}</style>
 </head>
 <!-- Header -->
 <header class="quest-master-header">
@@ -2597,4 +2598,5 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
  document.querySelectorAll('#btnSaveHtml,#btnSaveOffline').forEach(b=>{b.style.display='none';b.setAttribute('aria-hidden','true');});
 })();
 </script>
+<script id="quest-back-to-top-v1-4">(()=>{if(document.getElementById('questBackToTop'))return;const b=document.createElement('button');b.id='questBackToTop';b.className='quest-back-to-top';b.type='button';b.textContent='↑ Back to top';b.setAttribute('aria-label','Back to top');b.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));document.body.appendChild(b);const update=()=>{b.style.display=(window.scrollY>420?'block':'none')};window.addEventListener('scroll',update,{passive:true});update();})();</script>
 </html>
