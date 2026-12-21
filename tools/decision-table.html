@@ -497,8 +497,32 @@
     .col-infeasible {
       background-color: #fff5f5 !important;
     }
+    /* Collapsed rules stay readable and interactive, but visually recede behind active rules. */
     .col-collapsed {
-      background-color: #faf5ff !important;
+      background-color: #F1F4F8 !important;
+    }
+    table.dt-table thead th.col-collapsed {
+      background: #E9EDF3 !important;
+      color: #334155 !important;
+      border-right-color: #D1D9E4;
+    }
+    table.dt-table thead th.col-collapsed .rule-weight-badge {
+      background: #D8E0EA;
+      color: #475569;
+    }
+    table.dt-table thead th.col-collapsed .rule-del-btn {
+      background: #D8E0EA;
+      color: #475569;
+    }
+    table.dt-table thead th.col-collapsed .rule-del-btn:hover {
+      background: var(--rose-600);
+      color: #ffffff;
+    }
+    table.dt-table tbody td.col-collapsed {
+      background-color: #F1F4F8 !important;
+    }
+    table.dt-table tbody td.col-collapsed .dt-cell-btn {
+      filter: saturate(0.88);
     }
 
     .rule-hdr-box {
