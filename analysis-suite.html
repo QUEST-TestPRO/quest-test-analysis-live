@@ -690,7 +690,7 @@
       <!-- Filter & Search Toolbar -->
       <div class="toolbar-bar">
         <div class="filter-pills" id="categoryFilters">
-          <button type="button" class="filter-pill active" data-filter="all">All Tools (10)</button>
+          <button type="button" class="filter-pill active" data-filter="all">All Tools (11)</button>
           <button type="button" class="filter-pill" data-filter="Experience-Based Test Techniques">Experience-Based Test Techniques</button>
           <button type="button" class="filter-pill" data-filter="Rule-Based Test Techniques">Rule-Based Test Techniques</button>
           <button type="button" class="filter-pill" data-filter="Data-Based Test Techniques">Data-Based Test Techniques</button>
@@ -892,6 +892,17 @@
           iconSvg: `<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 3"/></svg>`
         },
         {
+          id: 'r2q-wizard',
+          path: 'tools/r2q-wizard.html',
+          shortName: 'R2Q Wizard',
+          title: 'R2Q Wizard — Requirements to Quality',
+          category: 'Testing Approaches',
+          status: 'ready',
+          description: 'Start with natural-language user stories and prepare them for structured requirements-to-quality-engineering analysis.',
+          features: ['Requirements Input', 'Single or Multiple Stories', 'Guided Analysis · Phase 2'],
+          iconSvg: `<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 5h16M4 10h16M4 15h10M4 20h7"/><path stroke-linecap="round" stroke-linejoin="round" d="m17 17 2 2 3-4"/></svg>`
+        },
+        {
           id: 'metamorphic-testing',
           path: 'tools/metamorphic-testing.html',
           shortName: 'Metamorphic Testing',
@@ -1034,6 +1045,12 @@
         toolFrame.removeAttribute('src');
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
+
+      // Embedded tools can request a return to the suite catalog without navigating inside the iframe.
+      window.addEventListener('message', (event) => {
+        if (event.origin !== window.location.origin) return;
+        if (event.data && event.data.type === 'quest:return-to-tools') returnToHome();
+      });
 
       document.getElementById('categoryFilters').addEventListener('click', (e) => {
         const pill = e.target.closest('[data-filter]');
