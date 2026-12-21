@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QUEST - TestPRO TA v7.3 | R2Q Wizard</title>
+  <link rel="icon" href="../assets/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="64x64" href="../assets/favicon-64.png">
+  <style>
+    :root{--navy:#07111f;--navy2:#0b192c;--navy3:#1e3a5f;--orange:#f97316;--orange-dark:#ea580c;--slate50:#f8fafc;--slate100:#f1f5f9;--slate200:#e2e8f0;--slate400:#94a3b8;--slate500:#64748b;--slate600:#475569;--slate800:#1e293b;--radius:16px}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{min-height:100vh;display:flex;flex-direction:column;background:var(--slate50);color:var(--slate800);font:15px/1.55 'IBM Plex Sans','Segoe UI',system-ui,sans-serif}
+    header{background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 55%,#132743 100%);color:#fff;border-bottom:4px solid var(--orange);box-shadow:0 4px 18px #07111f30}
+    .header-inner{max-width:1200px;width:100%;margin:auto;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:15px}.logo{display:block;width:145px;min-width:130px;padding:5px 8px;background:#fff;border-radius:9px}.logo img{display:block;width:100%;height:auto}
+    h1{font:800 1.32rem/1.25 'Plus Jakarta Sans','Segoe UI',sans-serif;letter-spacing:-.02em} .subtitle{font-size:.83rem;color:#cbd5e1;margin-top:3px}
+    .header-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.version{padding:7px 10px;border:1px solid #ffffff47;border-radius:999px;background:#ffffff14;font-size:11px;font-weight:800;letter-spacing:.04em}
+    button{font:700 13px 'Plus Jakarta Sans','Segoe UI',sans-serif;cursor:pointer;border-radius:10px;padding:10px 15px}
+    .back{background:#ffffff12;color:#fff;border:1px solid #ffffff50}.back:hover{background:#ffffff24}
+    main{width:min(100% - 40px,1040px);margin:34px auto 52px;flex:1}
+    .intro{padding:25px 28px;background:linear-gradient(135deg,#fff 0%,#fff7ed 100%);border:1px solid var(--slate200);border-left:6px solid var(--orange);border-radius:var(--radius);box-shadow:0 4px 20px -2px #0b192c14;margin-bottom:22px}
+    .eyebrow{display:inline-block;color:var(--orange-dark);background:#ffedd5;border-radius:999px;padding:4px 10px;font:800 11px 'JetBrains Mono',monospace;letter-spacing:.05em;text-transform:uppercase;margin-bottom:10px}
+    h2{font:800 1.55rem/1.25 'Plus Jakarta Sans','Segoe UI',sans-serif;color:var(--navy2);letter-spacing:-.02em;margin-bottom:7px}
+    .intro p{color:var(--slate600);max-width:800px}
+    .workspace{background:#fff;border:1px solid var(--slate200);border-radius:var(--radius);box-shadow:0 4px 20px -2px #0b192c14;padding:26px}
+    .section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:17px;flex-wrap:wrap}
+    h3{font:800 1.08rem 'Plus Jakarta Sans','Segoe UI',sans-serif;color:var(--navy2)}
+    .hint{font-size:.82rem;color:var(--slate500);margin-top:4px}
+    label{display:block;font-weight:800;color:var(--navy2);font-size:.9rem;margin-bottom:8px}
+    textarea{display:block;width:100%;min-height:270px;resize:vertical;padding:16px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;color:var(--slate800);font:14px/1.65 'IBM Plex Sans','Segoe UI',sans-serif}
+    textarea:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px #f9731626}
+    textarea::placeholder{color:#94a3b8}
+    .input-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:8px;color:var(--slate500);font-size:.78rem}
+    .actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px}
+    .analyze{background:var(--orange);color:#fff;border:1px solid var(--orange);padding:11px 20px;box-shadow:0 2px 10px #f9731633}
+    .analyze:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+    .phase-note{margin-top:18px;padding:13px 15px;border:1px solid var(--slate200);border-radius:10px;background:var(--slate50);color:var(--slate600);font-size:.84rem}
+    .phase-note strong{color:var(--navy2)}
+    footer{background:var(--navy);color:#cbd5e1;border-top:3px solid var(--orange);padding:15px 20px;text-align:center;font-size:.78rem}
+    @media(max-width:650px){.header-inner{padding:12px 16px}.brand{align-items:flex-start;gap:10px}.logo{width:112px;min-width:105px}h1{font-size:1.05rem}main{width:calc(100% - 24px);margin:20px auto 32px}.intro,.workspace{padding:19px}.intro h2{font-size:1.3rem}textarea{min-height:230px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <a class="logo" href="../index.html" aria-label="QUEST home"><img src="../assets/quest-logo-v1.webp" alt="QUEST — Powered by TestPRO"></a>
+        <div><h1>R2Q Wizard</h1><p class="subtitle">Requirements-to-Quality-Engineering Intelligence</p></div>
+      </div>
+      <div class="header-actions">
+        <span class="version">QUEST - TestPRO TA v7.3</span>
+        <button class="back" type="button" id="backToTools">← Back to Tools</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="intro">
+      <span class="eyebrow">Requirements Analysis Workspace</span>
+      <h2>Turn user stories into structured quality insight.</h2>
+      <p>Paste one or more user stories below. The R2Q Wizard will provide a guided path from requirements understanding to suitable test-design techniques in the next development phase.</p>
+    </section>
+    <section class="workspace" aria-labelledby="inputHeading">
+      <div class="section-head">
+        <div><h3 id="inputHeading">Requirements Input</h3><p class="hint">Enter a single user story or a collection of related stories.</p></div>
+      </div>
+      <label for="requirementsInput">User stories / requirements</label>
+      <textarea id="requirementsInput" placeholder="Example:
+As a customer, I want to transfer money between my accounts so that I can manage my funds in one place.
+
+As a customer, I want to view the status of a transfer so that I know whether it has completed."></textarea>
+      <div class="input-meta"><span>Text input only in Phase 1 · File upload may be added later.</span><span id="characterCount">0 characters</span></div>
+      <div class="actions"><button class="analyze" type="button" disabled title="Analysis will be enabled in Phase 2">Analyze · Coming in Phase 2</button></div>
+      <div class="phase-note"><strong>Phase 1 workspace:</strong> Requirements entry and navigation are available. The analysis engine, structured findings and test-technique recommendations will be introduced in later phases. Your text is not processed or uploaded by this page.</div>
+    </section>
+  </main>
+  <footer>TestPRO for Software Testing Services 2027 | Samer Desouky | www.testproeg.com</footer>
+  <script>
+    (function(){
+      const input=document.getElementById('requirementsInput');
+      const count=document.getElementById('characterCount');
+      input.addEventListener('input',()=>{count.textContent=input.value.length.toLocaleString()+' characters';});
+      document.getElementById('backToTools').addEventListener('click',()=>{
+        if(window.parent&&window.parent!==window){window.parent.postMessage({type:'quest:return-to-tools'},window.location.origin);}
+        else{window.location.href='../analysis-suite.html';}
+      });
+    })();
+  </script>
+</body>
+</html>
