@@ -30,7 +30,7 @@ const { chromium } = require('playwright');
     check(title + ': compact toolbar stays directly under global header',Math.abs(scrolled.toolbarTop-scrolled.globalBottom)<=1,JSON.stringify(scrolled));
   }
   try {
-    await validateStandalone('http://127.0.0.1:4173/requirements-intelligence.html','quest-standalone-global-header','body > header:not(#quest-standalone-global-header)','#quest-r2q-sticky-toolbar','R2Q');
+    await validateStandalone('http://127.0.0.1:4173/requirements-intelligence.html','quest-standalone-global-header','body > header:not(#quest-standalone-global-header)','quest-r2q-sticky-toolbar','R2Q');
     await page.locator('#quest-standalone-global-header button').click();
     await page.waitForURL('**/analysis-suite.html');
     check('R2Q standalone Tools action opens suite',page.url().endsWith('/analysis-suite.html'));
@@ -42,7 +42,7 @@ const { chromium } = require('playwright');
     check('R2Q mobile global header and toolbar fit',r2qMobile.globalWidth<=r2qMobile.viewport+1&&r2qMobile.toolbarWidth<=r2qMobile.viewport+1,JSON.stringify(r2qMobile));
 
     await page.setViewportSize({width:1440,height:900});
-    await validateStandalone('http://127.0.0.1:4173/tools/exploratory-testing-workbench.html','quest-standalone-global-header','body > header.no-print','#quest-charter-sticky-toolbar','Test Charter');
+    await validateStandalone('http://127.0.0.1:4173/tools/exploratory-testing-workbench.html','quest-standalone-global-header','body > header.no-print','quest-charter-sticky-toolbar','Test Charter');
     check('Test Charter tabs row is not sticky',await page.locator('.tabs-bar').evaluate(e=>getComputedStyle(e).position!=='sticky'&&getComputedStyle(e).position!=='fixed'));
     const downloadPromise=page.waitForEvent('download');
     await page.locator('#quest-charter-sticky-toolbar button',{hasText:'Backup Data'}).click();
