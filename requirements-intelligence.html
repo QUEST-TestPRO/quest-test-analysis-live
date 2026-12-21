@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>QUEST - TestPRO v7.3.49 | Requirements-to-Quality-Engineering Intelligence</title>
+  <title>QUEST - TestPRO v7.3.50 | Requirements-to-Quality-Engineering Intelligence</title>
   <link rel="icon" href="assets/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
   <style>
     :root{--navy:#07111f;--navy2:#0b192c;--orange:#f97316;--orange2:#ea580c;--paper:#f8fafc;--line:#e2e8f0;--muted:#64748b;--ink:#1e293b;--green:#15803d;--amber:#b45309;--red:#b91c1c;--radius:15px}
@@ -35,18 +35,30 @@ header .header-actions {
 }
 </style>
 
-<style id="quest-r2q-compact-toolbar-v1">
-/* v7.3.49: large R2Q masthead scrolls away; compact tool bar remains below the parent suite header. */
+
+<style id="quest-r2q-compact-toolbar-v2">
 body>header{position:static!important;top:auto!important;z-index:auto!important}
 #quest-r2q-sticky-toolbar{position:sticky;top:0;z-index:990;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 18px;background:#fff;border-bottom:1px solid #e2e8f0;box-shadow:0 4px 14px rgba(7,17,31,.09);color:#0b192c;font:600 13px/1.3 'IBM Plex Sans','Segoe UI',system-ui,sans-serif}
 #quest-r2q-sticky-toolbar .r2q-toolbar-title{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#quest-r2q-sticky-toolbar .r2q-toolbar-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
-#quest-r2q-sticky-toolbar .r2q-version{font-size:10px;font-weight:800;border:1px solid #f3b27f;border-radius:999px;padding:6px 9px;background:#fff7ed;color:#9a3412;white-space:nowrap}
-#quest-r2q-sticky-toolbar button{background:#0b192c;color:#fff;border:1px solid #0b192c;border-radius:8px;padding:8px 12px;cursor:pointer;font:700 12px/1.2 'IBM Plex Sans','Segoe UI',system-ui,sans-serif}
-#quest-r2q-sticky-toolbar button:hover{background:#f97316;border-color:#f97316}
-@media(max-width:620px){#quest-r2q-sticky-toolbar{padding:8px 11px;gap:8px}#quest-r2q-sticky-toolbar .r2q-toolbar-title{font-size:12px}#quest-r2q-sticky-toolbar .r2q-toolbar-actions{gap:6px}#quest-r2q-sticky-toolbar .r2q-version{display:none}#quest-r2q-sticky-toolbar button{padding:7px 9px;font-size:11px}}
+@media(max-width:620px){#quest-r2q-sticky-toolbar{padding:8px 11px}.r2q-toolbar-title{font-size:12px}}
 </style>
 
+
+<style id="quest-global-shell-header-v2">
+#quest-standalone-global-header{position:sticky;top:0;z-index:1000;background:linear-gradient(135deg,#07111f 0%,#0b192c 55%,#132743 100%);color:#fff;border-bottom:4px solid #f97316;box-shadow:0 4px 18px rgba(7,17,31,.24)}
+#quest-standalone-global-header .quest-shell-inner{max-width:1400px;width:100%;margin:0 auto;padding:12px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+#quest-standalone-global-header .quest-shell-brand{display:flex;align-items:center;gap:15px;min-width:0}
+#quest-standalone-global-header .quest-shell-logo{display:block;width:145px;min-width:125px;padding:5px 8px;background:#fff;border-radius:9px}
+#quest-standalone-global-header .quest-shell-logo img{display:block;width:100%;height:auto}
+#quest-standalone-global-header h1{font:800 19px/1.2 'IBM Plex Sans','Segoe UI',system-ui,sans-serif;margin:0;color:#fff}
+#quest-standalone-global-header p{font:400 13px/1.35 'IBM Plex Sans','Segoe UI',system-ui,sans-serif;margin:3px 0 0;color:#cbd5e1}
+#quest-standalone-global-header .quest-shell-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#quest-standalone-global-header .quest-shell-version{font:800 11px/1 'IBM Plex Sans','Segoe UI',system-ui,sans-serif;border:1px solid #ffffff47;border-radius:999px;padding:8px 10px;background:#ffffff14;white-space:nowrap}
+#quest-standalone-global-header button{background:#ffffff12;color:#fff;border:1px solid #ffffff50;border-radius:9px;padding:9px 14px;cursor:pointer;font:700 13px/1.2 'IBM Plex Sans','Segoe UI',system-ui,sans-serif}
+#quest-standalone-global-header button:hover{background:#f97316;border-color:#f97316}
+#quest-r2q-sticky-toolbar,#quest-charter-sticky-toolbar{top:var(--quest-global-header-offset,0px)!important;z-index:990}
+@media(max-width:620px){#quest-standalone-global-header .quest-shell-inner{padding:9px 11px;gap:8px}#quest-standalone-global-header .quest-shell-logo{width:105px;min-width:95px}#quest-standalone-global-header h1{font-size:14px}#quest-standalone-global-header p{font-size:11px}#quest-standalone-global-header .quest-shell-version{display:none}#quest-standalone-global-header button{padding:7px 9px;font-size:11px}}
+</style>
 </head>
 <body>
 <header><div class="header-inner"><div class="brand"><a class="logo" href="index.html" aria-label="QUEST home"><img src="assets/quest-logo-v1.webp" alt="QUEST — Powered by TestPRO"></a><div><h1>R2Q Wizard</h1><p class="subtitle">Requirements-to-Quality-Engineering Intelligence</p></div></div><div class="header-actions"><span class="version">QUEST - TestPRO v7.3.49</span><button class="back" id="backToTools" type="button">← Back to Tools</button></div></div></header>
@@ -110,17 +122,26 @@ body>header{position:static!important;top:auto!important;z-index:auto!important}
 })();
 </script>
 
-<script id="quest-r2q-compact-toolbar-script">
+
+<script id="quest-r2q-compact-toolbar-script-v2">
 (()=>{const masthead=document.querySelector('body>header');if(!masthead||document.getElementById('quest-r2q-sticky-toolbar'))return;
- const bar=document.createElement('div');bar.id='quest-r2q-sticky-toolbar';bar.setAttribute('role','region');bar.setAttribute('aria-label','R2Q tool actions');
+ const bar=document.createElement('div');bar.id='quest-r2q-sticky-toolbar';bar.setAttribute('role','region');bar.setAttribute('aria-label','R2Q tool toolbar');
  const title=document.createElement('div');title.className='r2q-toolbar-title';title.textContent='R2Q Wizard';
- const actions=document.createElement('div');actions.className='r2q-toolbar-actions';
- const version=document.createElement('span');version.className='r2q-version';version.textContent='QUEST - TestPRO v7.3.49';
- const back=document.createElement('button');back.type='button';back.textContent='← Back to Tools';back.addEventListener('click',()=>document.getElementById('backToTools')?.click());
- actions.append(version,back);bar.append(title,actions);masthead.insertAdjacentElement('afterend',bar);
+ bar.append(title);masthead.insertAdjacentElement('afterend',bar);
  masthead.style.position='static';masthead.style.top='auto';masthead.style.zIndex='auto';
 })();
 </script>
 
 <script id="quest-back-to-top-v1-4">(()=>{if(document.getElementById('questBackToTop'))return;const b=document.createElement('button');b.id='questBackToTop';b.className='quest-back-to-top';b.type='button';b.textContent='↑ Back to top';b.setAttribute('aria-label','Back to top');b.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));document.body.appendChild(b);const update=()=>{b.style.display=(window.scrollY>420?'block':'none')};window.addEventListener('scroll',update,{passive:true});update();})();</script>
+
+<script id="quest-global-shell-header-script">
+(()=>{const embedded=window.self!==window.top;document.body.dataset.questEmbedded=embedded?'true':'false';
+ const shell=document.createElement('header');shell.id='quest-standalone-global-header';shell.setAttribute('role','banner');
+ shell.innerHTML='<div class="quest-shell-inner"><div class="quest-shell-brand"><a class="quest-shell-logo" href="index.html" aria-label="QUEST home"><img src="assets/quest-logo-v1.webp" alt="QUEST — Powered by TestPRO"></a><div><h1>Requirements-to-Quality-Engineering Intelligence</h1><p>Quality Engineering Studio</p></div></div><div class="quest-shell-actions"><span class="quest-shell-version">QUEST - TestPRO v7.3.50</span><button type="button" id="quest-standalone-tools">← Tools</button></div></div>';
+ if(!embedded){document.body.insertBefore(shell,document.body.firstChild);const measure=()=>document.body.style.setProperty('--quest-global-header-offset',shell.getBoundingClientRect().height+'px');measure();window.addEventListener('resize',measure,{passive:true});document.getElementById('quest-standalone-tools').addEventListener('click',()=>{window.location.href='analysis-suite.html'});}
+ else document.body.style.setProperty('--quest-global-header-offset','0px');
+ const masthead=document.querySelector('body>header:not(#quest-standalone-global-header)'+(document.querySelector('body>header.no-print')?'.no-print':''));
+ if(masthead){masthead.style.position='static';masthead.style.top='auto';masthead.style.zIndex='auto';}
+})();
+</script>
 </body></html>
