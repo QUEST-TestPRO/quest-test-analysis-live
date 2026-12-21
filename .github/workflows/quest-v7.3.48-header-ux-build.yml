@@ -1,4 +1,4 @@
-name: QUEST v7.3.48 Header UX Build (full-suite label alignment)
+name: QUEST v7.3.48 Header UX Build (final desktop and mobile header refinements)
 
 on:
   push:
