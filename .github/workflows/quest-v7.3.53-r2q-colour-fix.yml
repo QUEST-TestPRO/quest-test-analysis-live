@@ -2,7 +2,7 @@ name: QUEST v7.3.53 R2Q Base Choice alignment validation and offline package
 on:
   push:
     branches:
-      - ux/r2q-toolbar-alignment-v7.3.53
+      - ux/r2q-masthead-colour-fix-v7.3.53
   pull_request:
     branches:
       - main
