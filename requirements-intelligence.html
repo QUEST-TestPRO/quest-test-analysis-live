@@ -37,7 +37,7 @@ header .header-actions {
 
 
 <style id="quest-r2q-compact-toolbar-v2">
-body>header{position:static!important;top:auto!important;z-index:auto!important}
+body>header:not(#quest-standalone-global-header){position:static!important;top:auto!important;z-index:auto!important}
 #quest-r2q-sticky-toolbar{position:sticky;top:0;z-index:990;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 18px;background:#fff;border-bottom:1px solid #e2e8f0;box-shadow:0 4px 14px rgba(7,17,31,.09);color:#0b192c;font:600 13px/1.3 'IBM Plex Sans','Segoe UI',system-ui,sans-serif}
 #quest-r2q-sticky-toolbar .r2q-toolbar-title{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:620px){#quest-r2q-sticky-toolbar{padding:8px 11px}.r2q-toolbar-title{font-size:12px}}
