@@ -1637,7 +1637,6 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
             classificationKind='numeric-classification';
           }
           classificationVar=classificationVar||varName; classificationUnit=classificationUnit||unit;
-          const rejected=/\b(not\s+eligible|ineligible|rejected|not\s+allowed)\b/i.test(outcome);
           classificationRules.push({min:range.min,max:range.max,rawMin,rawMax,minInclusive,maxInclusive,output:outcome.charAt(0).toUpperCase()+outcome.slice(1),valid:!rejected,source:line});
         }
         if (classificationRules.length >= 2) {
