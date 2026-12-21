@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QUEST - TestPRO TA v7.3.46 | Exploratory Testing Workbench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --tp-navy-950: #07111f;
+      --tp-navy-900: #0b192c;
+      --tp-navy-800: #132743;
+      --tp-navy-700: #1e3a5f;
+      --tp-orange-600: #ea580c;
+      --tp-orange-500: #f97316;
+      --tp-orange-100: #ffedd5;
+      --tp-orange-50: #fff7ed;
+      --tp-blue-600: #0284c7;
+      --tp-blue-50: #f0f9ff;
+      --emerald-600: #16a34a;
+      --emerald-50: #f0fdf4;
+      --emerald-200: #bbf7d0;
+      --rose-600: #dc2626;
+      --rose-50: #fef2f2;
+      --rose-200: #fecaca;
+      --amber-600: #d97706;
+      --amber-50: #fffbeb;
+      --amber-200: #fde68a;
+      --violet-600: #7c3aed;
+      --violet-50: #f5f3ff;
+      --violet-200: #ddd6fe;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-400: #94a3b8;
+      --slate-500: #64748b;
+      --slate-600: #475569;
+      --slate-800: #1e293b;
+      --radius-lg: 16px;
+      --radius-md: 11px;
+      --radius-sm: 7px;
+      --shadow-card: 0 4px 20px -2px rgba(11, 25, 44, 0.08);
+      --shadow-hover: 0 12px 26px -5px rgba(11, 25, 44, 0.14);
+      --font-heading: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: 'IBM Plex Sans', 'Segoe UI', Roboto, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-body);
+      background-color: var(--slate-50);
+      color: var(--slate-800);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4, .brand-logo, .btn, .tab-btn, .kpi-val, .step-num, .mode-btn, .log-type-btn {
+      font-family: var(--font-heading);
+      letter-spacing: -0.02em;
+    }
+
+    code, .font-mono, .mono-num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .container {
+      max-width: 1260px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 22px;
+    }
+
+    /* QUEST production header */
+    header {
+      background: linear-gradient(135deg, var(--tp-navy-950) 0%, var(--tp-navy-900) 55%, var(--tp-navy-800) 100%);
+      color: #ffffff;
+      border-bottom: 4px solid var(--tp-orange-500);
+      box-shadow: 0 4px 18px rgba(7, 17, 31, 0.24);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+    }
+
+    .brand-group { display: flex; align-items: center; gap: 18px; min-width: 0; }
+
+    .brand-logo {
+      display: block;
+      width: 145px;
+      min-width: 125px;
+      padding: 5px 8px;
+      background: #ffffff;
+      border-radius: 9px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
+    }
+    .brand-logo img { display: block; width: 100%; height: auto; }
+
+    .header-titles h1 { font-size: 1.3rem; line-height: 1.2; font-weight: 800; color: #ffffff; }
+    .header-titles p { font-size: 0.83rem; color: var(--slate-300); margin-top: 3px; }
+
+    @media (max-width: 680px) {
+      .header-inner { padding-top: 12px; padding-bottom: 12px; }
+      .brand-logo { width: 122px; min-width: 112px; }
+      .header-titles h1 { font-size: 1.05rem; }
+      .header-titles p { font-size: 0.75rem; }
+    }
+
+    .header-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: flex-end; min-width: 0; }
+    .tabs-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    @media (max-width: 680px) {
+      .container { padding-left: 16px; padding-right: 16px; }
+      .brand-group { gap: 12px; flex: 1 1 100%; }
+      .brand-logo { width: 112px; min-width: 104px; }
+      .header-actions { width: 100%; justify-content: flex-start; }
+      .header-actions .btn { flex: 0 1 auto; }
+      .tabs-list { gap: 6px; }
+      .tab-btn { flex: 1 1 auto; }
+    }
+
+    .session-mission-card { border:1px solid var(--tp-orange-200); box-shadow:0 4px 16px rgba(15,23,42,.06); }
+    .session-mission-card .mission-preview { font-size:1.02rem; line-height:1.8; }
+    /* Compact charter actions and export dropdown */
+    .charter-actions { display:flex; align-items:center; gap:7px; }
+    .btn-compact { padding:7px 11px !important; min-height:34px; font-size:0.78rem !important; }
+    .export-menu { position:relative; }
+    .export-menu > summary { list-style:none; cursor:pointer; display:inline-flex; align-items:center; gap:7px; }
+    .export-menu > summary::-webkit-details-marker { display:none; }
+    .export-menu-items { position:absolute; right:0; top:calc(100% + 7px); min-width:205px; padding:6px; background:#fff; border:1px solid var(--slate-200); border-radius:10px; box-shadow:0 12px 30px rgba(15,23,42,.16); z-index:50; display:flex; flex-direction:column; gap:3px; }
+    .export-menu-items button { border:0; background:transparent; color:var(--tp-navy-900); text-align:left; padding:8px 10px; border-radius:7px; font:inherit; font-size:.8rem; cursor:pointer; }
+    .export-menu-items button:hover { background:var(--slate-100); }
+    @media (max-width:680px) { .charter-actions { flex-wrap:wrap; } .export-menu-items { right:auto; left:0; } }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: var(--radius-md);
+      font-size: 0.83rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-orange {
+      background: var(--tp-orange-500);
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(249, 115, 22, 0.32);
+    }
+    .btn-orange:hover:not(:disabled) { background: var(--tp-orange-600); transform: translateY(-1px); }
+    .btn-navy { background: var(--tp-navy-900); color: #ffffff; }
+    .btn-navy:hover:not(:disabled) { background: var(--tp-navy-700); }
+    .btn-outline { background: #ffffff; color: var(--tp-navy-900); border-color: var(--slate-300); }
+    .btn-outline:hover:not(:disabled) { background: var(--slate-100); border-color: var(--slate-400); }
+    .btn-danger-soft { background: var(--rose-50); color: var(--rose-600); border-color: var(--rose-200); }
+    .btn-danger-soft:hover:not(:disabled) { background: #fee2e2; }
+    .btn-emerald { background: var(--emerald-600); color: #ffffff; }
+    .btn-emerald:hover:not(:disabled) { background: #15803d; }
+
+    /* Tabs */
+    .tabs-bar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--slate-200);
+      padding-top: 10px;
+      box-shadow: 0 1px 4px rgba(11, 25, 44, 0.04);
+    }
+    .tabs-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab-btn {
+      padding: 11px 18px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--slate-600);
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.16s ease;
+    }
+    .tab-btn:hover { color: var(--tp-navy-900); background: var(--slate-50); border-radius: 8px 8px 0 0; }
+    .tab-btn.active { color: var(--tp-orange-600); border-bottom-color: var(--tp-orange-500); background: var(--tp-orange-50); border-radius: 8px 8px 0 0; }
+    .tab-pill {
+      font-family: var(--font-mono);
+      font-size: 0.71rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--slate-200);
+      color: var(--slate-700);
+      font-weight: 700;
+    }
+    .tab-btn.active .tab-pill { background: var(--tp-orange-500); color: #ffffff; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Main & Cards */
+    main { flex: 1; padding: 24px 0 40px; }
+    .card {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--slate-200);
+      box-shadow: var(--shadow-card);
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--slate-100);
+    }
+    .card-title { font-size: 1.06rem; font-weight: 800; color: var(--tp-navy-900); display: flex; align-items: center; gap: 9px; }
+    .step-num {
+      font-family: var(--font-mono);
+      min-width: 28px;
+      height: 25px;
+      padding: 0 7px;
+      border-radius: 6px;
+      background: var(--tp-orange-500);
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-num.navy { background: var(--tp-navy-900); }
+    .card-subtitle { font-size: 0.82rem; color: var(--slate-500); margin-top: 3px; }
+
+    /* Forms & Grids */
+    .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 14px; }
+    .form-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 14px; }
+    @media (max-width: 960px) {
+      .form-grid-3, .form-grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--tp-navy-900);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .form-hint { font-size: 0.74rem; color: var(--slate-500); margin-top: 4px; }
+
+    input[type="text"], input[type="number"], input[type="date"], select, textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--slate-300);
+      border-radius: var(--radius-sm);
+      font-size: 0.86rem;
+      color: var(--tp-navy-900);
+      background: #ffffff;
+      font-family: var(--font-body);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    textarea { resize: vertical; min-height: 70px; line-height: 1.45; }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--tp-orange-500);
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15);
+    }
+
+    /* Mission Statement Preview Banner */
+    .mission-preview {
+      background: linear-gradient(135deg, var(--tp-navy-900) 0%, var(--tp-navy-800) 100%);
+      color: #ffffff;
+      border-left: 5px solid var(--tp-orange-500);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      margin-top: 8px;
+      font-size: 0.96rem;
+      line-height: 1.6;
+    }
+    .mission-preview .kw { color: var(--tp-orange-500); font-weight: 800; font-family: var(--font-heading); }
+    .mission-preview .val { color: #f8fafc; font-weight: 600; text-decoration: underline; text-decoration-color: rgba(249,115,22,0.5); text-underline-offset: 4px; }
+
+    /* Callout */
+    .callout-orange {
+      background: var(--tp-orange-50);
+      border: 1px solid var(--tp-orange-100);
+      border-left: 4px solid var(--tp-orange-500);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      font-size: 0.82rem;
+      color: var(--tp-navy-900);
+      margin-bottom: 16px;
+    }
+
+    /* Timer Strip */
+    .timer-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin-bottom: 18px;
+    }
+    .timer-display {
+      font-family: var(--font-mono);
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--tp-navy-900);
+      letter-spacing: 0.04em;
+    }
+    .timer-display.running { color: var(--tp-orange-600); }
+
+    /* KPI Chips */
+    .kpi-pills { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .kpi-chip {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 7px;
+      background: #ffffff;
+      border: 1px solid var(--slate-200);
+      color: var(--tp-navy-900);
+    }
+    .kpi-chip.bug { background: var(--rose-50); color: var(--rose-600); border-color: var(--rose-200); }
+    .kpi-chip.q { background: var(--tp-blue-50); color: var(--tp-blue-600); border-color: #bae6fd; }
+    .kpi-chip.obs { background: var(--amber-50); color: var(--amber-600); border-color: var(--amber-200); }
+    .kpi-chip.idea { background: var(--violet-50); color: var(--violet-600); border-color: var(--violet-200); }
+
+    /* Log Entry Form */
+    .log-form {
+      display: grid;
+      grid-template-columns: 0.8fr 1.8fr 1.2fr auto;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 860px) { .log-form { grid-template-columns: 1fr; } }
+
+    .log-stack { display: flex; flex-direction: column; gap: 10px; }
+    .log-card {
+      border: 1px solid var(--slate-200);
+      border-left: 4px solid var(--tp-navy-800);
+      border-radius: var(--radius-md);
+      background: #ffffff;
+      padding: 12px 15px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .log-card.type-Bug { border-left-color: var(--rose-600); background: #fffafa; }
+    .log-card.type-Question { border-left-color: var(--tp-blue-600); background: #f8fcff; }
+    .log-card.type-Observation { border-left-color: var(--amber-600); background: #fffdf5; }
+    .log-card.type-Idea { border-left-color: var(--violet-600); background: #faf8ff; }
+
+    .log-badge {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 5px;
+      text-transform: uppercase;
+    }
+    .badge-Bug { background: var(--rose-50); color: var(--rose-600); border: 1px solid var(--rose-200); }
+    .badge-Question { background: var(--tp-blue-50); color: var(--tp-blue-600); border: 1px solid #bae6fd; }
+    .badge-Observation { background: var(--amber-50); color: var(--amber-600); border: 1px solid var(--amber-200); }
+    .badge-Idea { background: var(--violet-50); color: var(--violet-600); border: 1px solid var(--violet-200); }
+
+    .empty-state {
+      border: 2px dashed var(--slate-300);
+      border-radius: var(--radius-md);
+      background: var(--slate-50);
+      padding: 32px 20px;
+      text-align: center;
+    }
+    .empty-state h3 { font-size: 0.96rem; font-weight: 800; color: var(--tp-navy-900); }
+    .empty-state p { font-size: 0.83rem; color: var(--slate-600); margin-top: 6px; }
+
+    /* Library Grid */
+    .library-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 1100px) { .library-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 680px) { .library-grid { grid-template-columns: 1fr; } }
+
+    .lib-card {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--slate-200);
+      border-top: 5px solid var(--tp-navy-800);
+      box-shadow: var(--shadow-card);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+    .lib-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+    .lib-title { font-size: 1rem; font-weight: 800; color: var(--tp-navy-900); margin: 6px 0; }
+    .lib-desc { font-size: 0.81rem; color: var(--slate-600); line-height: 1.5; margin-bottom: 8px; }
+    .lib-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--tp-orange-50);
+      color: var(--tp-orange-600);
+      border: 1px solid var(--tp-orange-100);
+    }
+
+    /* Export Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 17, 31, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--slate-200);
+      max-width: 720px;
+      width: 100%;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(7, 17, 31, 0.35);
+    }
+    .modal-header {
+      background: var(--tp-navy-900);
+      color: #ffffff;
+      padding: 14px 20px;
+      border-bottom: 3px solid var(--tp-orange-500);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-body { padding: 18px 20px; }
+    .modal-textarea {
+      width: 100%;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      background: var(--slate-50);
+      border: 1px solid var(--slate-300);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      color: var(--tp-navy-900);
+      margin-bottom: 14px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--tp-navy-900);
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      border-left: 4px solid var(--tp-orange-500);
+      box-shadow: 0 10px 25px rgba(7, 17, 31, 0.28);
+      font-size: 0.85rem;
+      font-weight: 600;
+      z-index: 999;
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+    .toast.show { display: flex; }
+
+    /* Footer */
+    footer {
+      background: var(--tp-navy-950);
+      color: var(--slate-300);
+      border-top: 3px solid var(--tp-orange-500);
+      padding: 15px 0;
+      font-size: 0.79rem;
+      margin-top: auto;
+    }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #ffffff !important; }
+      .card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+  </style>
+
+<style id="quest-shared-header-spacing-v2">
+/* Shared QUEST header optical balance: logo slightly right, actions slightly left. */
+header .quest-home-logo-link,
+header .brand-group,
+header .brand {
+  margin-left: calc(clamp(12px, 3.5vw, 35px) + 8px) !important;
+}
+header .quest-master-actions,
+header .header-actions {
+  margin-right: 10px !important;
+}
+@media (max-width: 760px) {
+  header .quest-home-logo-link,
+  header .brand-group,
+  header .brand { margin-left: 0 !important; }
+  header .quest-master-actions,
+  header .header-actions { margin-right: 0 !important; }
+}
+</style>
+
+<style id="quest-workbench-light-header">
+header.no-print{background:#fff!important;color:#17365d!important;border-bottom:1px solid #d9e1eb!important;box-shadow:none!important}
+header.no-print .brand-group{gap:18px;align-items:center}
+header.no-print .brand-logo{display:block;flex:0 0 210px;width:210px;min-width:0;max-width:32vw;padding:0;background:#fff;box-shadow:none;border-radius:0}
+header.no-print .brand-logo img{display:block;width:100%;max-width:100%;height:auto;max-height:76px;object-fit:contain}
+header.no-print .header-titles{border-left:1px solid #d9e1eb;padding-left:18px;min-width:0}
+header.no-print .header-titles h1{color:#17365d!important}
+header.no-print .header-titles p{color:#64748b!important}
+@media(max-width:680px){header.no-print .brand-logo{flex-basis:125px;width:125px;max-width:30vw}header.no-print .header-titles{padding-left:12px}}
+</style>
+</head>
+<body>
+
+  <!-- Unified TestPRO Header -->
+  <header class="no-print">
+    <div class="container header-inner">
+      <div class="brand-group">
+        <div class="brand-logo">
+          <img src="../assets/quest-logo-v1.webp" alt="QUEST — Powered by TestPRO" />
+        </div>
+        <div class="header-titles">
+          <h1>Exploratory Testing Workbench</h1>
+          <p>Quality Engineering Studio</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+<button id="btnBackup" type="button" class="btn btn-outline" title="Download the current charter and session data">Backup Data</button>
+        <button id="btnImport" type="button" class="btn btn-outline" title="Restore charter data from a JSON backup">Import Data</button>
+        <input id="importFile" type="file" accept="application/json,.json" hidden />
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs Bar -->
+  <nav class="tabs-bar no-print">
+    <div class="container tabs-list">
+      <button type="button" class="tab-btn active" data-tab="tabBuilder" role="tab" aria-selected="true" aria-controls="tabBuilder">
+        <span>1. Charter Setup</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="tabSession" role="tab" aria-selected="false" aria-controls="tabSession">
+        <span>2. Live Session</span>
+        <span class="tab-pill" id="tabLogsPill">0 logs</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="tabLibrary" role="tab" aria-selected="false" aria-controls="tabLibrary">
+        <span>3. Charter Library</span>
+        <span class="tab-pill">7 templates</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Workspace -->
+  <main class="container">
+    <div id="save-status" class="callout-orange" role="status" aria-live="polite" style="margin-top:16px;margin-bottom:0;">
+      <strong>Local recovery enabled.</strong> Changes are saved automatically in this browser. Use <strong>Backup Data</strong> to keep a portable copy or move work to another device.
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: CHARTER SETUP                           -->
+    <!-- ===================================================================== -->
+    <section id="tabBuilder" class="tab-panel active">
+
+      <!-- Card 1: Mission Builder -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title"><span class="step-num">1</span> Charter Mission Statement</h2>
+            <p class="card-subtitle">Define a focused exploratory mission without prescribing rigid step-by-step test scripts.</p>
+          </div>
+          <div class="charter-actions no-print">
+            <details class="export-menu">
+              <summary class="btn btn-outline btn-compact">Export <span aria-hidden="true">▾</span></summary>
+              <div class="export-menu-items">
+                <button type="button" onclick="openExportModal('summary'); this.closest('details').open=false;">Copy Summary</button>
+                <button type="button" onclick="openExportModal('markdown'); this.closest('details').open=false;">Export Markdown</button>
+                <button type="button" onclick="openExportModal('json'); this.closest('details').open=false;">Export JSON</button>
+                <button type="button" onclick="exportExcelCsv(); this.closest('details').open=false;">Export to Excel (CSV)</button>
+                <button type="button" onclick="window.print(); this.closest('details').open=false;">Print</button>
+              </div>
+            </details>
+            <button type="button" class="btn btn-danger-soft btn-compact" onclick="resetCharter()">Clear All</button>
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div>
+            <label class="form-label" for="m-target">Target (What to explore?)</label>
+            <input id="m-target" type="text" placeholder="e.g., checkout & payment flow (promo codes, 3DS)" oninput="updateMission()" />
+            <p class="form-hint">Area, feature, risk, component, or requirement.</p>
+          </div>
+          <div>
+            <label class="form-label" for="m-resources">Resources (Using what?)</label>
+            <input id="m-resources" type="text" placeholder="e.g., expired codes, declined cards, slow 3G throttling" oninput="updateMission()" />
+            <p class="form-hint">Test data, configs, tools, heuristics, or restrictions.</p>
+          </div>
+          <div>
+            <label class="form-label" for="m-info">Information (To discover what?)</label>
+            <input id="m-info" type="text" placeholder="e.g., rounding defects, duplicate charges, unclear errors" oninput="updateMission()" />
+            <p class="form-hint">Quality evaluations, expected defect types, or violations.</p>
+          </div>
+        </div>
+        <div class="mission-preview" id="mission-preview-setup">
+          <span class="kw">Explore</span> <span class="val">[target]</span>
+          <span class="kw">With</span> <span class="val">[resources]</span>
+          <span class="kw">To discover</span> <span class="val">[information]</span>
+        </div>
+
+        <p class="form-hint" style="margin-top:10px;">
+          <strong>Mission quality tip:</strong> Keep the mission focused. Name the feature or risk, the data or tools you will use, and the uncertainty you want to investigate.
+          Example: “Explore password reset with expired links and multiple browser tabs to discover token-reuse and session-handling issues.”
+        </p>
+      </div>
+
+      <!-- Card 2: Additional Charter Elements -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title"><span class="step-num navy">2</span> Charter Details &amp; Guardrails</h2>
+            <p class="card-subtitle">Balance flexibility with clarity. Clear <strong>Limitations</strong> reduce false-positive defect reports.</p>
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div>
+            <label class="form-label" for="c-title">Charter Title / ID</label>
+            <input id="c-title" type="text" placeholder="e.g., CH-01: Checkout & Payment Exploration" />
+          </div>
+          <div>
+            <label class="form-label" for="c-tester">Tester Name</label>
+            <input id="c-tester" type="text" placeholder="e.g., Senior TA / Samer Desouky" />
+          </div>
+          <div>
+            <label class="form-label" for="c-duration">Planned Duration (Minutes)</label>
+            <input id="c-duration" type="number" min="15" max="240" step="5" value="60" oninput="syncTimerFromDuration()" />
+          </div>
+        </div>
+        <p class="form-hint" style="margin-top:-4px;margin-bottom:16px;">
+          <strong>Keep the context lightweight:</strong> Scope = what is included; out-of-scope = what is excluded; limitations = actions to avoid;
+          entry criteria = what must be ready; history = useful prior findings; risks = things that need care.
+          Leave fields blank when they add no value.
+        </p>
+
+        <div class="form-grid-2">
+          <div>
+            <label class="form-label" for="c-inscope">In-Scope (Areas &amp; Objectives)</label>
+            <textarea id="c-inscope" placeholder="e.g., Promo code stacking, payment retry after decline, confirmation email"></textarea>
+          </div>
+          <div>
+            <label class="form-label" for="c-outscope">Out-of-Scope (Will NOT be tested)</label>
+            <textarea id="c-outscope" placeholder="e.g., Refund workflow, warehouse shipping integration"></textarea>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label class="form-label" for="c-limitations">Limitations (What the product must NEVER do)</label>
+            <textarea id="c-limitations" placeholder="e.g., Never charge card twice on double-click; never accept expired promo code"></textarea>
+          </div>
+          <div>
+            <label class="form-label" for="c-entry">Entry Criteria &amp; Test Environment</label>
+            <textarea id="c-entry" placeholder="e.g., Staging v2.4 deployed with payment gateway mock; test accounts seeded"></textarea>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div>
+            <label class="form-label" for="c-history">Historical Info (Past Defects &amp; Patterns)</label>
+            <textarea id="c-history" placeholder="e.g., Previous release had intermittent rounding bug combining % discounts + tax"></textarea>
+          </div>
+          <div>
+            <label class="form-label" for="c-risks">Constraints, Regulations &amp; Risks</label>
+            <textarea id="c-risks" placeholder="e.g., PCI-DSS masking rules; no real credit cards allowed"></textarea>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- TAB 2: LIVE SESSION -->
+    <section id="tabSession" class="tab-panel">
+      <div class="card session-mission-card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title"><span class="step-num">1</span> Session Mission</h2>
+            <p class="card-subtitle">Your active exploration mission. This updates automatically when you change the Charter Setup.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-compact no-print" onclick="activateTab('tabBuilder')">Edit Charter</button>
+        </div>
+        <div class="mission-preview" id="mission-preview">
+          <span class="kw">Explore</span> <span class="val">[target]</span>
+          <span class="kw">With</span> <span class="val">[resources]</span>
+          <span class="kw">To discover</span> <span class="val">[information]</span>
+        </div>
+      </div>
+
+      <!-- Card 2: Live Session Sheet (Timer + Logs) -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title"><span class="step-num">2</span> Live Session Sheet (Execution Logs)</h2>
+            <p class="card-subtitle">Track time-boxed execution and record bugs, open questions, observations, and future test ideas.</p>
+          </div>
+          <div class="kpi-pills">
+            <span class="kpi-chip bug">Bugs: <span id="cnt-bug">0</span></span>
+            <span class="kpi-chip q">Questions: <span id="cnt-q">0</span></span>
+            <span class="kpi-chip obs">Observations: <span id="cnt-obs">0</span></span>
+            <span class="kpi-chip idea">Ideas: <span id="cnt-idea">0</span></span>
+          </div>
+        </div>
+
+        <!-- Timer -->
+        <div class="timer-strip no-print">
+          <div>
+            <span class="form-label" style="margin-bottom: 2px;">Session Countdown</span>
+            <div id="timer-display" class="timer-display">60:00</div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <button type="button" id="btn-timer-start" class="btn btn-emerald" onclick="startTimer()">Start Session</button>
+            <button type="button" id="btn-timer-pause" class="btn btn-outline" onclick="pauseTimer()" disabled>Pause</button>
+            <button type="button" class="btn btn-outline" onclick="resetTimer()">Reset Timer</button>
+          </div>
+        </div>
+
+        <!-- Add Log Entry -->
+        <form onsubmit="addLogEntry(event)" class="log-form no-print">
+          <select id="log-type" aria-label="Log Type">
+            <option value="Bug">Bug / Defect</option>
+            <option value="Question">Open Question</option>
+            <option value="Observation">Observation</option>
+            <option value="Idea">Future Test Idea</option>
+          </select>
+          <input id="log-text" type="text" required placeholder="Log what you found, observed, or wondered (e.g., Double-clicking Pay sent two API calls)..." />
+          <input id="log-reference" type="text" aria-label="Optional reference or evidence" placeholder="Reference / evidence (optional)" />
+          <button type="submit" class="btn btn-orange">+ Add Log</button>
+        </form>
+
+        <div id="logs-list" class="log-stack"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title"><span class="step-num navy">3</span> Session Debrief (Optional)</h2>
+            <p class="card-subtitle">A short wrap-up to make the session useful. No scoring or formal report required.</p>
+          </div>
+        </div>
+        <div class="form-grid-3">
+          <div>
+            <label class="form-label" for="debrief-learned">What did we learn?</label>
+            <textarea id="debrief-learned" rows="3" placeholder="Key findings, patterns, or surprises..."></textarea>
+          </div>
+          <div>
+            <label class="form-label" for="debrief-unexplored">What remains unexplored?</label>
+            <textarea id="debrief-unexplored" rows="3" placeholder="Areas, conditions, or questions not covered..."></textarea>
+          </div>
+          <div>
+            <label class="form-label" for="debrief-next">What should happen next?</label>
+            <textarea id="debrief-next" rows="3" placeholder="Follow-up, investigation, retest, or hand-off..."></textarea>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: CHARTER LIBRARY                                          -->
+    <!-- ===================================================================== -->
+    <section id="tabLibrary" class="tab-panel">
+      <div class="callout-orange">
+        <strong>Ready-to-Run Examples:</strong> Click <strong>Load into Builder</strong> on any template to populate Tab 1 with its mission statement, scope, limitations, and historical context so you can run or customize it immediately.
+      </div>
+      <div id="library-grid" class="library-grid"></div>
+    </section>
+
+  </main>
+
+  <!-- Export Modal -->
+  <div id="export-modal" class="modal-backdrop no-print">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="export-modal-title" style="font-size: 1rem; font-weight: 800;">Export Test Charter</h3>
+        <button type="button" onclick="closeExportModal()" style="background: transparent; border: none; color: #ffffff; font-size: 1.3rem; font-weight: 800; cursor: pointer;">&times;</button>
+      </div>
+      <div class="modal-body">
+        <textarea id="export-textarea" rows="14" readonly class="modal-textarea"></textarea>
+        <div style="display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px;">
+          <button type="button" class="btn btn-orange" onclick="copyExportText()">Copy to Clipboard</button>
+          <button type="button" id="btn-download-file" class="btn btn-navy" onclick="downloadExportFile()">Download File</button>
+          <button type="button" class="btn btn-outline" onclick="closeExportModal()">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status">
+    <span style="color: var(--tp-orange-500); font-weight: 800;">✓</span>
+    <span id="toast-msg">Updated</span>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong style="color: #ffffff; font-family: var(--font-heading);">Test<span style="color: var(--tp-orange-500);">PRO</span></strong> for Software Testing Services | <strong style="color: #ffffff;">Samer Desouky</strong> · <span style="color: var(--tp-orange-500);">www.testproeg.com</span>
+      </div>
+      <div>
+        QUEST - TestPRO | Exploratory Testing Workbench
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Tabs
+    function activateTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(b => { const active = b.getAttribute('data-tab') === tabId; b.classList.toggle('active', active); b.setAttribute('aria-selected', String(active)); });
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === tabId));
+    }
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => activateTab(btn.getAttribute('data-tab'))));
+// Templates Library
+    const charterTemplates = [
+      {
+        id: 'checkout-payment',
+        tag: 'E-Commerce',
+        title: 'CH-01: Checkout & Payment Flow',
+        duration: 90,
+        target: 'the checkout and payment flow (discount codes, saved cards, and 3DS verification)',
+        resources: 'expired/valid promo codes, test credit cards (approved, declined, insufficient funds), and slow 3G throttling',
+        info: 'pricing calculation defects, duplicate charge risks, and confusing error messages',
+        inScope: 'Promo code stacking, payment retry after decline, order confirmation email',
+        outScope: 'Refund workflow and warehouse shipping integration',
+        limitations: 'Must never charge the card twice on double-click or network timeout; must never apply an expired promo code.',
+        entry: 'Staging environment deployed with latest payment gateway mock; test accounts seeded.',
+        history: 'Previous release had an intermittent rounding bug when combining percentage discounts with taxes.',
+        risks: 'PCI-DSS masking rules; never use real production card numbers.'
+      },
+      {
+        id: 'mobile-banking',
+        tag: 'FinTech',
+        title: 'CH-02: International Transfer Limits',
+        duration: 60,
+        target: 'international bank transfer submission and daily limit validation',
+        resources: 'accounts near 50,000 limit, multiple currencies, cut-off time clock (2:00 PM), and rapid tap inputs',
+        info: 'limit bypass flaws, FX rounding discrepancies, and unclear rejection reasons',
+        inScope: 'Daily cap enforcement, cut-off scheduling message, transfer receipt summary',
+        outScope: 'Beneficiary KYC approval back-office portal',
+        limitations: 'Must never allow transfers exceeding the daily cap; must never expose raw banking exception codes.',
+        entry: 'UAT core banking simulator online; FX rates table updated.',
+        history: 'Past incidents showed cut-off validation drifting by 1 hour during DST transitions.',
+        risks: 'Regulatory compliance for cross-border transfers and audit trail logging.'
+      },
+      {
+        id: 'search-filter',
+        tag: 'Catalog & AI',
+        title: 'CH-03: Search, Filter & Ranking',
+        duration: 45,
+        target: 'product search, multi-facet filtering, sorting, and pagination',
+        resources: 'Arabic & English keywords, typos, zero-result queries, and high-volume category pages',
+        info: 'irrelevant ranking, broken filter persistence on page change, and empty-state UX gaps',
+        inScope: 'Keyword search, price range filter, sort by newest/price, pagination continuity',
+        outScope: 'Product admin indexing pipeline',
+        limitations: 'Adding a stricter filter must never increase total returned results (metamorphic subset rule).',
+        entry: 'Staging catalog populated with 5,000+ sample SKUs.',
+        history: 'Previous bug dropped active filters when navigating from page 2 to page 3.',
+        risks: 'Performance degradation under broad single-character queries.'
+      },
+      {
+        id: 'auth-rbac',
+        tag: 'Security',
+        title: 'CH-04: Auth, Session & RBAC',
+        duration: 60,
+        target: 'login, password reset, idle session expiry, and role-based access control',
+        resources: 'Admin, Editor, and Viewer accounts, expired reset tokens, and multi-tab browser sessions',
+        info: 'horizontal/vertical privilege escalation (IDOR), stale sessions after logout, and user enumeration',
+        inScope: 'Login throttling, logout invalidation across tabs, direct URL access to restricted routes',
+        outScope: 'Corporate SSO / Active Directory integration',
+        limitations: 'Standard users must never access admin endpoints (HTTP 403); passwords/tokens must never appear in logs.',
+        entry: 'Test accounts created for all 3 roles; browser DevTools open for network inspection.',
+        history: 'Past audit flagged Tab B remaining active after logout in Tab A.',
+        risks: 'High security impact; coordinate with DevOps before running brute-force tests.'
+      },
+      {
+        id: 'telecom-topup',
+        tag: 'Telecom',
+        title: 'CH-06: Prepaid Recharge & Balance Update',
+        duration: 60,
+        target: 'prepaid mobile recharge from payment initiation through balance update',
+        resources: 'valid and invalid phone numbers, boundary recharge amounts, delayed payment callbacks, and retry attempts',
+        info: 'duplicate recharge risks, delayed balance updates, incorrect fees, and unclear transaction status',
+        inScope: 'Recharge validation, payment confirmation, balance refresh, transaction history, and retry behavior',
+        outScope: 'SIM replacement and postpaid billing',
+        limitations: 'Never trigger repeated charges or expose another subscriber’s balance or transaction details.',
+        entry: 'Telecom staging environment available with test subscribers and payment sandbox.',
+        history: 'Previous testing observed delayed balance refresh after a successful payment callback.',
+        risks: 'Use test subscriber accounts only; coordinate before load or repeated retry testing.'
+      },
+      {
+        id: 'healthcare-appointment',
+        tag: 'Healthcare',
+        title: 'CH-07: Patient Appointment Booking',
+        duration: 60,
+        target: 'patient appointment search, slot selection, booking, and cancellation',
+        resources: 'synthetic patient profiles, unavailable and near-capacity slots, different clinics, and concurrent booking sessions',
+        info: 'double-booking, incorrect availability, privacy exposure, and inconsistent booking confirmations',
+        inScope: 'Search filters, slot availability, booking confirmation, cancellation, and appointment history',
+        outScope: 'Clinical diagnosis and medical-record authoring',
+        limitations: 'Use synthetic patient data only; never expose another patient’s personal or appointment information.',
+        entry: 'Healthcare test environment and synthetic patient accounts are ready.',
+        history: 'Earlier checks found availability could remain stale after another session booked a slot.',
+        risks: 'Protect patient privacy and avoid using real patient records.'
+      },
+      {
+        id: 'tms-crud',
+        tag: 'Web App',
+        title: 'CH-05: Task Management Lifecycle',
+        duration: 45,
+        target: 'task creation, assignment, status transitions, and deletion workflows',
+        resources: 'boundary text lengths, concurrent edits in two tabs, and browser Back/Refresh controls',
+        info: 'forbidden state jumps, orphan comments after delete, and lost unsaved edits',
+        inScope: 'Full CRUD cycle, Drag-and-Drop status board, assignee notifications',
+        outScope: 'Email digest cron job scheduling',
+        limitations: 'A Cancelled task must never transition directly to Completed without reopening.',
+        entry: 'Clean test project board initialized with 5 sample tasks.',
+        history: 'Refresh during modal submit previously created duplicate tasks.',
+        risks: 'Concurrent multi-user editing conflicts.'
+      }
+    ];
+
+    // State (local-first; no server or cloud dependency)
+    let logs = [];
+    let timerSeconds = 60 * 60;
+    let timerInterval = null;
+    let timerDeadline = null;
+    let exportMode = 'markdown';
+    let toastTimer = null;
+    const STORAGE_KEY = 'questTestPRO.exploratoryWorkbench.v1';
+    const CHARTER_FIELDS = [
+      'c-title','c-tester','c-duration','m-target','m-resources','m-info',
+      'c-inscope','c-outscope','c-limitations','c-entry','c-history','c-risks',
+      'debrief-learned','debrief-unexplored','debrief-next'
+    ];
+
+    function collectState() {
+      const fields = {};
+      CHARTER_FIELDS.forEach(id => fields[id] = document.getElementById(id).value);
+      return {
+        schemaVersion: 1,
+        savedAt: new Date().toISOString(),
+        fields,
+        logs,
+        timerSeconds: Math.max(0, timerSeconds)
+      };
+    }
+
+    function persistState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(collectState()));
+        const status = document.getElementById('save-status');
+        if (status) status.innerHTML = '<strong>Saved locally.</strong> Your charter and session logs are being retained in this browser. Download a backup before clearing browser data or changing devices.';
+      } catch (err) {
+        const status = document.getElementById('save-status');
+        if (status) status.innerHTML = '<strong>Local save unavailable.</strong> Download a JSON backup to protect your work.';
+      }
+    }
+
+    function restoreState(data, notify = true) {
+      if (!data || data.schemaVersion !== 1 || !data.fields || typeof data.fields !== 'object') {
+        throw new Error('Unsupported or invalid backup format.');
+      }
+      CHARTER_FIELDS.forEach(id => {
+        if (Object.prototype.hasOwnProperty.call(data.fields, id)) {
+          document.getElementById(id).value = String(data.fields[id] ?? '');
+        }
+      });
+      logs = Array.isArray(data.logs) ? data.logs.filter(l =>
+        l && ['Bug','Question','Observation','Idea'].includes(l.type) &&
+        typeof l.text === 'string'
+      ).map(l => ({
+        id: Number.isFinite(Number(l.id)) ? Number(l.id) : Date.now() + Math.random(),
+        type: l.type,
+        text: l.text.slice(0, 5000),
+        reference: String(l.reference || '').slice(0, 2000),
+        time: String(l.time || ''),
+        timestamp: String(l.timestamp || '')
+      })) : [];
+      timerSeconds = Number.isFinite(Number(data.timerSeconds))
+        ? Math.max(0, Math.min(240 * 60, Math.floor(Number(data.timerSeconds))))
+        : Math.max(1, Number(document.getElementById('c-duration').value || 60)) * 60;
+      updateMission();
+      renderTimer();
+      renderLogs();
+      if (notify) showToast('Charter and session data restored');
+    }
+
+    function restoreLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        restoreState(data, false);
+        const status = document.getElementById('save-status');
+        const when = data.savedAt ? new Date(data.savedAt).toLocaleString() : 'a previous session';
+        status.innerHTML = '<strong>Previous work restored.</strong> Last saved: ' + escapeHtml(when) + '. Changes continue to save automatically in this browser.';
+      } catch (err) {
+        const status = document.getElementById('save-status');
+        status.innerHTML = '<strong>Saved data could not be restored.</strong> The stored browser data may be damaged. Import a valid JSON backup if available.';
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function updateMission() {
+      const target = document.getElementById('m-target').value.trim() || '[target]';
+      const res = document.getElementById('m-resources').value.trim() || '[resources]';
+      const info = document.getElementById('m-info').value.trim() || '[information]';
+      const missionMarkup =
+        `<span class="kw">Explore</span> <span class="val">${escapeHtml(target)}</span> ` +
+        `<span class="kw">With</span> <span class="val">${escapeHtml(res)}</span> ` +
+        `<span class="kw">To discover</span> <span class="val">${escapeHtml(info)}</span>`;
+      ['mission-preview-setup', 'mission-preview'].forEach(id => {
+        const preview = document.getElementById(id);
+        if (preview) preview.innerHTML = missionMarkup;
+      });
+    }
+
+    // Timer Functions (deadline-based to avoid drift when a tab is throttled)
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function renderTimer() {
+      const el = document.getElementById('timer-display');
+      el.textContent = formatTime(timerSeconds);
+      el.classList.toggle('running', !!timerInterval);
+    }
+
+    function syncTimerFromDuration() {
+      if (timerInterval) return;
+      const raw = Number(document.getElementById('c-duration').value || 60);
+      const mins = Number.isFinite(raw) ? Math.max(1, Math.min(240, Math.floor(raw))) : 60;
+      timerSeconds = mins * 60;
+      renderTimer();
+      persistState();
+    }
+
+    function tickTimer() {
+      if (!timerDeadline) return;
+      timerSeconds = Math.max(0, Math.ceil((timerDeadline - Date.now()) / 1000));
+      renderTimer();
+      if (timerSeconds <= 0) {
+        pauseTimer();
+        showToast('Session time box completed. Record your wrap-up notes.');
+      }
+    }
+
+    function startTimer() {
+      if (timerInterval || timerSeconds <= 0) return;
+      timerDeadline = Date.now() + timerSeconds * 1000;
+      document.getElementById('btn-timer-start').disabled = true;
+      document.getElementById('btn-timer-pause').disabled = false;
+      timerInterval = setInterval(tickTimer, 250);
+      renderTimer();
+    }
+
+    function pauseTimer() {
+      if (timerDeadline) {
+        timerSeconds = Math.max(0, Math.ceil((timerDeadline - Date.now()) / 1000));
+      }
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerDeadline = null;
+      document.getElementById('btn-timer-start').disabled = timerSeconds <= 0;
+      document.getElementById('btn-timer-pause').disabled = true;
+      renderTimer();
+      persistState();
+    }
+
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerDeadline = null;
+      document.getElementById('btn-timer-start').disabled = false;
+      document.getElementById('btn-timer-pause').disabled = true;
+      syncTimerFromDuration();
+    }
+
+    // Logs Functions
+    function addLogEntry(e) {
+      e.preventDefault();
+      const type = document.getElementById('log-type').value;
+      const textEl = document.getElementById('log-text');
+      const text = textEl.value.trim();
+      const referenceEl = document.getElementById('log-reference');
+      const reference = referenceEl.value.trim();
+      if (!text) return;
+
+      const now = new Date();
+      const timeStr = now.toTimeString().slice(0, 8);
+      logs.unshift({ id: Date.now(), type, text, reference, time: timeStr, timestamp: now.toISOString() });
+      textEl.value = '';
+      referenceEl.value = '';
+      textEl.focus();
+      renderLogs();
+      persistState();
+      showToast(`${type} logged to session sheet`);
+    }
+
+    function deleteLog(id) {
+      logs = logs.filter(l => l.id !== id);
+      renderLogs();
+      persistState();
+    }
+
+    function renderLogs() {
+      document.getElementById('tabLogsPill').textContent = `${logs.length} ${logs.length === 1 ? 'log' : 'logs'}`;
+      document.getElementById('cnt-bug').textContent = logs.filter(l => l.type === 'Bug').length;
+      document.getElementById('cnt-q').textContent = logs.filter(l => l.type === 'Question').length;
+      document.getElementById('cnt-obs').textContent = logs.filter(l => l.type === 'Observation').length;
+      document.getElementById('cnt-idea').textContent = logs.filter(l => l.type === 'Idea').length;
+
+      const list = document.getElementById('logs-list');
+      if (logs.length === 0) {
+        list.innerHTML = `<div class="empty-state"><h3>No session logs yet</h3><p>Start the session timer above and log bugs, questions, observations, or future test ideas as you explore.</p></div>`;
+        return;
+      }
+
+      list.innerHTML = logs.map(l => `
+        <div class="log-card type-${l.type}">
+          <div style="flex: 1;">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 5px;">
+              <span class="log-badge badge-${l.type}">${l.type}</span>
+              <span class="mono-num" style="font-size: 0.72rem; color: var(--slate-500);">${l.time}</span>
+            </div>
+            <p style="font-size: 0.9rem; font-weight: 500; color: var(--tp-navy-900);">${escapeHtml(l.text)}</p>
+            ${l.reference ? `<p class="form-hint" style="margin-top:5px;"><strong>Reference / evidence:</strong> ${escapeHtml(l.reference)}</p>` : ''}
+          </div>
+          <button type="button" class="btn btn-outline no-print" style="padding: 4px 9px; font-size: 0.76rem;" aria-label="Delete ${escapeHtml(l.type)} log" onclick="deleteLog(${l.id})">&times;</button>
+        </div>
+      `).join('');
+    }
+
+    // Library
+    function renderLibrary() {
+      const grid = document.getElementById('library-grid');
+      grid.innerHTML = charterTemplates.map(tpl => `
+        <div class="lib-card">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+              <span class="lib-tag">${escapeHtml(tpl.tag)}</span>
+              <span class="mono-num" style="font-size: 0.72rem; font-weight: 700; color: var(--slate-500);">${tpl.duration} min</span>
+            </div>
+            <h3 class="lib-title">${escapeHtml(tpl.title)}</h3>
+            <p class="lib-desc"><strong>Explore:</strong> ${escapeHtml(tpl.target)}<br/><strong>To discover:</strong> ${escapeHtml(tpl.info)}</p>
+          </div>
+          <button type="button" class="btn btn-navy" style="width: 100%;" onclick="loadTemplate('${tpl.id}')">Load into Builder</button>
+        </div>
+      `).join('');
+    }
+
+    function loadTemplate(id) {
+      const t = charterTemplates.find(x => x.id === id);
+      if (!t) return;
+      document.getElementById('c-title').value = t.title;
+      document.getElementById('c-duration').value = t.duration;
+      document.getElementById('m-target').value = t.target;
+      document.getElementById('m-resources').value = t.resources;
+      document.getElementById('m-info').value = t.info;
+      document.getElementById('c-inscope').value = t.inScope;
+      document.getElementById('c-outscope').value = t.outScope;
+      document.getElementById('c-limitations').value = t.limitations;
+      document.getElementById('c-entry').value = t.entry;
+      document.getElementById('c-history').value = t.history;
+      document.getElementById('c-risks').value = t.risks;
+      updateMission();
+      resetTimer();
+      activateTab('tabBuilder');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      persistState();
+      showToast(`Loaded "${t.title}" into Builder`);
+    }
+
+    function resetCharter() {
+      if (!confirm('Clear the current charter, logs, timer and this browser’s saved copy? Download a backup first if you may need this work.')) return;
+      ['c-title','c-tester','m-target','m-resources','m-info','c-inscope','c-outscope','c-limitations','c-entry','c-history','c-risks','debrief-learned','debrief-unexplored','debrief-next'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('c-duration').value = '60';
+      logs = [];
+      document.getElementById('log-reference').value = '';
+      updateMission();
+      resetTimer();
+      renderLogs();
+      localStorage.removeItem(STORAGE_KEY);
+      showToast('Charter and session sheet cleared');
+    }
+
+    // Export
+    function getCharterData() {
+      return {
+        title: document.getElementById('c-title').value.trim() || 'Untitled Test Charter',
+        tester: document.getElementById('c-tester').value.trim() || 'N/A',
+        durationMinutes: Math.max(1, Math.min(240, Number(document.getElementById('c-duration').value) || 60)),
+        mission: {
+          target: document.getElementById('m-target').value.trim(),
+          resources: document.getElementById('m-resources').value.trim(),
+          information: document.getElementById('m-info').value.trim()
+        },
+        inScope: document.getElementById('c-inscope').value.trim(),
+        outScope: document.getElementById('c-outscope').value.trim(),
+        limitations: document.getElementById('c-limitations').value.trim(),
+        entryCriteria: document.getElementById('c-entry').value.trim(),
+        historicalInfo: document.getElementById('c-history').value.trim(),
+        constraintsAndRisks: document.getElementById('c-risks').value.trim(),
+        debrief: { learned: document.getElementById('debrief-learned').value.trim(), unexplored: document.getElementById('debrief-unexplored').value.trim(), next: document.getElementById('debrief-next').value.trim() },
+        sessionLogs: logs
+      };
+    }
+
+    function buildMarkdown(d) {
+      let md = `# ${d.title}\n\n`;
+      md += `- **Tester:** ${d.tester}\n`;
+      md += `- **Planned Duration:** ${d.durationMinutes} min\n\n`;
+      md += `## Mission Statement\n`;
+      md += `> **Explore** ${d.mission.target || '[target]'} **With** ${d.mission.resources || '[resources]'} **To discover** ${d.mission.information || '[information]'}\n\n`;
+      md += `## Charter Details\n`;
+      md += `- **In-Scope:** ${d.inScope || 'N/A'}\n`;
+      md += `- **Out-of-Scope:** ${d.outScope || 'N/A'}\n`;
+      md += `- **Limitations (Must Never Do):** ${d.limitations || 'N/A'}\n`;
+      md += `- **Entry Criteria & Environment:** ${d.entryCriteria || 'N/A'}\n`;
+      md += `- **Historical Info:** ${d.historicalInfo || 'N/A'}\n`;
+      md += `- **Constraints & Risks:** ${d.constraintsAndRisks || 'N/A'}\n\n`;
+      md += `## Session Logs (${d.sessionLogs.length})\n`;
+      if (d.sessionLogs.length === 0) {
+        md += `_No logs recorded._\n`;
+      } else {
+        d.sessionLogs.forEach(l => { md += `- **[${l.type}]** \`${l.time}\` — ${l.text}\n`; });
+      }
+      md += `\n## Session Debrief (Optional)\n`;
+      md += `- **What did we learn?** ${d.debrief?.learned || 'N/A'}\n`;
+      md += `- **What remains unexplored?** ${d.debrief?.unexplored || 'N/A'}\n`;
+      md += `- **What should happen next?** ${d.debrief?.next || 'N/A'}\n`;
+      return md.trim();
+    }
+
+    function openExportModal(mode) {
+      exportMode = mode;
+      const d = getCharterData();
+      const area = document.getElementById('export-textarea');
+      const title = document.getElementById('export-modal-title');
+      const dl = document.getElementById('btn-download-file');
+
+      if (mode === 'json') {
+        title.textContent = 'Export Test Charter (JSON)';
+        area.value = JSON.stringify(d, null, 2);
+        dl.textContent = 'Download JSON';
+        dl.style.display = 'inline-flex';
+      } else if (mode === 'markdown') {
+        title.textContent = 'Export Test Charter (Markdown)';
+        area.value = buildMarkdown(d);
+        dl.textContent = 'Download .md';
+        dl.style.display = 'inline-flex';
+      } else {
+        title.textContent = 'Test Charter Summary';
+        area.value = buildMarkdown(d).replace(/[#>`*]/g, '');
+        dl.style.display = 'none';
+      }
+      document.getElementById('export-modal').classList.add('open');
+    }
+
+    function closeExportModal() { document.getElementById('export-modal').classList.remove('open'); }
+
+    function copyExportText() {
+      const area = document.getElementById('export-textarea');
+      area.select();
+      area.setSelectionRange(0, 99999);
+      try { document.execCommand('copy'); showToast('Copied to clipboard'); } catch (e) { showToast('Press Ctrl+C to copy'); }
+    }
+
+    function downloadExportFile() {
+      const content = document.getElementById('export-textarea').value;
+      const isMd = exportMode === 'markdown';
+      const blob = new Blob([content], { type: isMd ? 'text/markdown' : 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = isMd ? 'testpro_test_charter.md' : 'testpro_test_charter.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast(`Downloaded ${a.download}`);
+    }
+
+    function csvEscape(value) {
+      const text = String(value ?? '');
+      return '"' + text.replace(/"/g, '""') + '"';
+    }
+
+    function exportExcelCsv() {
+      const d = getCharterData();
+      const rows = [
+        ['Section', 'Field', 'Value'],
+        ['Charter', 'Title', d.title],
+        ['Charter', 'Tester', d.tester],
+        ['Charter', 'Planned Duration (minutes)', d.durationMinutes],
+        ['Mission', 'Explore', d.mission.target],
+        ['Mission', 'With', d.mission.resources],
+        ['Mission', 'To discover', d.mission.information],
+        ['Charter Details', 'In-Scope', d.inScope],
+        ['Charter Details', 'Out-of-Scope', d.outScope],
+        ['Charter Details', 'Limitations', d.limitations],
+        ['Charter Details', 'Entry Criteria & Environment', d.entryCriteria],
+        ['Charter Details', 'Historical Info', d.historicalInfo],
+        ['Charter Details', 'Constraints & Risks', d.constraintsAndRisks],
+        ['Session Debrief', 'What did we learn?', d.debrief?.learned || ''],
+        ['Session Debrief', 'What remains unexplored?', d.debrief?.unexplored || ''],
+        ['Session Debrief', 'What should happen next?', d.debrief?.next || ''],
+        [],
+        ['Session Logs'],
+        ['Type', 'Time', 'Finding / Note', 'Reference / Evidence']
+      ];
+      d.sessionLogs.forEach(log => rows.push([log.type, log.time, log.text, log.reference || '']));
+      const csv = '\uFEFF' + rows.map(row => row.map(csvEscape).join(',')).join('\r\n');
+      downloadBlob('QUEST_Exploratory_Test_Charter.xlsx-compatible.csv', csv, 'text/csv;charset=utf-8;');
+      showToast('Excel-compatible CSV downloaded. Open it with Excel.');
+    }
+
+    // Portable data backup and restore
+    function downloadBlob(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    function backupData() {
+      const data = collectState();
+      downloadBlob('QUEST_TestPRO_Exploratory_Workbench_Backup.json', JSON.stringify(data, null, 2), 'application/json');
+      showToast('Charter backup downloaded');
+    }
+
+    async function importDataFile(file) {
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) {
+        showToast('Backup file is too large (maximum 2 MB).');
+        return;
+      }
+      try {
+        const data = JSON.parse(await file.text());
+        restoreState(data);
+        persistState();
+        showToast('Backup imported successfully');
+      } catch (err) {
+        showToast(err.message || 'Could not import this backup');
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateMission();
+      renderTimer();
+      renderLogs();
+      renderLibrary();
+      restoreLocalState();
+
+      CHARTER_FIELDS.forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', () => {
+          if (id === 'm-target' || id === 'm-resources' || id === 'm-info') updateMission();
+          if (id === 'c-duration') syncTimerFromDuration();
+          persistState();
+        });
+        el.addEventListener('change', persistState);
+      });
+
+      ['debrief-learned','debrief-unexplored','debrief-next'].forEach(id => {
+        document.getElementById(id).addEventListener('input', persistState);
+        document.getElementById(id).addEventListener('change', persistState);
+      });
+
+      document.getElementById('btnBackup').addEventListener('click', backupData);
+      document.getElementById('btnImport').addEventListener('click', () => document.getElementById('importFile').click());
+      document.getElementById('importFile').addEventListener('change', event => {
+        importDataFile(event.target.files && event.target.files[0]);
+        event.target.value = '';
+      });
+    });
+  </script>
+</body>
+</html>
