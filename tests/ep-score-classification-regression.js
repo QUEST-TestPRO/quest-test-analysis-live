@@ -1,9 +1,9 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const html=fs.readFileSync(path.join(__dirname,'../tools/black-box-techniques-lab.html'),'utf8');
-function extract(name){const st=html.indexOf(`function ${name}(`);assert.notEqual(st,-1);const b=html.indexOf('{',st);let d=0,q=null,e=false,lc=false,bc=false;for(let i=b;i<html.length;i++){const c=html[i],n=html[i+1];if(lc){if(c==='\\n')lc=false;continue;}if(bc){if(c==='*'&&n==='/'){bc=false;i++;}continue;}if(q){if(e){e=false;continue;}if(c==='\\\\'){e=true;continue;}if(c===q)q=null;continue;}if(c==='/'&&n==='/'){lc=true;i++;continue;}if(c==='/'&&n==='*'){bc=true;i++;continue;}if(c==='"'||c==="'"||c==='`'){q=c;continue;}if(c==='{')d++;else if(c==='}'&&--d===0)return html.slice(st,i+1);}throw Error(name);}
+function extract(name){const st=html.indexOf(`function ${name}(`);assert.notEqual(st,-1,`Missing function ${name}`);const next=html.indexOf('\n    function ',st+1);return html.slice(st,next===-1?html.indexOf('</script>',st):next).trim();}
 const a=html.indexOf('function normalizeUnicodeMath('),b=html.indexOf('function parseCaseStudyText(',a);
-const code=[html.slice(a,b),...['buildPartitionsFromRules','validateRules','findPartitionForValue','buildBvaCases','buildDomainCases'].map(extract)].join('\\n');
+const code=[html.slice(a,b),...['buildPartitionsFromRules','validateRules','findPartitionForValue','buildBvaCases','buildDomainCases'].map(extract)].join('\n');
 const ctx={document:{getElementById(id){return {value:id==='inputVarName'?'Score':''};}}};vm.createContext(ctx);vm.runInContext(code,ctx);
 const story=`User Story: As a student, I want my examination score classified into a grade so I can understand my academic performance.
 Acceptance Criteria:
