@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>QUEST - TestPRO TA v7.3.45 | Requirements-to-Quality-Engineering Intelligence</title>
+  <title>QUEST - TestPRO TA v7.3.46 | Requirements-to-Quality-Engineering Intelligence</title>
   <link rel="icon" href="assets/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
   <style>
     :root{--navy:#07111f;--navy2:#0b192c;--orange:#f97316;--orange2:#ea580c;--paper:#f8fafc;--line:#e2e8f0;--muted:#64748b;--ink:#1e293b;--green:#15803d;--amber:#b45309;--red:#b91c1c;--radius:15px}
@@ -14,9 +14,29 @@
     @media(max-width:800px){.summary-grid{grid-template-columns:repeat(3,1fr)}}@media(max-width:620px){.header-inner{padding:12px 15px}.logo{width:110px;min-width:100px}.brand{gap:10px}.brand h1{font-size:1.05rem}.version{display:none}main{width:calc(100% - 22px);margin:18px auto 30px}.intro,.panel{padding:18px}.columns{grid-template-columns:1fr}.summary-grid{grid-template-columns:repeat(2,1fr)}textarea{min-height:210px}}
   </style>
 <style id="quest-global-ux-v1-4">.quest-analysis-disclaimer{display:inline-flex;align-items:center;max-width:520px;padding:7px 10px;border:1px solid #f3d19c;border-radius:8px;background:#fff8e8;color:#80520b;font-size:11px;line-height:1.35}.quest-back-to-top{position:fixed;right:22px;bottom:22px;z-index:99999;display:none;border:0;border-radius:999px;background:#0b192c;color:#fff;padding:11px 15px;font:700 13px/1.2 system-ui,sans-serif;box-shadow:0 5px 18px #07111f45;cursor:pointer}.quest-back-to-top:hover{background:#ea580c}.quest-back-to-top:focus-visible{outline:3px solid #f97316;outline-offset:3px}@media(max-width:640px){.quest-back-to-top{right:12px;bottom:12px}.quest-analysis-disclaimer{width:100%}}</style>
+
+<style id="quest-shared-header-spacing-v2">
+/* Shared QUEST header optical balance: logo slightly right, actions slightly left. */
+header .quest-home-logo-link,
+header .brand-group,
+header .brand {
+  margin-left: calc(clamp(12px, 3.5vw, 35px) + 8px) !important;
+}
+header .quest-master-actions,
+header .header-actions {
+  margin-right: 10px !important;
+}
+@media (max-width: 760px) {
+  header .quest-home-logo-link,
+  header .brand-group,
+  header .brand { margin-left: 0 !important; }
+  header .quest-master-actions,
+  header .header-actions { margin-right: 0 !important; }
+}
+</style>
 </head>
 <body>
-<header><div class="header-inner"><div class="brand"><a class="logo" href="index.html" aria-label="QUEST home"><img src="assets/quest-logo-v1.webp" alt="QUEST — Powered by TestPRO"></a><div><h1>R2Q Wizard</h1><p class="subtitle">Requirements-to-Quality-Engineering Intelligence</p></div></div><div class="header-actions"><span class="version">QUEST - TestPRO TA v7.3.45</span><button class="back" id="backToTools" type="button">← Back to Tools</button></div></div></header>
+<header><div class="header-inner"><div class="brand"><a class="logo" href="index.html" aria-label="QUEST home"><img src="assets/quest-logo-v1.webp" alt="QUEST — Powered by TestPRO"></a><div><h1>R2Q Wizard</h1><p class="subtitle">Requirements-to-Quality-Engineering Intelligence</p></div></div><div class="header-actions"><span class="version">QUEST - TestPRO TA v7.3.46</span><button class="back" id="backToTools" type="button">← Back to Tools</button></div></div></header>
 <main>
   <section class="intro"><span class="eyebrow">Intelligence Engine v1.1.0 · Requirements Analysis</span><h2>Understand the requirement before designing the tests.</h2><p>Paste one or more user stories. R2Q will extract explicit story elements, show heuristic candidates separately, flag missing information and suggest test-design techniques with reasons.</p></section>
   <section class="panel" aria-labelledby="inputHeading"><div class="panel-head"><div><h3 id="inputHeading">Requirements Input</h3><p class="hint">Supports ID-prefixed and standard user stories, multiline wording, and bulk input. Original text and story IDs are preserved.</p></div></div>
