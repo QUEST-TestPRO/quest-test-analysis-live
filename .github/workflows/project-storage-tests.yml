@@ -6,6 +6,8 @@ on:
     paths:
       - "shared/project-repository.js"
       - "tests/storage/**"
+      - "tests/metamorphic/**"
+      - "tools/metamorphic-testing.html"
       - "package.json"
       - ".github/workflows/project-storage-tests.yml"
   push:
@@ -32,4 +34,4 @@ jobs:
       - name: Install test dependency
         run: npm install --no-audit --no-fund
       - name: Run storage tests
-        run: npm run test:storage
+        run: npm test
