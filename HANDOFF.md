@@ -4,6 +4,9 @@ _Last updated: 2026-12-22_
 
 ## Previous action
 
+Started the Metamorphic Testing evaluator correction requested during user validation. The source tool was inspected and confirmed to load an Average Calculator teaching preset on startup; that preset's arithmetic-mean precondition is example data, not a universal Metamorphic Testing default.
+
+
 Integrated the Base Choice tool with the central Test Analysis project repository on branch `design/project-persistence-contract`.
 
 The integration persists Base Choice factors, choices, base selections and rules in the active project's `base-choice` namespace. It adds debounced autosave and a save-status indicator in the compact toolbar. Existing standalone exports and the no-active-project preset behaviour are intended to remain available.
@@ -18,6 +21,16 @@ The integration persists Base Choice factors, choices, base selections and rules
 - **Current CI status must be rechecked.** Do not assume earlier or in-progress workflow results are current.
 - Browser-level validation has not yet been completed.
 - No verified ZIP has been created.
+
+## Metamorphic Testing task list
+
+- [x] Confirm why array-valued observed outputs were marked Inconclusive: numeric relation evaluation accepted scalar numbers only.
+- [x] Implement element-wise numeric array comparisons for equality, scaling, offset and ordering relations.
+- [x] Add array length and shape validation, numeric tolerance per element, and mismatch diagnostics.
+- [x] Add regression tests for array scaling pass/fail, length mismatch, scalar compatibility, tolerance, equality/offset and invalid array values.
+- [ ] Confirm the new GitHub Actions run passes for the latest branch head.
+- [ ] Review the startup Average Calculator preset: decide whether first launch should be a neutral blank work item or clearly label the preset as an example, and ensure users understand the arithmetic-mean precondition is not automatic MR behaviour.
+- [ ] Validate the updated evaluator in a browser with the user's exact scaling example.
 
 ## Immediate next action
 
