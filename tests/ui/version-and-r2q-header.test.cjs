@@ -21,16 +21,18 @@ const pages = [
   "tools/rbt-register.html",
   "tools/state-transition.html"
 ];
-const expected = "QUEST - TestPRO v7.3.54";
+const expected = "QUEST - TestPRO v7.3.55";
 
 test("all suite and tool pages display only the same tested build", () => {
   for (const relative of pages) {
     const html = fs.readFileSync(path.join(root, relative), "utf8");
     assert.ok(html.includes(expected), relative + " is missing " + expected);
     const versions = [...new Set([...html.matchAll(/v7\.3\.\d+(?:\.\d+)?/g)].map(match => match[0]))];
-    assert.deepEqual(versions, ["v7.3.54"], relative + " contains inconsistent version labels: " + versions.join(", "));
+    assert.deepEqual(versions, ["v7.3.55"], relative + " contains inconsistent version labels: " + versions.join(", "));
   }
 });
+
+test("all pages load the shared suite header", () => { for (const relative of pages) { const html = fs.readFileSync(path.join(root, relative), "utf8"); const src = relative.startsWith("tools/") ? "../shared/global-header.js" : "shared/global-header.js"; assert.ok(html.includes(src), relative + " is missing the shared header"); } const script = fs.readFileSync(path.join(root, "shared/global-header.js"), "utf8"); assert.match(script, /quest-suite-global-header/); assert.match(script, /Project: loading/); });
 
 test("R2Q uses the Base Choice master header with sticky positioning and right-aligned actions", () => {
   const html = fs.readFileSync(path.join(root, "requirements-intelligence.html"), "utf8");
