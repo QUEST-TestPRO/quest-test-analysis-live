@@ -28,7 +28,7 @@ The integration persists Base Choice factors, choices, base selections and rules
 - [x] Implement element-wise numeric array comparisons for equality, scaling, offset and ordering relations.
 - [x] Add array length and shape validation, numeric tolerance per element, and mismatch diagnostics.
 - [x] Add regression tests for array scaling pass/fail, length mismatch, scalar compatibility, tolerance, equality/offset and invalid array values.
-- [ ] Confirm the new GitHub Actions run passes for the latest branch head.
+- [x] GitHub Actions passed for the code commit `7b6a05d9b04f31254bbc6042916249c67e86ee25`: 18 storage/portfolio/Base Choice tests and 7 Metamorphic evaluator tests (25 total).
 - [ ] Review the startup Average Calculator preset: decide whether first launch should be a neutral blank work item or clearly label the preset as an example, and ensure users understand the arithmetic-mean precondition is not automatic MR behaviour.
 - [ ] Validate the updated evaluator in a browser with the user's exact scaling example.
 
