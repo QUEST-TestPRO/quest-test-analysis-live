@@ -12,14 +12,14 @@ const assert = require('node:assert/strict');
   try {
     await page.goto('http://127.0.0.1:4173/requirements-intelligence.html');
     await page.waitForSelector('#quest-r2q-sticky-toolbar');
-    const masthead = page.locator('#quest-r2q-masthead');
+    const masthead = page.locator('body > header:not(#quest-standalone-global-header)');
     check('R2Q masthead scrolls normally', await masthead.evaluate(e => getComputedStyle(e).position === 'static'));
     check('R2Q compact toolbar is sticky', await page.locator('#quest-r2q-sticky-toolbar').evaluate(e => getComputedStyle(e).position === 'sticky'));
     await page.evaluate(() => window.scrollTo(0, 700));
     await page.waitForTimeout(150);
     const r2qScroll = await page.evaluate(() => ({
       toolbarTop: document.querySelector('#quest-r2q-sticky-toolbar').getBoundingClientRect().top,
-      mastheadBottom: document.querySelector('#quest-r2q-masthead').getBoundingClientRect().bottom
+      mastheadBottom: document.querySelector('body > header:not(#quest-standalone-global-header)').getBoundingClientRect().bottom
     }));
     check('R2Q toolbar remains pinned after scroll', Math.abs(r2qScroll.toolbarTop) <= 1, JSON.stringify(r2qScroll));
     check('R2Q large masthead has scrolled away', r2qScroll.mastheadBottom <= 1, JSON.stringify(r2qScroll));
