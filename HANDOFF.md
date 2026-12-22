@@ -1,24 +1,28 @@
 # QUEST Test Analysis — Development Handoff
 
-_Last updated: 2026-12-22_
+_Last updated: 2026-12-23_
 
 ## Current state
 
 - Repository: `QUEST-TestPRO/quest-test-analysis-live`.
 - Development branch: `design/project-persistence-contract`.
-- Current head: `2861131b82524945f3120f45189341e1ad0a74dc`.
-- PR #17: open, draft, unmerged and not deployed.
+- Latest branch head before this handoff update: `808c7ecd238c4f01da539a2deaaa2df7eadf59c7` (documentation-only commits after the validated source commit).
+- Validated source commit: `b9283375d6b82661005fe0643402d80aeea8a27f`.
+- PR #17: open, draft, unmerged and undeployed.
 - Production baseline remains v7.3.53 at main commit `5ce7f4ac406e4ce1a403582f955804f25af17b8e`.
 - Current development/evaluation label: `QUEST - TestPRO v7.3.56`.
 - Test Management repository remains separate.
 
-## Latest verified validation — 2026-12-22
+## Latest verified validation — 2026-12-23
 
-- Project Storage Tests run `51096964472` passed.
-- Previous R2Q browser/package run `51096707262` passed. Expanded Base Choice project-persistence browser workflow for the current head is pending.
-- Automated regression results: 21 storage/portfolio/Base Choice + 9 Metamorphic + 2 UI/version tests = **32 passed, 0 failed**.
-- Playwright R2Q checks passed: local masthead and compact toolbar colours, right-aligned actions, orange version pill, Load Sample Story and Clear, sticky global header and compact toolbar, 390px mobile layout without horizontal overflow, and embedded R2Q toolbar behaviour.
-- Important boundary: the prior Playwright run validated R2Q header/toolbar only. A new Playwright script now covers Base Choice project A/B isolation, autosave, reload and switching; current run is pending.
+- Stage 1 workflow run `51197066978` (#263): passed all browser, regression, packaging and ZIP verification steps.
+- Project Storage Tests run `51197067164`: 24/24 passed.
+- Score Parser Regression run `51197067031`: passed.
+- Metamorphic regression: 9/9 passed. UI/version regression: 9/9 passed. Automated regression total: **42 passed, 0 failed**.
+- Base Choice named-design lifecycle, reload and Project A/B isolation passed. R2Q named-design create/save/reload/reopen and isolation passed.
+- Project Portfolio create/activate/search/export/import/delete browser checks passed.
+- Cross-tool shared-header sticky and overflow checks passed on 14 non-Home pages at 390px and 768px.
+- Browser/package log: 130 PASS lines, 0 FAIL lines. The workflow explicitly reported “All Stage 1 validation checkpoints passed.”
 
 ## Offline package
 
@@ -39,16 +43,10 @@ _Last updated: 2026-12-22_
 
 ## Immediate next action
 
-1. Complete the new Chromium Playwright Base Choice persistence scenario (current workflow pending):
-   - Create projects A and B.
-   - Activate A and edit factors, choices, base selections and rules.
-   - Wait for save confirmation, reload and verify the data is restored.
-   - Activate B and verify A's data does not appear.
-   - Return to A and verify its data remains.
-   - Exercise save error/conflict and navigation while a save is pending.
-2. Validate remaining Project Portfolio workflows in the browser.
-3. Fix only evidence-backed defects, add regression tests, and rerun checks.
-4. Do not integrate another tool until Base Choice validation is satisfactory.
+- Stage 1 is complete for the validated source commit. Do not repeat it without a new code change or a specific regression concern.
+- Keep PR #17 open and draft. Wait for Samer's explicit approval before merge or deployment.
+- For the next development increment, first agree which additional tool should receive a snapshot/restore adapter; integrate one tool at a time and retain Test Charter migration as a separate task.
+- Physical-device checks and the exact Metamorphic example remain separate follow-up items.
 
 ## Metamorphic Testing task list
 
@@ -63,7 +61,7 @@ _Last updated: 2026-12-22_
 
 - v7.3.56 labels are covered by automated tests across the suite and tool pages.
 - R2Q Playwright validation passed, including sticky behaviour and mobile/embedded layout.
-- A full cross-tool sticky-header audit is still required; do not infer all tools conform from R2Q alone.
+- Cross-tool browser audit passed for 14 non-Home pages at 390px and 768px, including sticky positioning and overflow containment.
 
 ## Constraints
 
@@ -71,7 +69,7 @@ _Last updated: 2026-12-22_
 - Do not merge Test Analysis with Test Management.
 - No cloud sync or authentication in this phase.
 - Preserve Test Charter LocalStorage until a migration is verified.
-- Do not claim browser validation of Base Choice or Project Portfolio until it has actually been run.
+- Base Choice and Project Portfolio browser validation passed in Stage 1 run 51197066978.
 - Do not ask the user to edit code/files manually.
 - Keep work incremental and report completed, pending validation and next steps separately.
 
