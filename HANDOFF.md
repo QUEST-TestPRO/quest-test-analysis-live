@@ -6,7 +6,7 @@ _Last updated: 2026-12-22_
 
 - Repository: `QUEST-TestPRO/quest-test-analysis-live`.
 - Development branch: `design/project-persistence-contract`.
-- Current head: `f7a8f2cb2a22bb796d5f6c69c000eef825c9d69`.
+- Current head: `2861131b82524945f3120f45189341e1ad0a74dc`.
 - PR #17: open, draft, unmerged and not deployed.
 - Production baseline remains v7.3.53 at main commit `5ce7f4ac406e4ce1a403582f955804f25af17b8e`.
 - Current development/evaluation label: `QUEST - TestPRO v7.3.53.1`.
@@ -14,11 +14,11 @@ _Last updated: 2026-12-22_
 
 ## Latest verified validation — 2026-12-22
 
-- Project Storage Tests run `51089790228` passed.
-- Browser/package workflow run `51089748112` passed.
-- Automated regression results: 18 storage/portfolio/Base Choice + 9 Metamorphic + 2 UI/version tests = **29 passed, 0 failed**.
+- Project Storage Tests run `51096964472` passed.
+- Previous R2Q browser/package run `51096707262` passed. Expanded Base Choice project-persistence browser workflow for the current head is pending.
+- Automated regression results: 21 storage/portfolio/Base Choice + 9 Metamorphic + 2 UI/version tests = **32 passed, 0 failed**.
 - Playwright R2Q checks passed: local masthead and compact toolbar colours, right-aligned actions, orange version pill, Load Sample Story and Clear, sticky global header and compact toolbar, 390px mobile layout without horizontal overflow, and embedded R2Q toolbar behaviour.
-- Important boundary: Playwright currently validates R2Q header/toolbar behaviour, not Base Choice project persistence or Project Portfolio workflows.
+- Important boundary: the prior Playwright run validated R2Q header/toolbar only. A new Playwright script now covers Base Choice project A/B isolation, autosave, reload and switching; current run is pending.
 
 ## Offline package
 
@@ -39,14 +39,14 @@ _Last updated: 2026-12-22_
 
 ## Immediate next action
 
-1. Validate Base Choice persistence in a real browser:
+1. Complete the new Chromium Playwright Base Choice persistence scenario (current workflow pending):
    - Create projects A and B.
    - Activate A and edit factors, choices, base selections and rules.
    - Wait for save confirmation, reload and verify the data is restored.
    - Activate B and verify A's data does not appear.
    - Return to A and verify its data remains.
    - Exercise save error/conflict and navigation while a save is pending.
-2. Validate Project Portfolio workflows in the browser.
+2. Validate remaining Project Portfolio workflows in the browser.
 3. Fix only evidence-backed defects, add regression tests, and rerun checks.
 4. Do not integrate another tool until Base Choice validation is satisfactory.
 
@@ -78,3 +78,11 @@ _Last updated: 2026-12-22_
 ## Start-of-session verification
 
 Before any new code change, re-fetch the PR, branch head, current CI results and relevant source. Trust live GitHub evidence over stale handoff details and update this file and `PROJECT_STATUS.md` after meaningful progress.
+
+
+## Base Choice save hardening — 2026-12-22
+
+- Added optimistic revision checking to `saveToolData`; stale writes now return `QUEST_PROJECT_CONFLICT`.
+- Base Choice now supplies the expected revision, advances it only after a successful save, and warns on navigation while dirty.
+- Added tests for namespaced save conflicts and beforeunload protection.
+- Added `tests/project-persistence-browser.cjs` and wired it into the Chromium browser/package workflow. Current expanded browser result is pending.
