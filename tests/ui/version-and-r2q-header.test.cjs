@@ -55,7 +55,7 @@ test("Home remains free of the shared suite header", () => {
 
 test("shared responsive baseline supports mobile overflow and compact navigation", () => {
   const script = fs.readFileSync(path.join(root, "shared/global-header.js"), "utf8");
-  assert.match(script, /overflow-x:hidden/);
+  assert.match(script, /overflow-x:clip/);
   assert.match(script, /overflow-x:auto/);
   assert.match(script, /min-height:36px/);
   assert.match(script, /grid-template-columns:minmax\(0,1fr\)/);
