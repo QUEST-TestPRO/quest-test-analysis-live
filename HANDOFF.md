@@ -144,3 +144,15 @@ Before any new code change, re-fetch the PR, branch head, current CI results and
 - Replaced the Project Portfolio text wordmark with the approved QUEST logo asset.
 - Kept Home free of the shared suite header while aligning its displayed version to v7.3.56.
 - Full UI integration of named designs across individual tools and real-device responsive validation remain pending; CI must pass before an evaluation ZIP is issued.
+
+
+## Stage 1 diagnosis and corrective commits — 2026-12-23
+
+- Re-verified PR #17 and branch head. PR remains open/draft/unmerged/undeployed. Current branch head: `caf8562e32c192b6102ab7e46dae1c66f7624f05`.
+- Latest available Stage 1 workflow run `51195344987` used the earlier source commit `881150729045153768554eeda99fb41aca07f683`. Storage (24), Metamorphic (9), UI/version (8), R2Q browser and ZIP structure checks passed; Base Choice persistence browser validation failed.
+- Root cause 1: Playwright waited for any non-empty #qsd-message, which was already populated by the previous save; it asserted too early and then raced later operations. The shared UI now shows “Saving design…” before asynchronous named-save actions, and the browser test waits for the exact expected success message.
+- Root cause 2: Open/Rename/Duplicate/Delete row buttons were dynamically created inside a `<form method="dialog">` without explicit button types. Their implicit submit behavior closed the dialog. They now use `type="button"`; browser assertions verify dialog persistence after Rename and Duplicate.
+- Fix commits: `06bb9b0c939e6d6246240a92c31bb6d89e3cd83e`, `4bbcf45aa5fc029fae1f33202ddfea04cf680452`, `def96fa06ab6d5264231a4466714e8599ac0a843`, `caf8562e32c192b6102ab7e46dae1c66f7624f05`.
+- GitHub Actions lookup has not returned a fresh run for the fixed head. The earlier uploaded artifact `17605318142` is not approved for handoff because its browser checkpoint failed.
+- Next: obtain a fresh Stage 1 run for the current head; if unavailable, do not infer a pass. Once rerun is available, verify Base Choice named-design lifecycle and project isolation, R2Q named-design reload, mobile/tablet layouts, Project Portfolio browser flows, and cross-tool header behavior. Continue other checkpoints if one fails and report each result separately.
+- Do not merge, deploy, or release. Keep Test Management separate and preserve Test Charter LocalStorage data.
