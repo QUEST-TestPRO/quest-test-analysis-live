@@ -1,0 +1,85 @@
+const { chromium } = require("playwright");
+
+(async () => {
+  const browser = await chromium.launch({ headless: true });
+  const context = await browser.newContext();
+  const page = await context.newPage({ viewport: { width: 1440, height: 900 } });
+  const failures = [];
+  const check = (name, ok, detail = "") => {
+    console.log(`${ok ? "PASS" : "FAIL"}: ${name}${detail ? " — " + detail : ""}`);
+    if (!ok) failures.push(name);
+  };
+  const portfolio = "http://127.0.0.1:4173/project-portfolio.html";
+  const baseChoice = "http://127.0.0.1:4173/tools/base-choice.html";
+
+  async function createProject(name, code) {
+    await page.goto(portfolio);
+    await page.locator("#newProjectBtn").click();
+    await page.locator("#projectName").fill(name);
+    await page.locator("#projectCode").fill(code);
+    await page.getByRole("button", { name: "Create Project" }).click();
+    await page.locator(".notice.ok").waitFor();
+    await page.locator(".project").filter({ hasText: name }).waitFor();
+  }
+
+  async function activateProject(name) {
+    await page.goto(portfolio);
+    const card = page.locator(".project").filter({ hasText: name });
+    await card.waitFor();
+    const setActive = card.getByRole("button", { name: "Set Active" });
+    if (await setActive.count()) await setActive.click();
+    await page.locator(".notice.ok").waitFor();
+  }
+
+  async function openBaseChoiceAndWaitForSave() {
+    await page.goto(baseChoice);
+    await page.locator("#testpro-sticky-toolbar .tp-project-save-status").waitFor();
+    await page.waitForFunction(() => {
+      const e = document.querySelector("#testpro-sticky-toolbar .tp-project-save-status");
+      return e && e.textContent === "Saved";
+    }, null, { timeout: 10000 });
+  }
+
+  try {
+    await createProject("Persistence Project A", "PERSIST-A");
+    await openBaseChoiceAndWaitForSave();
+
+    await page.locator("#newFactorNameInput").fill("A Only Factor");
+    await page.locator("#btnAddFactor").click();
+    await page.waitForFunction(() => {
+      const e = document.querySelector("#testpro-sticky-toolbar .tp-project-save-status");
+      return e && e.textContent === "Saved";
+    }, null, { timeout: 10000 });
+    check("Project A factor is added and autosaved", await page.locator('input[data-factor-name]').evaluateAll(xs => xs.some(x => x.value === "A Only Factor")));
+
+    await page.reload();
+    await page.waitForFunction(() => {
+      const e = document.querySelector("#testpro-sticky-toolbar .tp-project-save-status");
+      return e && e.textContent === "Loaded · Persistence Project A";
+    }, null, { timeout: 10000 });
+    check("Project A data survives a browser reload", await page.locator('input[data-factor-name]').evaluateAll(xs => xs.some(x => x.value === "A Only Factor")));
+
+    await createProject("Persistence Project B", "PERSIST-B");
+    await openBaseChoiceAndWaitForSave();
+    check("Project B does not load Project A data", !(await page.locator('input[data-factor-name]').evaluateAll(xs => xs.some(x => x.value === "A Only Factor"))));
+
+    await activateProject("Persistence Project A");
+    await openBaseChoiceAndWaitForSave();
+    check("Switching back to Project A restores its own data", await page.locator('input[data-factor-name]').evaluateAll(xs => xs.some(x => x.value === "A Only Factor")));
+
+    await activateProject("Persistence Project B");
+    await openBaseChoiceAndWaitForSave();
+    check("Switching to Project B keeps Project A data isolated", !(await page.locator('input[data-factor-name]').evaluateAll(xs => xs.some(x => x.value === "A Only Factor"))));
+  } catch (error) {
+    console.error(error);
+    failures.push(error.message);
+  } finally {
+    await browser.close();
+  }
+
+  if (failures.length) {
+    console.error("Base Choice project persistence browser validation failed: " + failures.join("; "));
+    process.exit(1);
+  }
+  console.log("All Base Choice project persistence browser checks passed.");
+})();
