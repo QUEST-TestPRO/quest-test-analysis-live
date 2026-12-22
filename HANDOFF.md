@@ -125,3 +125,13 @@ Before any new code change, re-fetch the PR, branch head, current CI results and
 - Base Choice has an explicit Save Now adapter in addition to autosave.
 - R2Q now loads/saves input, domain and analysis report in the active project's `r2q` namespace.
 - CI validation is pending. Keep PR #17 open and draft; do not merge or deploy.
+
+
+## v7.3.55 persistence expansion
+- Base Choice: existing autosave plus explicit Save Now.
+- R2Q: input, domain and analysis report save/restore.
+- Pairwise: factors, rules, selected mode and row selection save/restore.
+- State Transition: model name, initial state, states, transitions and mode save/restore.
+- Metamorphic: source, relations, follow-ups and evaluation results save/restore.
+- Shared header now provides Save Now wherever a tool adapter is integrated.
+- Remaining tools still require their own data-model adapters. Browser validation is pending; no ZIP should be called ready until CI passes.
