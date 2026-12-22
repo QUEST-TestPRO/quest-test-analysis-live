@@ -84,11 +84,11 @@ const { chromium } = require("playwright");
     await page.locator("#analyzeButton").click();
     await page.locator("#quest-suite-global-header button", { hasText: "Save Now" }).click();
     await page.waitForFunction(() => [...document.querySelectorAll("#quest-suite-global-header .qsg-project:not([hidden])")].some(e => e.textContent === "Saved"));
-    check("R2Q design can be explicitly saved to Project B", await page.locator("#requirementsInput").inputValue().includes("view my account balance"));
+    check("R2Q design can be explicitly saved to Project B", (await page.locator("#requirementsInput").inputValue()).includes("view my account balance"));
 
     await page.reload();
     await page.waitForFunction(() => document.querySelector("#quest-suite-global-header .qsg-project:not([hidden])")?.textContent === "Project: Persistence Project B");
-    check("R2Q input and analysis restore after reload", await page.locator("#requirementsInput").inputValue().includes("view my account balance") && await page.locator("#results").isVisible());
+    check("R2Q input and analysis restore after reload", (await page.locator("#requirementsInput").inputValue()).includes("view my account balance") && await page.locator("#results").isVisible());
 
     await activateProject("Persistence Project A");
     await page.goto(r2q);
