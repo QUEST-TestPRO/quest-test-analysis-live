@@ -1,0 +1,12 @@
+{
+  "name": "quest-test-analysis",
+  "private": true,
+  "version": "7.3.54",
+  "description": "QUEST - TestPRO Test Analysis Suite",
+  "scripts": {
+    "test:storage": "node --test tests/storage/*.test.cjs"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "^6.0.0"
+  }
+}
