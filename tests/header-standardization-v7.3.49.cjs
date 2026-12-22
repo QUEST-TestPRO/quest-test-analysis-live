@@ -12,13 +12,14 @@ const assert = require('node:assert/strict');
   try {
     await page.goto('http://127.0.0.1:4173/requirements-intelligence.html');
     await page.waitForSelector('#quest-r2q-sticky-toolbar');
-    check('R2Q masthead scrolls normally', await page.locator('body > header').evaluate(e => getComputedStyle(e).position === 'static'));
+    const masthead = page.locator('#quest-r2q-masthead');
+    check('R2Q masthead scrolls normally', await masthead.evaluate(e => getComputedStyle(e).position === 'static'));
     check('R2Q compact toolbar is sticky', await page.locator('#quest-r2q-sticky-toolbar').evaluate(e => getComputedStyle(e).position === 'sticky'));
     await page.evaluate(() => window.scrollTo(0, 700));
     await page.waitForTimeout(150);
     const r2qScroll = await page.evaluate(() => ({
       toolbarTop: document.querySelector('#quest-r2q-sticky-toolbar').getBoundingClientRect().top,
-      mastheadBottom: document.querySelector('body > header').getBoundingClientRect().bottom
+      mastheadBottom: document.querySelector('#quest-r2q-masthead').getBoundingClientRect().bottom
     }));
     check('R2Q toolbar remains pinned after scroll', Math.abs(r2qScroll.toolbarTop) <= 1, JSON.stringify(r2qScroll));
     check('R2Q large masthead has scrolled away', r2qScroll.mastheadBottom <= 1, JSON.stringify(r2qScroll));
@@ -35,7 +36,8 @@ const assert = require('node:assert/strict');
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('http://127.0.0.1:4173/tools/exploratory-testing-workbench.html');
     await page.waitForSelector('#quest-charter-sticky-toolbar');
-    check('Test Charter masthead scrolls normally', await page.locator('body > header.no-print').evaluate(e => getComputedStyle(e).position === 'static'));
+    const charterMasthead = page.locator('body > header.no-print');
+    check('Test Charter masthead scrolls normally', await charterMasthead.evaluate(e => getComputedStyle(e).position === 'static'));
     check('Test Charter compact toolbar is sticky', await page.locator('#quest-charter-sticky-toolbar').evaluate(e => getComputedStyle(e).position === 'sticky'));
     check('Test Charter tabs row is not sticky', await page.locator('.tabs-bar').evaluate(e => getComputedStyle(e).position !== 'sticky' && getComputedStyle(e).position !== 'fixed'));
     await page.evaluate(() => window.scrollTo(0, 700));
