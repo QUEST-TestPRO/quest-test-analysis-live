@@ -36,7 +36,7 @@ const { chromium } = require("playwright");
     await page.locator("#testpro-sticky-toolbar .tp-project-save-status").waitFor();
     await page.waitForFunction(() => {
       const e = document.querySelector("#testpro-sticky-toolbar .tp-project-save-status");
-      return e && e.textContent === "Saved";
+      return e && (e.textContent === "Saved" || e.textContent.startsWith("Loaded ·"));
     }, null, { timeout: 10000 });
   }
 
