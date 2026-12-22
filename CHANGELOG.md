@@ -13,6 +13,13 @@ Significant project changes are recorded here. This is a milestone summary, not 
 - Base Choice project persistence and Project Portfolio browser validation remain pending.
 - This build is not merged or deployed.
 
+## Unreleased — Base Choice persistence hardening
+
+- Added optimistic revision checks to namespaced tool saves and stale-write conflict reporting.
+- Connected Base Choice autosave to the project revision and added a warning for navigation with unsaved changes.
+- Added regression coverage for stale tool-save conflicts and navigation warning wiring.
+- Added Chromium Playwright coverage for Base Choice project A/B isolation, autosave, reload and switching; current run pending.
+
 ## Unreleased — local-first project persistence
 
 - Added the local-first Test Analysis project persistence architecture contract.
