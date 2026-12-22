@@ -196,6 +196,91 @@
       return clone(saved);
     },
 
+    async listDesigns(projectId, toolKey) {
+      if (toolKey) validateToolKey(toolKey);
+      const project = await this.getProject(projectId);
+      if (!project) throw new Error("Project not found.");
+      const designs = project.data && project.data.designs || {};
+      return Object.values(designs).filter(item => !toolKey || item.toolKey === toolKey)
+        .sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt))).map(clone);
+    },
+
+    async getDesign(projectId, designId) {
+      if (typeof designId !== "string" || !designId.trim()) throw new TypeError("Design ID is required.");
+      const project = await this.getProject(projectId);
+      if (!project) throw new Error("Project not found.");
+      const design = project.data && project.data.designs && project.data.designs[designId];
+      return design ? clone(design) : null;
+    },
+
+    async saveDesign(projectId, input, options) {
+      if (!input || typeof input !== "object" || Array.isArray(input)) throw new TypeError("A design object is required.");
+      validateToolKey(input.toolKey);
+      if (typeof input.name !== "string" || !input.name.trim()) throw new TypeError("A design name is required.");
+      if (!input.data || typeof input.data !== "object" || Array.isArray(input.data)) throw new TypeError("Design data must be an object.");
+      const now = new Date().toISOString();
+      let saved;
+      await withStore(PROJECTS, "readwrite", async tx => {
+        const store = tx.objectStore(PROJECTS);
+        const project = await requestResult(store.get(projectId));
+        if (!project) throw new Error("Project not found.");
+        const designs = project.data && project.data.designs || {};
+        const id = input.id || makeId();
+        const existing = designs[id];
+        if (input.id && !existing && options && options.updateOnly) throw new Error("Design not found.");
+        if (existing && existing.toolKey !== input.toolKey) throw new Error("A design cannot be moved between tools.");
+        const expectedRevision = options && Number.isInteger(options.expectedRevision) ? options.expectedRevision : null;
+        if (existing && expectedRevision !== null && existing.revision !== expectedRevision) {
+          const error = new Error("This design changed elsewhere. Reload before saving.");
+          error.code = "QUEST_DESIGN_CONFLICT";
+          throw error;
+        }
+        saved = { id, toolKey: input.toolKey, name: input.name.trim(), data: clone(input.data),
+          createdAt: existing ? existing.createdAt : now, updatedAt: now,
+          revision: existing ? existing.revision + 1 : 1 };
+        const next = clone(project);
+        next.data = next.data || {};
+        next.data.designs = Object.assign({}, designs, { [id]: saved });
+        next.updatedAt = now;
+        next.revision = (project.revision || 0) + 1;
+        await requestResult(store.put(next));
+      });
+      return clone(saved);
+    },
+
+    async renameDesign(projectId, designId, name) {
+      if (typeof name !== "string" || !name.trim()) throw new TypeError("A design name is required.");
+      const existing = await this.getDesign(projectId, designId);
+      if (!existing) throw new Error("Design not found.");
+      return this.saveDesign(projectId, Object.assign({}, existing, { name: name.trim() }), { updateOnly: true, expectedRevision: existing.revision });
+    },
+
+    async duplicateDesign(projectId, designId, name) {
+      const existing = await this.getDesign(projectId, designId);
+      if (!existing) throw new Error("Design not found.");
+      return this.saveDesign(projectId, { toolKey: existing.toolKey, name: (name || (existing.name + " Copy")).trim(), data: existing.data });
+    },
+
+    async deleteDesign(projectId, designId) {
+      let deleted = false;
+      await withStore(PROJECTS, "readwrite", async tx => {
+        const store = tx.objectStore(PROJECTS);
+        const project = await requestResult(store.get(projectId));
+        if (!project) throw new Error("Project not found.");
+        const designs = Object.assign({}, project.data && project.data.designs || {});
+        if (!designs[designId]) return;
+        delete designs[designId];
+        const next = clone(project);
+        next.data = next.data || {};
+        next.data.designs = designs;
+        next.updatedAt = new Date().toISOString();
+        next.revision = (project.revision || 0) + 1;
+        await requestResult(store.put(next));
+        deleted = true;
+      });
+      return deleted;
+    },
+
     async deleteProject(id) {
       if (typeof id !== "string" || !id.trim()) throw new TypeError("Project ID is required.");
       await withStore([PROJECTS, META], "readwrite", async tx => {
