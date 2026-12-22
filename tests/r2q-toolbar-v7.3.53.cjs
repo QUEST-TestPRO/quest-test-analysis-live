@@ -13,7 +13,7 @@ const { chromium } = require('playwright');
 
   check('R2Q master header uses Base Choice white/navy palette',style.background==='rgb(255, 255, 255)'&&style.color==='rgb(23, 54, 93)',JSON.stringify(style));
   check('R2Q header uses Base Choice logo/copy/actions layout',style.logoWidth>150&&style.actionsRight<=style.headerRight&&style.actionCount===3,JSON.stringify(style));
-  check('R2Q version label uses current sequential build',style.versionText.includes('v7.3.54'),JSON.stringify(style));
+  check('R2Q version label uses current sequential build',style.versionText.includes('v7.3.55'),JSON.stringify(style));
   check('R2Q header has Load Sample Story, Clear and Back to Tools actions',await toolbar.getByRole('button',{name:'Load Sample Story'}).count()===1&&await toolbar.getByRole('button',{name:'Clear',exact:true}).count()===1);
   check('Sample and Clear controls are moved into the master header without duplicates',await page.locator('#r2qHeaderActions #sampleButton').count()===1&&await page.locator('#r2qHeaderActions #clearButton').count()===1&&await page.locator('#sampleButton').count()===1&&await page.locator('#clearButton').count()===1);
   await toolbar.getByRole('button',{name:'Load Sample Story'}).click();
