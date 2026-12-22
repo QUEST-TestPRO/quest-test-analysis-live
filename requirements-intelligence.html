@@ -36,23 +36,27 @@ header .header-actions {
 </style>
 
 
-<style id="quest-r2q-base-choice-header-v1">
-.quest-master-header{background:#fff;color:#17365d;border-bottom:1px solid #d9e2eb;padding:14px 22px;display:flex;align-items:center;gap:14px;min-height:unset;box-sizing:border-box;position:sticky;top:0;z-index:1000;box-shadow:0 2px 10px rgba(15,35,60,.06)}
-.quest-master-header>.quest-master-logo{width:210px;max-width:32vw;height:auto;object-fit:contain;flex:0 0 auto;display:block}
-.quest-master-header>.quest-home-logo-link{display:block;flex:0 0 auto;width:210px;max-width:32vw}
-.quest-master-header>.quest-home-logo-link img{display:block;width:100%;height:auto}
-.quest-master-header>.quest-master-copy{border-left:1px solid #d9e2eb;padding-left:15px;min-width:0;flex:1 1 auto}
-.quest-master-header .quest-master-copy h1{font-size:21px;line-height:1.25;margin:0;color:#17365d;font-weight:700}
-.quest-master-header .quest-master-copy p{margin:2px 0 0;color:#64748b;font-size:14px}
-.quest-master-header .quest-master-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-left:auto}
-.quest-master-version{display:inline-flex;align-items:center;padding:7px 10px;border:1px solid #f3b27f;border-radius:999px;background:#fff7ed;color:#9a3412;font:800 11px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;white-space:nowrap}
-.r2q-header-button{border:1px solid #cbd7e6;border-radius:7px;padding:8px 11px;background:#f4f7fb;color:#17365d;font:700 12px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer}
-.r2q-header-button:hover{background:#e8eff8}
-@media(max-width:760px){.quest-master-header{padding:10px 12px;gap:10px;flex-wrap:wrap}.quest-master-header>.quest-master-logo{width:125px;max-width:30vw}.quest-master-header>.quest-home-logo-link{width:125px;max-width:30vw}.quest-master-header>.quest-master-copy{padding-left:10px;flex:1 1 55%}.quest-master-header .quest-master-copy h1{font-size:18px}.quest-master-header .quest-master-copy p{font-size:12px}.quest-master-header .quest-master-actions{width:100%;margin-left:0;justify-content:flex-start}}
+<style id="r2q-page-heading-v2">
+/* R2Q page identity row — deliberately non-sticky; suite navigation owns sticky behavior. */
+.r2q-page-heading{display:grid;grid-template-columns:minmax(150px,210px) minmax(0,1fr) auto;align-items:center;gap:18px;padding:16px 22px;background:#fff;border-bottom:1px solid #d9e2eb;color:#17365d;box-sizing:border-box}
+.r2q-page-heading__brand{display:block;width:100%;max-width:210px}
+.r2q-page-heading__brand img{display:block;width:100%;height:auto;max-height:48px;object-fit:contain}
+.r2q-page-heading__identity{min-width:0;border-left:1px solid #d9e2eb;padding-left:18px}
+.r2q-page-heading__identity h1{margin:0;font-size:21px;line-height:1.25;font-weight:700;color:#17365d}
+.r2q-page-heading__identity p{margin:3px 0 0;font-size:13px;line-height:1.4;color:#64748b}
+.r2q-page-heading__actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.r2q-page-heading__version{font-size:12px;font-weight:700;color:#64748b;white-space:nowrap}
+.r2q-page-heading__back{border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#17365d;padding:9px 13px;font:600 13px system-ui;cursor:pointer}
+.r2q-page-heading__back:hover{background:#f1f5f9}
+@media(max-width:760px){.r2q-page-heading{grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px}.r2q-page-heading__brand{width:128px;max-width:34vw}.r2q-page-heading__identity{grid-column:1/-1;grid-row:2;border-left:0;border-top:1px solid #e2e8f0;padding:10px 0 0}.r2q-page-heading__identity h1{font-size:18px}.r2q-page-heading__identity p{font-size:12px}.r2q-page-heading__actions{grid-column:2;grid-row:1;gap:6px}.r2q-page-heading__version{font-size:10px}.r2q-page-heading__back{padding:8px 10px}}
 </style>
 </head>
 <body>
-<header class="quest-master-header"><a class="quest-home-logo-link" href="index.html" aria-label="Go to QUEST home"><img alt="QUEST — Powered by TestPRO" class="quest-master-logo" src="assets/quest-logo-v1.webp"/></a><div class="quest-master-copy"><h1>R2Q Wizard</h1><p>Requirements-to-Quality-Engineering Intelligence</p></div><div class="quest-master-actions" id="r2qHeaderActions"><span class="quest-master-version">QUEST - TestPRO v7.3.56</span><button class="r2q-header-button" id="backToTools" type="button">← Back to Tools</button></div></header>
+<section class="r2q-page-heading" aria-labelledby="r2qPageTitle">
+  <a class="r2q-page-heading__brand" href="index.html" aria-label="QUEST home"><img src="assets/quest-logo-v1.webp" alt="QUEST — Powered by TestPRO"></a>
+  <div class="r2q-page-heading__identity"><h1 id="r2qPageTitle">R2Q Wizard</h1><p>Requirements-to-Quality-Engineering Intelligence</p></div>
+  <div class="r2q-page-heading__actions"><span class="r2q-page-heading__version">QUEST - TestPRO v7.3.56</span><button class="r2q-page-heading__back" id="backToTools" type="button">← Back to Tools</button></div>
+</section>
 <main>
   <section class="intro"><span class="eyebrow">Intelligence Engine v1.1.0 · Requirements Analysis</span><h2>Understand the requirement before designing the tests.</h2><p>Paste one or more user stories. R2Q will extract explicit story elements, show heuristic candidates separately, flag missing information and suggest test-design techniques with reasons.</p></section>
   <section class="panel" aria-labelledby="inputHeading"><div class="panel-head"><div><h3 id="inputHeading">Requirements Input</h3><p class="hint">Supports ID-prefixed and standard user stories, multiline wording, and bulk input. Original text and story IDs are preserved.</p></div></div>
