@@ -5,6 +5,9 @@ on:
       - design/project-persistence-contract
     paths:
       - "requirements-intelligence.html"
+      - "shared/global-header.js"
+      - "package.json"
+      - "tests/ui/**"
       - "analysis-suite.html"
       - "tools/**"
       - "tests/r2q-toolbar-v7.3.53.cjs"
