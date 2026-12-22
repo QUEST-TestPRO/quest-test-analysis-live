@@ -38,6 +38,7 @@ jobs:
             sleep 1
           done
           node tests/r2q-toolbar-v7.3.53.cjs
+          node tests/project-persistence-browser.cjs
       - name: Run automated regression suite
         run: npm test
       - name: Package offline application
