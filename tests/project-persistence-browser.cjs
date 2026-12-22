@@ -106,7 +106,7 @@ const { chromium } = require("playwright");
     await page.waitForFunction(() => [...document.querySelectorAll("#quest-suite-global-header .qsg-project")].some(e => e.textContent === "Saved"));
     await page.reload();
     await page.waitForFunction(() => document.querySelector("#quest-suite-global-header .qsg-project")?.textContent === "Project: Persistence Project A");
-    check("Pairwise factors save and restore inside the active project", await page.locator("#factorsGrid").innerText().then(t => t.includes("Pairwise Project Factor")));
+    check("Pairwise factors save and restore inside the active project", await page.locator("#factorsGrid input[data-f-name]").evaluateAll(xs => xs.some(x => x.value === "Pairwise Project Factor")));
 
     const stateTransition = "http://127.0.0.1:4173/tools/state-transition.html";
     await page.goto(stateTransition);
