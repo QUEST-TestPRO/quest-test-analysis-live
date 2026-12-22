@@ -9,7 +9,9 @@ _Last updated: 2026-12-22_
 - **Development branch:** `design/project-persistence-contract`
 - **Pull request:** [#17 — Add local-first Test Analysis project repository](https://github.com/QUEST-TestPRO/quest-test-analysis-live/pull/17)
 - **PR state at last verification:** Open, draft, not merged, mergeable.
-- **Head commit at last verification:** `e832d4b91617b03687b73802f32d5f0b62b259fc`
+- **Base Choice integration commit:** `e832d4b91617b03687b73802f32d5f0b62b259fc`
+- **Documentation commits:** README `e29b6b9b9366b78cb04126f0548fad95a241e37f`; status `655e3c442c73b066312140cdfb9430921c6c2d94`; handoff `f80e2927130ac2b728c85bc2d64a7ddd6d0744a6`; changelog `4908737f1d1c7337d16d109a96ded0d954bab435`.
+- **Current branch head after documentation commits:** `4908737f1d1c7337d16d109a96ded0d954bab435` (re-verify before next change).
 - **Development scope:** Project persistence stream labelled v7.3.55; this is not a production release.
 
 ## Objective
