@@ -7,7 +7,7 @@
 <link href="../assets/favicon-64.png" rel="icon" sizes="64x64" type="image/png"/>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>QUEST - TestPRO v7.3.54 | Base Choice Coverage Test Suite Generator</title>
+<title>QUEST - TestPRO v7.3.55 | Base Choice Coverage Test Suite Generator</title>
 <style>
     :root {
       --tp-navy-950: #07111f;
@@ -930,7 +930,7 @@
  const label=document.createElement('div');label.className='tp-toolbar-title';label.textContent=title;
  const actions=document.createElement('div');actions.className='tp-toolbar-actions';
  bar.append(label,actions);
- const versionTag=document.createElement('span');versionTag.className='tp-version-tag';versionTag.textContent='QUEST - TestPRO v7.3.54';actions.appendChild(versionTag);
+ const versionTag=document.createElement('span');versionTag.className='tp-version-tag';versionTag.textContent='QUEST - TestPRO v7.3.55';actions.appendChild(versionTag);
  if(header){header.insertAdjacentElement('afterend',bar);header.style.position='static';header.style.top='auto';header.style.zIndex='auto';header.style.background=header.style.background||'#fff';}
  else document.body.insertBefore(bar,document.body.firstChild);
  /* The parent QUEST suite header remains fixed above the iframe. Keep this tool action strip sticky at the iframe top, directly beneath it; do not reserve a second header-height offset. */
@@ -978,4 +978,5 @@
 })();
 </script>
 <script id="quest-back-to-top-v1-4">(()=>{if(document.getElementById('questBackToTop'))return;const b=document.createElement('button');b.id='questBackToTop';b.className='quest-back-to-top';b.type='button';b.textContent='↑ Back to top';b.setAttribute('aria-label','Back to top');b.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));document.body.appendChild(b);const update=()=>{b.style.display=(window.scrollY>420?'block':'none')};window.addEventListener('scroll',update,{passive:true});update();})();</script>
+<script src="../shared/global-header.js"></script>
 </html>
