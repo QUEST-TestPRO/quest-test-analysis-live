@@ -174,14 +174,20 @@
       return tools[toolKey] === undefined ? null : clone(tools[toolKey]);
     },
 
-    async saveToolData(projectId, toolKey, data) {
+    async saveToolData(projectId, toolKey, data, options) {
       validateToolKey(toolKey);
       if (!data || typeof data !== "object" || Array.isArray(data)) throw new TypeError("Tool data must be an object.");
+      const expectedRevision = options && Number.isInteger(options.expectedRevision) ? options.expectedRevision : null;
       let saved;
       await withStore(PROJECTS, "readwrite", async tx => {
         const store = tx.objectStore(PROJECTS);
         const project = await requestResult(store.get(projectId));
         if (!project) throw new Error("Project not found.");
+        if (expectedRevision !== null && (project.revision || 0) !== expectedRevision) {
+          const error = new Error("This project was changed in another tab. Reload the latest version before saving.");
+          error.code = "QUEST_PROJECT_CONFLICT";
+          throw error;
+        }
         saved = mergeToolData(project, toolKey, data);
         saved.updatedAt = new Date().toISOString();
         saved.revision = (project.revision || 0) + 1;
