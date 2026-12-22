@@ -45,9 +45,17 @@ Introduce project-level local persistence in Test Analysis using a central Index
 - Added regression checks for neutral startup and continued preset availability.
 - Latest startup-change CI result is not yet verified.
 
+## Latest verified validation — 2026-12-22
+
+- PR head: `48e6c5bbf73d601749d5f6c69c000eef825c9d69`; PR #17 is open/draft, not merged/deployed.
+- Project Storage Tests run `51082654968` passed 27 tests: 18 storage/portfolio/Base Choice tests and 9 Metamorphic tests.
+- Offline evaluation ZIP artifact from run `51082654966`: `QUEST-TestPRO-v7.3.53`, 458,927 bytes. Download URL: https://github.com/QUEST-TestPRO/quest-test-analysis-live/actions/runs/51082654966/artifacts/17556402740
+- Browser run `51082654966` passed R2Q toolbar/header checks only. It does not establish browser validation of Metamorphic evaluator or Base Choice persistence.
+- ZIP is a PR-merge-checkout evaluation package, not a production v7.3.53 release.
+
 ## Pending validation
 
-- Verify CI for the startup-state regression tests.\n- Browser-validate array scaling and the blank-startup / optional-preset behaviour; browser behaviour remains unverified.\n- Browser-validate array scaling with source output [40,80,120] and follow-up output [80,160,240]; expect PASS and useful mismatch details.
+- Browser-test array scaling with source output [40,80,120] and follow-up output [80,160,240]; expect PASS and useful mismatch details.\n- Browser-test neutral startup and optional Average Calculator preset.
 - Browser-test Base Choice project load, edits, autosave, reload and project switching.
 - Verify project A/B data isolation.
 - Verify save failure and conflict behaviour.
@@ -60,7 +68,7 @@ Introduce project-level local persistence in Test Analysis using a central Index
 - No merge or deployment.
 - No production release of the persistence feature.
 - No complete browser validation.
-- No verified offline ZIP deliverable.
+- Offline evaluation ZIP artifact is available from GitHub Actions run 51082654966; no local sandbox copy has been created.
 - Other tools are not yet integrated.
 - Test Charter LocalStorage migration is a separate future step; preserve legacy data.
 - Do not introduce cloud sync, authentication, or merge with Test Management.
