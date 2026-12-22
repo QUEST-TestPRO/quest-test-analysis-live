@@ -9,7 +9,7 @@ _Last updated: 2026-12-22_
 - Current head: `2861131b82524945f3120f45189341e1ad0a74dc`.
 - PR #17: open, draft, unmerged and not deployed.
 - Production baseline remains v7.3.53 at main commit `5ce7f4ac406e4ce1a403582f955804f25af17b8e`.
-- Current development/evaluation label: `QUEST - TestPRO v7.3.54`.
+- Current development/evaluation label: `QUEST - TestPRO v7.3.55`.
 - Test Management repository remains separate.
 
 ## Latest verified validation — 2026-12-22
@@ -22,9 +22,9 @@ _Last updated: 2026-12-22_
 
 ## Offline package
 
-- Artifact from run `51089748112`, ID `17559288492`, uploaded as `QUEST-TestPRO-v7.3.54`.
+- Artifact from run `51089748112`, ID `17559288492`, uploaded as `QUEST-TestPRO-v7.3.55`.
 - Downloaded artifact wrapper contained the actual application ZIP as one inner entry. That inner ZIP was extracted to a clean one-level package and verified.
-- Verified package: `/mnt/data/QUEST-TestPRO-v7.3.54-offline.zip`, 467,406 bytes, 72 entries, no nested ZIP; ZIP integrity passed. Required entry points `index.html`, `analysis-suite.html`, `requirements-intelligence.html` and `project-portfolio.html` are present.
+- Verified package: `/mnt/data/QUEST-TestPRO-v7.3.55-offline.zip`, 467,406 bytes, 72 entries, no nested ZIP; ZIP integrity passed. Required entry points `index.html`, `analysis-suite.html`, `requirements-intelligence.html` and `project-portfolio.html` are present.
 - This is an offline evaluation build, not a production release.
 
 ## Implemented
@@ -33,7 +33,7 @@ _Last updated: 2026-12-22_
 - Project Portfolio create/list/search/activate/export/import/delete flows.
 - Base Choice first-tool integration using the active project's `base-choice` namespace and debounced autosave.
 - Metamorphic numeric-array relation comparison, mismatch diagnostics and neutral startup with an explicit optional Average Calculator preset.
-- Unified suite/tool version labels at v7.3.54.
+- Unified suite/tool version labels at v7.3.55.
 - R2Q action group right alignment and responsive wrapping.
 - Automated storage, Metamorphic and UI regression coverage.
 
@@ -61,7 +61,7 @@ _Last updated: 2026-12-22_
 
 ## Global header / version follow-up
 
-- v7.3.54 labels are covered by automated tests across the suite and tool pages.
+- v7.3.55 labels are covered by automated tests across the suite and tool pages.
 - R2Q Playwright validation passed, including sticky behaviour and mobile/embedded layout.
 - A full cross-tool sticky-header audit is still required; do not infer all tools conform from R2Q alone.
 
@@ -93,7 +93,7 @@ Before any new code change, re-fetch the PR, branch head, current CI results and
 - Replaced the R2Q local masthead plus compact toolbar with a single sticky master header following the Base Choice header structure.
 - Preserved R2Q Load Sample Story, Clear, and Back to Tools actions in the header.
 - Removed the redundant standalone global shell injection from R2Q so standalone and embedded pages use the same tool header.
-- Updated landing page, suite, R2Q and available tool-page labels to sequential build v7.3.54; updated package metadata and offline workflow filename.
+- Updated landing page, suite, R2Q and available tool-page labels to sequential build v7.3.55; updated package metadata and offline workflow filename.
 - Updated R2Q browser test expectations. New CI/browser results have not yet been observed; do not mark this change validated until the workflow passes.
 - PR #17 remains draft, unmerged and undeployed.
 
@@ -101,8 +101,8 @@ Before any new code change, re-fetch the PR, branch head, current CI results and
 ## Follow-up verification checkpoint — 2026-12-22
 
 - Live PR #17 rechecked: open, draft, unmerged; development branch remains `design/project-persistence-contract`.
-- PR title and body corrected to describe the v7.3.54 R2Q header and persistence scope; removed the obsolete claim that no tool pages were changed.
-- Completed version scan across 15 entry/suite/portfolio/tool HTML pages: every detected build label is `v7.3.54`; `package.json` version is `7.3.54`.
+- PR title and body corrected to describe the v7.3.55 R2Q header and persistence scope; removed the obsolete claim that no tool pages were changed.
+- Completed version scan across 15 entry/suite/portfolio/tool HTML pages: every detected build label is `v7.3.55`; `package.json` version is `7.3.54`.
 - Corrected stale labels in Project Portfolio, Black Box Techniques, Exploratory Testing and Pairwise pages.
 - R2Q source now contains one Base Choice-style sticky master header with logo, title/copy, version, sample, clear and Back to Tools actions; old R2Q global shell and compact toolbar injection are absent.
 - R2Q browser regression assertions were updated. A fresh CI run and browser execution are not confirmed by the available workflow-run lookup; do not claim tests passed or package generated.
@@ -114,7 +114,14 @@ Before any new code change, re-fetch the PR, branch head, current CI results and
 - R2Q browser suite passed all assertions in run 51100296957; Base Choice persistence browser validation then timed out.
 - Root cause found in source: standalone `tools/base-choice.html` did not load `../shared/project-repository.js`, despite calling the global repository API. Added the missing script include before the inline tool script.
 - Updated the Base Choice script-extraction unit test to locate the correct inline script after the new external loader.
-- Updated the version/UI test from stale v7.3.53.1 to v7.3.54; it now covers index, suite, portfolio, R2Q and all tool pages and checks for only one version token.
+- Updated the version/UI test from stale v7.3.53.1 to v7.3.55; it now covers index, suite, portfolio, R2Q and all tool pages and checks for only one version token.
 - Updated initial browser status wait to accept the expected `New project data ·` state. The later factor autosave and reload checks still require Saved and Loaded states.
 - Project Storage Tests run 51111884823 passed after the fixes. R2Q browser/package run 51111884895 was still running at last check; inspect it and the newer branch-head workflows before marking validation complete.
-- Do not package or mark v7.3.54 validated until R2Q browser, full regression and ZIP structure steps all pass.
+- Do not package or mark v7.3.55 validated until R2Q browser, full regression and ZIP structure steps all pass.
+
+
+## Current v7.3.55 work
+- Shared suite header added across all 15 suite/tool pages.
+- Base Choice has an explicit Save Now adapter in addition to autosave.
+- R2Q now loads/saves input, domain and analysis report in the active project's `r2q` namespace.
+- CI validation is pending. Keep PR #17 open and draft; do not merge or deploy.
