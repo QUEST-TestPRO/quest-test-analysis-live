@@ -37,9 +37,17 @@ Introduce project-level local persistence in Test Analysis using a central Index
 - GitHub Actions run `51081959622` passed: 18 existing tests and 7 new Metamorphic evaluator tests (25 total), against code commit `7b6a05d9b04f31254bbc6042916249c67e86ee25`.
 - Startup currently loads an Average Calculator teaching preset. Its mean behaviour is example data, not an inherent default of metamorphic testing. Review whether startup should be blank or the preset should be more clearly labelled.
 
+## Neutral Metamorphic Testing startup
+
+- Removed the automatic Average Calculator teaching setup from first launch.
+- First launch now starts with blank source and relation fields, without assuming the function computes a mean.
+- Average Calculator remains available through the explicit "Average Calculator Preset" button.
+- Added regression checks for neutral startup and continued preset availability.
+- Latest startup-change CI result is not yet verified.
+
 ## Pending validation
 
-- Browser-validate the updated Metamorphic Testing evaluator; automated tests are green but browser behaviour remains unverified.\n- Browser-validate array scaling with source output [40,80,120] and follow-up output [80,160,240]; expect PASS and useful mismatch details.
+- Verify CI for the startup-state regression tests.\n- Browser-validate array scaling and the blank-startup / optional-preset behaviour; browser behaviour remains unverified.\n- Browser-validate array scaling with source output [40,80,120] and follow-up output [80,160,240]; expect PASS and useful mismatch details.
 - Browser-test Base Choice project load, edits, autosave, reload and project switching.
 - Verify project A/B data isolation.
 - Verify save failure and conflict behaviour.
