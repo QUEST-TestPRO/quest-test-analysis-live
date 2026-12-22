@@ -156,3 +156,11 @@ Only record facts verified against GitHub, CI logs, package contents or actual b
 - Current branch head after these fixes: `caf8562e32c192b6102ab7e46dae1c66f7624f05`. A new CI/browser run for this exact head has not been returned by GitHub Actions lookup. Do not mark the fixes validated until a fresh Stage 1 run passes.
 - Remaining browser validation: repeat Base Choice multiple named saves, Save As, Open, Rename, Duplicate, Delete, reload persistence, Project A/B isolation; continue into R2Q named-design save/reload; then verify Base Choice at mobile/tablet sizes. Project Portfolio browser create/activate/search/export/import/delete and full cross-tool header audit also remain required before Stage 1 can be closed.
 - No merge, deployment or release. Test Management remains separate; preserve legacy Test Charter data.
+
+
+## Additional Stage 1 browser coverage — 2026-12-23
+
+- Extended `tests/project-persistence-browser.cjs` beyond Base Choice/R2Q named-design checks to exercise Project Portfolio .quest export, import-as-new-ID, search, empty-state handling, confirmed deletion and active-project cleanup.
+- Added a cross-tool shared-header smoke audit across the suite, portfolio, R2Q and all tool pages at 390px and 768px. It checks sticky positioning, header-contained overflow and page-level horizontal overflow.
+- Added a UI regression asserting dynamically generated Saved Designs Open/Rename/Duplicate/Delete buttons explicitly use `type=button`.
+- These are newly added tests, not yet executed in CI. Latest available workflow lookup for the current branch head did not return a new run. Stage 1 remains open pending a fresh run.
