@@ -2,70 +2,79 @@
 
 _Last updated: 2026-12-22_
 
-## Previous action
-
-Started the Metamorphic Testing evaluator correction requested during user validation. The source tool was inspected and confirmed to load an Average Calculator teaching preset on startup; that preset's arithmetic-mean precondition is example data, not a universal Metamorphic Testing default.
-
-
-Integrated the Base Choice tool with the central Test Analysis project repository on branch `design/project-persistence-contract`.
-
-The integration persists Base Choice factors, choices, base selections and rules in the active project's `base-choice` namespace. It adds debounced autosave and a save-status indicator in the compact toolbar. Existing standalone exports and the no-active-project preset behaviour are intended to remain available.
-
-## Latest verified session — 2026-12-22
-
-- Latest PR head: `48e6c5bbf73d601749d5f6c69c000eef825c9d69`.
-- PR #17 remains open, draft, unmerged and mergeable.
-- Project Storage Tests run `51082654968` passed: 18 storage/portfolio/Base Choice tests plus 9 Metamorphic tests (27 total), including 2 neutral-startup checks.
-- Offline evaluation ZIP artifact created by workflow run `51082654966`: artifact `QUEST-TestPRO-v7.3.53`, 458,927 bytes. Download: https://github.com/QUEST-TestPRO/quest-test-analysis-live/actions/runs/51082654966/artifacts/17556402740
-- Browser workflow run `51082654966` completed successfully, but its browser checks covered R2Q toolbar/header alignment only. It did not browser-test Metamorphic Testing or Base Choice project persistence.
-- Do not treat the ZIP's v7.3.53 artifact label as a new production release; it packages the PR merge checkout and is for offline evaluation only.
-
-## Result and evidence
-
-- Base Choice integration commit: `e832d4b91617b03687b73802f32d5f0b62b259fc`.
-- Handoff documentation was added in four commits; verify the live PR head before the next code change.
-- PR #17 remains open and draft; it has not been merged or deployed.
-- The PR was reported mergeable at the last metadata check.
-- Automated tests were added for repository behaviour, portfolio wiring and Base Choice integration.
-- Latest CI verified: run 51082654968 passed 27 tests (18 storage/portfolio/Base Choice + 9 Metamorphic).
-- Browser validation completed only for the legacy R2Q toolbar/header checks; Metamorphic evaluator and Base Choice project persistence still need browser testing.
-- Verified GitHub Actions offline evaluation ZIP artifact exists (run 51082654966; see download URL above).
-
-## Metamorphic Testing task list
-
-- [x] Confirm why array-valued observed outputs were marked Inconclusive: numeric relation evaluation accepted scalar numbers only.
-- [x] Implement element-wise numeric array comparisons for equality, scaling, offset and ordering relations.
-- [x] Add array length and shape validation, numeric tolerance per element, and mismatch diagnostics.
-- [x] Add regression tests for array scaling pass/fail, length mismatch, scalar compatibility, tolerance, equality/offset and invalid array values.
-- [x] GitHub Actions passed for the code commit `7b6a05d9b04f31254bbc6042916249c67e86ee25`: 18 storage/portfolio/Base Choice tests and 7 Metamorphic evaluator tests (25 total).
-- [x] Changed first launch to a neutral blank work item; Average Calculator remains available through its explicit preset button and is labelled as a worked example.\n- [ ] Confirm the latest CI run includes the startup-state regression test and passes.
-- [ ] Validate the updated evaluator in a browser with the user's exact scaling example.
-
-## Immediate next action
-
-1. Re-fetch PR #17 metadata and confirm its current head SHA.
-2. Inspect GitHub Actions for that exact SHA and record completed workflow outcomes.
-3. Run or establish browser validation for Base Choice:
-   - Create projects A and B.
-   - Set A active; edit factors, choices and rules.
-   - Wait for the save confirmation, reload, and verify restored state.
-   - Switch to B and verify A's data does not appear.
-   - Return to A and verify its data remains intact.
-   - Exercise save failure/conflict and navigation while a save is pending.
-4. Fix only defects demonstrated by evidence, add regression coverage, and repeat relevant checks.
-5. Do not integrate another tool until Base Choice validation is satisfactory.
-
-## Session constraints
+## Current state
 
 - Repository: `QUEST-TestPRO/quest-test-analysis-live`.
 - Development branch: `design/project-persistence-contract`.
-- Production baseline: v7.3.53, main commit `5ce7f4ac406e4ce1a403582f955804f25af17b8e`.
-- Test Management remains separate.
+- Current head: `f7a8f2cb2a22bb796d5f6c69c000eef825c9d69`.
+- PR #17: open, draft, unmerged and not deployed.
+- Production baseline remains v7.3.53 at main commit `5ce7f4ac406e4ce1a403582f955804f25af17b8e`.
+- Current development/evaluation label: `QUEST - TestPRO v7.3.53.1`.
+- Test Management repository remains separate.
+
+## Latest verified validation — 2026-12-22
+
+- Project Storage Tests run `51089790228` passed.
+- Browser/package workflow run `51089748112` passed.
+- Automated regression results: 18 storage/portfolio/Base Choice + 9 Metamorphic + 2 UI/version tests = **29 passed, 0 failed**.
+- Playwright R2Q checks passed: local masthead and compact toolbar colours, right-aligned actions, orange version pill, Load Sample Story and Clear, sticky global header and compact toolbar, 390px mobile layout without horizontal overflow, and embedded R2Q toolbar behaviour.
+- Important boundary: Playwright currently validates R2Q header/toolbar behaviour, not Base Choice project persistence or Project Portfolio workflows.
+
+## Offline package
+
+- Artifact from run `51089748112`, ID `17559288492`, uploaded as `QUEST-TestPRO-v7.3.53.1`.
+- Downloaded artifact wrapper contained the actual application ZIP as one inner entry. That inner ZIP was extracted to a clean one-level package and verified.
+- Verified package: `/mnt/data/QUEST-TestPRO-v7.3.53.1-offline.zip`, 467,406 bytes, 72 entries, no nested ZIP; ZIP integrity passed. Required entry points `index.html`, `analysis-suite.html`, `requirements-intelligence.html` and `project-portfolio.html` are present.
+- This is an offline evaluation build, not a production release.
+
+## Implemented
+
+- IndexedDB central repository and project persistence contract.
+- Project Portfolio create/list/search/activate/export/import/delete flows.
+- Base Choice first-tool integration using the active project's `base-choice` namespace and debounced autosave.
+- Metamorphic numeric-array relation comparison, mismatch diagnostics and neutral startup with an explicit optional Average Calculator preset.
+- Unified suite/tool version labels at v7.3.53.1.
+- R2Q action group right alignment and responsive wrapping.
+- Automated storage, Metamorphic and UI regression coverage.
+
+## Immediate next action
+
+1. Validate Base Choice persistence in a real browser:
+   - Create projects A and B.
+   - Activate A and edit factors, choices, base selections and rules.
+   - Wait for save confirmation, reload and verify the data is restored.
+   - Activate B and verify A's data does not appear.
+   - Return to A and verify its data remains.
+   - Exercise save error/conflict and navigation while a save is pending.
+2. Validate Project Portfolio workflows in the browser.
+3. Fix only evidence-backed defects, add regression tests, and rerun checks.
+4. Do not integrate another tool until Base Choice validation is satisfactory.
+
+## Metamorphic Testing task list
+
+- [x] Element-wise numeric array comparisons for supported relations.
+- [x] Array length/shape checks, per-element tolerance and mismatch diagnostics.
+- [x] Regression coverage for array pass/fail, length mismatch, scalar compatibility, tolerance and invalid shapes.
+- [x] Neutral blank startup; Average Calculator remains an explicit optional teaching preset.
+- [x] Latest CI confirms 9 Metamorphic tests pass.
+- [ ] Validate the exact user example in a browser: source output [40,80,120], follow-up output [80,160,240], expected scaling factor 2.
+
+## Global header / version follow-up
+
+- v7.3.53.1 labels are covered by automated tests across the suite and tool pages.
+- R2Q Playwright validation passed, including sticky behaviour and mobile/embedded layout.
+- A full cross-tool sticky-header audit is still required; do not infer all tools conform from R2Q alone.
+
+## Constraints
+
 - Do not merge or deploy without explicit user approval.
-- Do not claim browser tests, CI, merge, deployment or ZIP creation without verifiable evidence.
-- Do not ask the user to edit files manually.
+- Do not merge Test Analysis with Test Management.
+- No cloud sync or authentication in this phase.
+- Preserve Test Charter LocalStorage until a migration is verified.
+- Do not claim browser validation of Base Choice or Project Portfolio until it has actually been run.
+- Do not ask the user to edit code/files manually.
 - Keep work incremental and report completed, pending validation and next steps separately.
 
 ## Start-of-session verification
 
-Before making code changes, read `README.md`, `PROJECT_STATUS.md` and this file. Then verify the live GitHub branch, commit, PR and CI state. If repository state differs from this handoff, trust the verified repository state and update these records.
+Before any new code change, re-fetch the PR, branch head, current CI results and relevant source. Trust live GitHub evidence over stale handoff details and update this file and `PROJECT_STATUS.md` after meaningful progress.
