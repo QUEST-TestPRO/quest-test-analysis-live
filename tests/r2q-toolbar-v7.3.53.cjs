@@ -25,7 +25,7 @@ const { chromium } = require('playwright');
   await page.evaluate(()=>window.scrollTo(0,700));await page.waitForTimeout(150);
   const scrolled=await toolbar.evaluate(e=>({top:e.getBoundingClientRect().top,position:getComputedStyle(e).position}));
   check('R2Q Base Choice master header is sticky',header.position==='sticky');
-  check('R2Q Base Choice header remains sticky at viewport top',scrolled.position==='sticky'&&Math.abs(scrolled.top)<=1,JSON.stringify({header,scrolled}));
+  const suiteHeaderHeight=await page.locator('#quest-suite-global-header').evaluate(e=>e.getBoundingClientRect().height);\n  check('R2Q tool header remains sticky below the shared suite header',scrolled.position==='sticky'&&Math.abs(scrolled.top-suiteHeaderHeight)<=1,JSON.stringify({header,scrolled,suiteHeaderHeight}));
   await page.setViewportSize({width:390,height:844});
   await page.reload();await page.waitForSelector('body>header.quest-master-header');
   const mobile=await toolbar.evaluate(e=>({width:e.getBoundingClientRect().width,scrollWidth:e.scrollWidth,viewport:innerWidth}));
