@@ -107,3 +107,14 @@ Before any new code change, re-fetch the PR, branch head, current CI results and
 - R2Q source now contains one Base Choice-style sticky master header with logo, title/copy, version, sample, clear and Back to Tools actions; old R2Q global shell and compact toolbar injection are absent.
 - R2Q browser regression assertions were updated. A fresh CI run and browser execution are not confirmed by the available workflow-run lookup; do not claim tests passed or package generated.
 - No merge, deployment or new ZIP has been performed.
+
+
+## CI diagnosis and Base Choice loader fix — 2026-12-22
+
+- R2Q browser suite passed all assertions in run 51100296957; Base Choice persistence browser validation then timed out.
+- Root cause found in source: standalone `tools/base-choice.html` did not load `../shared/project-repository.js`, despite calling the global repository API. Added the missing script include before the inline tool script.
+- Updated the Base Choice script-extraction unit test to locate the correct inline script after the new external loader.
+- Updated the version/UI test from stale v7.3.53.1 to v7.3.54; it now covers index, suite, portfolio, R2Q and all tool pages and checks for only one version token.
+- Updated initial browser status wait to accept the expected `New project data ·` state. The later factor autosave and reload checks still require Saved and Loaded states.
+- Project Storage Tests run 51111884823 passed after the fixes. R2Q browser/package run 51111884895 was still running at last check; inspect it and the newer branch-head workflows before marking validation complete.
+- Do not package or mark v7.3.54 validated until R2Q browser, full regression and ZIP structure steps all pass.
