@@ -46,9 +46,9 @@ const { chromium } = require("playwright");
   try {
     await createProject("Persistence Project A", "PERSIST-A");
     await openBaseChoiceAndWaitForSave();
-    check("Base Choice displays the shared suite header and active project", await page.locator("#quest-suite-global-header").count() === 1 && await page.locator("#quest-suite-global-header .qsg-project").innerText() === "Project: Persistence Project A");
+    check("Base Choice displays the shared suite header and active project", await page.locator("#quest-suite-global-header").count() === 1 && await page.locator("#quest-suite-global-header .qsg-project:not([hidden])").innerText() === "Project: Persistence Project A");
     await page.locator("#quest-suite-global-header button", { hasText: "Save Now" }).click();
-    await page.waitForFunction(() => [...document.querySelectorAll("#quest-suite-global-header .qsg-project")].some(e => e.textContent === "Saved"));
+    await page.waitForFunction(() => [...document.querySelectorAll("#quest-suite-global-header .qsg-project:not([hidden])")].some(e => e.textContent === "Saved"));
     check("Base Choice exposes an explicit Save Now action", await page.locator("#quest-suite-global-header button", { hasText: "Save Now" }).count() === 1);
 
     await page.locator("#newFactorNameInput").fill("A Only Factor");
@@ -79,54 +79,54 @@ const { chromium } = require("playwright");
     check("Switching to Project B keeps Project A data isolated", !(await page.locator('input[data-factor-name]').evaluateAll(xs => xs.some(x => x.value === "A Only Factor"))));
 
     await page.goto(r2q);
-    await page.locator("#quest-suite-global-header .qsg-project").waitFor();
-    await page.waitForFunction(() => document.querySelector("#quest-suite-global-header .qsg-project")?.textContent === "Project: Persistence Project B");
+    await page.locator("#quest-suite-global-header .qsg-project:not([hidden])").waitFor();
+    await page.waitForFunction(() => document.querySelector("#quest-suite-global-header .qsg-project:not([hidden])")?.textContent === "Project: Persistence Project B");
     await page.locator("#requirementsInput").fill("As a customer, I want to view my account balance so that I can monitor my funds.");
     await page.locator("#analyzeButton").click();
     await page.locator("#quest-suite-global-header button", { hasText: "Save Now" }).click();
-    await page.waitForFunction(() => [...document.querySelectorAll("#quest-suite-global-header .qsg-project")].some(e => e.textContent === "Saved"));
+    await page.waitForFunction(() => [...document.querySelectorAll("#quest-suite-global-header .qsg-project:not([hidden])")].some(e => e.textContent === "Saved"));
     check("R2Q design can be explicitly saved to Project B", await page.locator("#requirementsInput").inputValue().includes("view my account balance"));
 
     await page.reload();
-    await page.waitForFunction(() => document.querySelector("#quest-suite-global-header .qsg-project")?.textContent === "Project: Persistence Project B");
+    await page.waitForFunction(() => document.querySelector("#quest-suite-global-header .qsg-project:not([hidden])")?.textContent === "Project: Persistence Project B");
     check("R2Q input and analysis restore after reload", await page.locator("#requirementsInput").inputValue().includes("view my account balance") && await page.locator("#results").isVisible());
 
     await activateProject("Persistence Project A");
     await page.goto(r2q);
-    await page.locator("#quest-suite-global-header .qsg-project").waitFor();
-    await page.waitForFunction(() => document.querySelector("#quest-suite-global-header .qsg-project")?.textContent === "Project: Persistence Project A");
+    await page.locator("#quest-suite-global-header .qsg-project:not([hidden])").waitFor();
+    await page.waitForFunction(() => document.querySelector("#quest-suite-global-header .qsg-project:not([hidden])")?.textContent === "Project: Persistence Project A");
     check("R2Q data remains isolated between projects", await page.locator("#requirementsInput").inputValue() === "");
 
     const pairwise = "http://127.0.0.1:4173/tools/pairwise-all-pairs.html";
     await page.goto(pairwise);
-    await page.waitForFunction(() => document.querySelector("#quest-suite-global-header .qsg-project")?.textContent === "Project: Persistence Project A");
+    await page.waitForFunction(() => document.querySelector("#quest-suite-global-header .qsg-project:not([hidden])")?.textContent === "Project: Persistence Project A");
     await page.locator("#newFactorInput").fill("Pairwise Project Factor");
     await page.locator("#btnAddFactor").click();
     await page.locator("#quest-suite-global-header button", { hasText: "Save Now" }).click();
-    await page.waitForFunction(() => [...document.querySelectorAll("#quest-suite-global-header .qsg-project")].some(e => e.textContent === "Saved"));
+    await page.waitForFunction(() => [...document.querySelectorAll("#quest-suite-global-header .qsg-project:not([hidden])")].some(e => e.textContent === "Saved"));
     await page.reload();
-    await page.waitForFunction(() => document.querySelector("#quest-suite-global-header .qsg-project")?.textContent === "Project: Persistence Project A");
+    await page.waitForFunction(() => document.querySelector("#quest-suite-global-header .qsg-project:not([hidden])")?.textContent === "Project: Persistence Project A");
     check("Pairwise factors save and restore inside the active project", await page.locator("#factorsGrid input[data-f-name]").evaluateAll(xs => xs.some(x => x.value === "Pairwise Project Factor")));
 
     const stateTransition = "http://127.0.0.1:4173/tools/state-transition.html";
     await page.goto(stateTransition);
-    await page.waitForFunction(() => document.querySelector("#quest-suite-global-header .qsg-project")?.textContent === "Project: Persistence Project A");
+    await page.waitForFunction(() => document.querySelector("#quest-suite-global-header .qsg-project:not([hidden])")?.textContent === "Project: Persistence Project A");
     await page.locator("#stateName").fill("Persisted State");
     await page.locator("#addState").click();
     await page.locator("#quest-suite-global-header button", { hasText: "Save Now" }).click();
-    await page.waitForFunction(() => [...document.querySelectorAll("#quest-suite-global-header .qsg-project")].some(e => e.textContent === "Saved"));
+    await page.waitForFunction(() => [...document.querySelectorAll("#quest-suite-global-header .qsg-project:not([hidden])")].some(e => e.textContent === "Saved"));
     await page.reload();
-    await page.waitForFunction(() => document.querySelector("#quest-suite-global-header .qsg-project")?.textContent === "Project: Persistence Project A");
+    await page.waitForFunction(() => document.querySelector("#quest-suite-global-header .qsg-project:not([hidden])")?.textContent === "Project: Persistence Project A");
     check("State Transition model saves and restores states and transitions", await page.locator("#statesList").innerText().then(t => t.includes("Persisted State")));
 
     const metamorphic = "http://127.0.0.1:4173/tools/metamorphic-testing.html";
     await page.goto(metamorphic);
-    await page.waitForFunction(() => document.querySelector("#quest-suite-global-header .qsg-project")?.textContent === "Project: Persistence Project A");
+    await page.waitForFunction(() => document.querySelector("#quest-suite-global-header .qsg-project:not([hidden])")?.textContent === "Project: Persistence Project A");
     await page.locator("#loadAverage").click();
     await page.locator("#quest-suite-global-header button", { hasText: "Save Now" }).click();
-    await page.waitForFunction(() => [...document.querySelectorAll("#quest-suite-global-header .qsg-project")].some(e => e.textContent === "Saved"));
+    await page.waitForFunction(() => [...document.querySelectorAll("#quest-suite-global-header .qsg-project:not([hidden])")].some(e => e.textContent === "Saved"));
     await page.reload();
-    await page.waitForFunction(() => document.querySelector("#quest-suite-global-header .qsg-project")?.textContent === "Project: Persistence Project A");
+    await page.waitForFunction(() => document.querySelector("#quest-suite-global-header .qsg-project:not([hidden])")?.textContent === "Project: Persistence Project A");
     check("Metamorphic work item, relations and source inputs restore from the project", await page.locator("#projectName").inputValue() === "Average calculator" && await page.locator("#relationList").innerText().then(t => t.includes("Permutation invariance")));
   } catch (error) {
     console.error(error);
