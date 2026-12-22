@@ -24,7 +24,7 @@ const assert = require('node:assert/strict');
     }));
     check('R2Q toolbar remains pinned after scroll', Math.abs(r2qScroll.toolbarTop - r2qScroll.shellBottom) <= 1, JSON.stringify(r2qScroll));
     check('R2Q large masthead has scrolled away', r2qScroll.mastheadBottom <= 1, JSON.stringify(r2qScroll));
-    await page.locator('#quest-r2q-sticky-toolbar button').click();
+    await page.locator('#backToTools').click();
     await page.waitForURL('**/analysis-suite.html');
     check('R2Q Back to Tools action works', page.url().endsWith('/analysis-suite.html'));
 
