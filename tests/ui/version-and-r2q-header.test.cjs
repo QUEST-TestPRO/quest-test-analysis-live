@@ -32,7 +32,7 @@ test("all suite and tool pages display only the same tested build", () => {
   }
 });
 
-test("all non-Home pages load the shared suite header", () => { for (const relative of pages.filter(p => p !== "index.html")) { const html = fs.readFileSync(path.join(root, relative), "utf8"); const src = relative.startsWith("tools/") ? "../shared/global-header.js" : "shared/global-header.js"; assert.ok(html.includes(src), relative + " is missing the shared header"); } const script = fs.readFileSync(path.join(root, "shared/global-header.js"), "utf8"); assert.match(script, /quest-suite-global-header/); assert.match(script, /Project: loading/); assert.match(script, /@media\\(max-width:760px\\)/); });
+test("all non-Home pages load the shared suite header", () => { for (const relative of pages.filter(p => p !== "index.html")) { const html = fs.readFileSync(path.join(root, relative), "utf8"); const src = relative.startsWith("tools/") ? "../shared/global-header.js" : "shared/global-header.js"; assert.ok(html.includes(src), relative + " is missing the shared header"); } const script = fs.readFileSync(path.join(root, "shared/global-header.js"), "utf8"); assert.match(script, /quest-suite-global-header/); assert.match(script, /Project: loading/); assert.ok(script.includes("@media(max-width:760px)"), "mobile breakpoint missing"); });
 
 test("standalone HTML export actions are clearly distinguished from project saving", () => { for (const relative of pages) { const html = fs.readFileSync(path.join(root, relative), "utf8"); assert.ok(!html.includes("Save Tool (.html)"), relative + " still uses the ambiguous Save Tool label"); } });
 
