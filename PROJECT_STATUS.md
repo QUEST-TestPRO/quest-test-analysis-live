@@ -164,3 +164,18 @@ Only record facts verified against GitHub, CI logs, package contents or actual b
 - Added a cross-tool shared-header smoke audit across the suite, portfolio, R2Q and all tool pages at 390px and 768px. It checks sticky positioning, header-contained overflow and page-level horizontal overflow.
 - Added a UI regression asserting dynamically generated Saved Designs Open/Rename/Duplicate/Delete buttons explicitly use `type=button`.
 - These are newly added tests, not yet executed in CI. Latest available workflow lookup for the current branch head did not return a new run. Stage 1 remains open pending a fresh run.
+
+
+## Stage 1 acceptance — PASSED — 2026-12-23
+
+- **Validated source commit:** `b9283375d6b82661005fe0643402d80aeea8a27f` on `design/project-persistence-contract`.
+- **Stage 1 workflow:** run `51197066978` (run #263), completed successfully. Browser/persistence exit 0, R2Q header browser exit 0, regression exit 0; final workflow reported “All Stage 1 validation checkpoints passed.” Browser/package log contained 130 PASS lines and zero FAIL lines.
+- **Project Storage Tests:** run `51197067164`, passed; 24 storage/portfolio/Base Choice repository tests, 0 failures.
+- **Score Parser Regression:** run `51197067031`, passed; score classification, existing EP classification, continuous parcel classification with inclusive/exclusive boundaries, BVA and Domain Testing checks all passed.
+- **Stage 1 automated regression suite:** Storage 24/24, Metamorphic 9/9, UI/version 9/9 = **42 passed, 0 failed**.
+- **Base Choice browser:** named Save Design twice, independent design records, Open, Save As, explicit Save Now after Save As, subsequent autosave after design revision changes, Rename, Duplicate, Delete, design reload, project reload and Project A/B isolation all passed.
+- **R2Q browser:** named design creation, explicit save, input/report reload, exact named-design reopen and project isolation passed. Header actions, sample/clear, non-sticky page identity row, sticky shared header and 390px/768px checks passed.
+- **Project Portfolio browser:** create/activate, search and no-results state, .quest export, import as a new project ID, confirmed deletion, source-project retention and active-project cleanup passed.
+- **Cross-tool responsive header audit:** 14 non-Home pages at 390px and 768px. Sticky positioning, header-contained horizontal overflow and page-level horizontal overflow checks all passed.
+- **Evaluation artifact:** GitHub Actions artifact ID `17605497126`, run `51197066978`, uploaded digest `sha256:d3733a30c1580ac525748215d842624c55ca9e6dcf52461b0fa64fe7a3969325`. The downloaded outer artifact ZIP was 474,997 bytes and passed ZIP integrity. Extracted the inner app package to `QUEST-TestPRO-TA-v7.3.56-offline.zip`: 482,827 bytes, 73 entries, ZIP integrity passed, required entry points present, no nested ZIP, SHA-256 `b30fea5c68e3fcfd9b43613278054f475eb88e80e89dd0b2904aee6960143630`.
+- **Important:** Stage 1 is accepted for this validated source commit. PR #17 remains open/draft/unmerged and no production deployment was performed. Do not merge or deploy without Samer's explicit approval.
