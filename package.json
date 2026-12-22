@@ -4,7 +4,9 @@
   "version": "7.3.55",
   "description": "QUEST - TestPRO Test Analysis Suite",
   "scripts": {
-    "test:storage": "node --test tests/storage/*.test.cjs"
+    "test:storage": "node --test tests/storage/*.test.cjs",
+    "test:metamorphic": "node --test tests/metamorphic/*.test.cjs",
+    "test": "npm run test:storage && npm run test:metamorphic"
   },
   "devDependencies": {
     "fake-indexeddb": "^6.0.0"
