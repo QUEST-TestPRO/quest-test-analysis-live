@@ -126,3 +126,10 @@ Only record facts verified against GitHub, CI logs, package contents or actual b
 - Preserved each tool's own header as the second-level tool context.
 - Added explicit Save Now support to Base Choice and project persistence for R2Q.
 - Browser and regression validation is pending; do not treat this build as validated until CI completes.
+
+
+## Additional v7.3.55 project-save adapters
+- Pairwise / All-Pairs now persists its factor/rule state and selected coverage mode in the active project.
+- State Transition now persists model name, initial state, states, transitions and coverage mode.
+- Metamorphic Testing now persists its source test, relations, generated follow-ups and evaluation results.
+- Browser scenarios have been added for these integrations; CI is queued and not yet validated.
