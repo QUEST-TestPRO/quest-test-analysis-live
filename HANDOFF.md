@@ -10,7 +10,8 @@ The integration persists Base Choice factors, choices, base selections and rules
 
 ## Result and evidence
 
-- Latest recorded PR head: `e832d4b91617b03687b73802f32d5f0b62b259fc`.
+- Base Choice integration commit: `e832d4b91617b03687b73802f32d5f0b62b259fc`.
+- Handoff documentation was added in four commits; verify the live PR head before the next code change.
 - PR #17 remains open and draft; it has not been merged or deployed.
 - The PR was reported mergeable at the last metadata check.
 - Automated tests were added for repository behaviour, portfolio wiring and Base Choice integration.
