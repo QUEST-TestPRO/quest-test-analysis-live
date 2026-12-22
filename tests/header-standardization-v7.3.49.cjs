@@ -45,10 +45,11 @@ const assert = require('node:assert/strict');
     await page.waitForTimeout(150);
     const charterScroll = await page.evaluate(() => ({
       toolbarTop: document.querySelector('#quest-charter-sticky-toolbar').getBoundingClientRect().top,
+      shellBottom: document.querySelector('#quest-standalone-global-header').getBoundingClientRect().bottom,
       mastheadBottom: document.querySelector('body > header.no-print').getBoundingClientRect().bottom,
       tabsTop: document.querySelector('.tabs-bar').getBoundingClientRect().top
     }));
-    check('Test Charter toolbar remains pinned after scroll', Math.abs(charterScroll.toolbarTop) <= 1, JSON.stringify(charterScroll));
+    check('Test Charter toolbar remains pinned below global shell header', Math.abs(charterScroll.toolbarTop - charterScroll.shellBottom) <= 1, JSON.stringify(charterScroll));
     check('Test Charter masthead scrolls away', charterScroll.mastheadBottom <= 1, JSON.stringify(charterScroll));
     check('Test Charter tabs scroll with content', charterScroll.tabsTop < 0, JSON.stringify(charterScroll));
 
