@@ -111,7 +111,10 @@ const fs = require("node:fs");
     await page.reload();
     await page.waitForFunction(() => document.querySelector("#testpro-sticky-toolbar .tp-project-save-status")?.textContent === "Loaded · Persistence Project A");
     await page.locator("#quest-suite-global-header button", { hasText: "Saved Designs" }).click();
-    check("Base Choice named designs survive reload", await page.locator("#qsd-list .qsd-item").count() === 3);
+    await page.waitForFunction(() => document.querySelectorAll("#qsd-list .qsd-item").length === 3, null, { timeout: 10000 });
+    const persistedDesignNames = await page.locator("#qsd-list .qsd-item strong").allTextContents();
+    console.log("Base Choice named designs after reload: " + JSON.stringify(persistedDesignNames));
+    check("Base Choice named designs survive reload", persistedDesignNames.length === 3 && ["Customer Age Validation", "Transfer Limits", "Customer Age Validation Revised"].every(name => persistedDesignNames.includes(name)));
     await page.locator("#quest-saved-designs-dialog").getByRole("button", { name: "Close" }).click();
 
     await page.reload();
