@@ -57,3 +57,15 @@ test("shared responsive baseline supports mobile overflow and compact navigation
   assert.match(script, /min-height:36px/);
   assert.match(script, /grid-template-columns:minmax\(0,1fr\)/);
 });
+
+test("shared header exposes the named-design manager actions", () => {
+  const header = fs.readFileSync(path.join(root, "shared/global-header.js"), "utf8");
+  for (const token of ["Saved Designs", "Save Design", "Save As", "Open", "Rename", "Duplicate", "Delete"]) assert.ok(header.includes(token), "missing shared design action: " + token);
+});
+
+test("Base Choice and R2Q expose named design snapshot and restore adapters", () => {
+  const base = fs.readFileSync(path.join(root, "tools/base-choice.html"), "utf8");
+  const r2q = fs.readFileSync(path.join(root, "requirements-intelligence.html"), "utf8");
+  for (const token of ["toolKey: 'base-choice'", "listDesigns:", "snapshot:", "loadDesign:", "saveDesign:"]) assert.ok(base.includes(token), "Base Choice adapter missing " + token);
+  for (const token of ["toolKey:'r2q'", "listDesigns:", "snapshot:", "loadDesign:", "saveDesign:"]) assert.ok(r2q.includes(token), "R2Q adapter missing " + token);
+});
