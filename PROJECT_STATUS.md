@@ -28,9 +28,18 @@ Introduce project-level local persistence in Test Analysis using a central Index
 - First tool integration started: Base Choice uses the `base-choice` namespace for factors, choices, base selections and rules, with debounced autosave and visible save status.
 - Repository-level tests previously reported as passing in an earlier run; verify current workflow evidence before relying on that result.
 
+## Metamorphic Testing evaluator correction
+
+- Updated `tools/metamorphic-testing.html` to compare numeric arrays element by element for supported numeric relationships.
+- Added shape/length checks, per-element tolerance and mismatch diagnostics.
+- Added regression coverage in `tests/metamorphic/evaluator.test.cjs`.
+- Updated `package.json` and the existing workflow to run storage and metamorphic tests together.
+- Latest known workflow run: `51081959622`, in progress at last check; no test pass claim yet.
+- Startup currently loads an Average Calculator teaching preset. Its mean behaviour is example data, not an inherent default of metamorphic testing. Review whether startup should be blank or the preset should be more clearly labelled.
+
 ## Pending validation
 
-- Confirm latest GitHub Actions results for the current PR head.
+- Confirm latest GitHub Actions results for the current PR head, including Metamorphic Testing regression tests.\n- Browser-validate array scaling with source output [40,80,120] and follow-up output [80,160,240]; expect PASS and useful mismatch details.
 - Browser-test Base Choice project load, edits, autosave, reload and project switching.
 - Verify project A/B data isolation.
 - Verify save failure and conflict behaviour.
