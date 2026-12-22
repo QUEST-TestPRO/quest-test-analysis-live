@@ -51,3 +51,6 @@ Significant project changes are recorded here. This is a milestone summary, not 
 - Removed the redundant R2Q standalone shell injection.
 - Corrected the landing page's obsolete version label and aligned updated suite/tool/package/workflow labels to v7.3.54.
 - Updated R2Q browser regression assertions; CI validation is pending.
+
+- Expanded project save/restore to Pairwise, State Transition and Metamorphic Testing.
+- Renamed standalone HTML export actions to clarify that they download a tool file rather than save project data.
