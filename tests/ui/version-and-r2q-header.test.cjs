@@ -21,18 +21,18 @@ const pages = [
   "tools/rbt-register.html",
   "tools/state-transition.html"
 ];
-const expected = "QUEST - TestPRO v7.3.55";
+const expected = "QUEST - TestPRO v7.3.56";
 
 test("all suite and tool pages display only the same tested build", () => {
   for (const relative of pages) {
     const html = fs.readFileSync(path.join(root, relative), "utf8");
     assert.ok(html.includes(expected), relative + " is missing " + expected);
     const versions = [...new Set([...html.matchAll(/v7\.3\.\d+(?:\.\d+)?/g)].map(match => match[0]))];
-    assert.deepEqual(versions, ["v7.3.55"], relative + " contains inconsistent version labels: " + versions.join(", "));
+    assert.deepEqual(versions, ["v7.3.56"], relative + " contains inconsistent version labels: " + versions.join(", "));
   }
 });
 
-test("all pages load the shared suite header", () => { for (const relative of pages) { const html = fs.readFileSync(path.join(root, relative), "utf8"); const src = relative.startsWith("tools/") ? "../shared/global-header.js" : "shared/global-header.js"; assert.ok(html.includes(src), relative + " is missing the shared header"); } const script = fs.readFileSync(path.join(root, "shared/global-header.js"), "utf8"); assert.match(script, /quest-suite-global-header/); assert.match(script, /Project: loading/); });
+test("all non-Home pages load the shared suite header", () => { for (const relative of pages.filter(p => p !== "index.html")) { const html = fs.readFileSync(path.join(root, relative), "utf8"); const src = relative.startsWith("tools/") ? "../shared/global-header.js" : "shared/global-header.js"; assert.ok(html.includes(src), relative + " is missing the shared header"); } const script = fs.readFileSync(path.join(root, "shared/global-header.js"), "utf8"); assert.match(script, /quest-suite-global-header/); assert.match(script, /Project: loading/); assert.match(script, /@media\\(max-width:760px\\)/); });
 
 test("standalone HTML export actions are clearly distinguished from project saving", () => { for (const relative of pages) { const html = fs.readFileSync(path.join(root, relative), "utf8"); assert.ok(!html.includes("Save Tool (.html)"), relative + " still uses the ambiguous Save Tool label"); } });
 
@@ -43,4 +43,17 @@ test("R2Q uses the Base Choice master header with sticky positioning and right-a
   assert.match(html, /\.quest-master-actions\{[^}]*justify-content:flex-end/);
   assert.match(html, /\.quest-master-actions\{[^}]*margin-left:auto/);
   assert.match(html, /flex-wrap:wrap/);
+});
+
+test("Home remains free of the shared suite header", () => {
+  const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  assert.ok(!home.includes("shared/global-header.js"));
+});
+
+test("shared responsive baseline supports mobile overflow and compact navigation", () => {
+  const script = fs.readFileSync(path.join(root, "shared/global-header.js"), "utf8");
+  assert.match(script, /overflow-x:hidden/);
+  assert.match(script, /overflow-x:auto/);
+  assert.match(script, /min-height:36px/);
+  assert.match(script, /grid-template-columns:minmax\(0,1fr\)/);
 });
