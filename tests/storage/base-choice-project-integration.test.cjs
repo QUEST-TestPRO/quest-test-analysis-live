@@ -8,9 +8,10 @@ const root = path.resolve(__dirname, "../..");
 const html = fs.readFileSync(path.join(root, "tools/base-choice.html"), "utf8");
 
 function mainToolScript() {
-  const start = html.indexOf("<script>", html.indexOf("btnDownloadCsv"));
-  const end = html.indexOf("</script>", start);
-  assert.ok(start >= 0 && end > start, "Base Choice main script must be present");
+  const marker = html.indexOf("let nextId = 1;");
+  const start = html.lastIndexOf("<script>", marker);
+  const end = html.indexOf("</script>", marker);
+  assert.ok(marker >= 0 && start >= 0 && end > start, "Base Choice main script must be present");
   return html.slice(start + 8, end);
 }
 
