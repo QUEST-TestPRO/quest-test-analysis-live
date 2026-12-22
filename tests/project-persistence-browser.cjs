@@ -1,4 +1,5 @@
 const { chromium } = require("playwright");
+const fs = require("node:fs");
 
 (async () => {
   const browser = await chromium.launch({ headless: true });
@@ -160,6 +161,64 @@ const { chromium } = require("playwright");
     await page.goto(r2q);
     await page.waitForFunction(() => document.querySelector("#quest-suite-global-header .qsg-project:not([hidden])")?.textContent === "Project: Persistence Project A");
     check("R2Q data remains isolated between projects", await page.locator("#requirementsInput").inputValue() === "");
+
+    // Project Portfolio browser coverage: search, export, import-as-new and confirmed deletion.
+    await page.goto(portfolio);
+    await page.waitForFunction(() => document.querySelectorAll(".project").length >= 2);
+    const sourceProjectId = await page.evaluate(() => window.QUESTTestAnalysisProjectRepository.getActiveProjectId());
+    const sourceCard = page.locator(".project").filter({ hasText: "Persistence Project A" });
+    const [backupDownload] = await Promise.all([
+      page.waitForEvent("download"),
+      sourceCard.getByRole("button", { name: "Export" }).click()
+    ]);
+    const backupPath = await backupDownload.path();
+    const backupPayload = JSON.parse(fs.readFileSync(backupPath, "utf8"));
+    check("Project Portfolio exports a valid .quest backup", backupDownload.suggestedFilename().endsWith(".quest") && backupPayload.format === "QUEST-TEST-ANALYSIS-PROJECT" && backupPayload.project?.name === "Persistence Project A");
+
+    await page.locator("#fileInput").setInputFiles({
+      name: "Persistence-Project-A.quest",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(backupPayload))
+    });
+    await page.waitForFunction(() => document.querySelector("#notice")?.textContent.trim() === "Project imported and set as active.", null, { timeout: 10000 });
+    const importedProjectId = await page.evaluate(() => window.QUESTTestAnalysisProjectRepository.getActiveProjectId());
+    check("Project Portfolio imports backup as a new active project ID", !!importedProjectId && importedProjectId !== sourceProjectId && await page.locator("#activeName").innerText() === "Persistence Project A");
+
+    await page.locator("#search").fill("PERSIST-A");
+    check("Project Portfolio search finds both source and imported projects", await page.locator(".project").count() === 2);
+    await page.locator("#search").fill("no-such-project");
+    check("Project Portfolio shows an empty state for unmatched search", await page.locator(".empty").innerText().then(x => x.includes("No matching projects")));
+    await page.locator("#search").fill("PERSIST-A");
+
+    const importedCard = page.locator(".project.active").filter({ hasText: "Persistence Project A" });
+    page.once("dialog", dialog => dialog.accept());
+    await importedCard.getByRole("button", { name: "Delete" }).click();
+    await page.waitForFunction(() => document.querySelector("#notice")?.textContent.trim() === "Project deleted.", null, { timeout: 10000 });
+    check("Project Portfolio deletes only the imported project and retains the source", await page.locator(".project").count() === 1 && await page.locator(".project").first().innerText().then(x => x.includes("Persistence Project A")));
+    check("Deleting the active imported project clears active-project selection", await page.locator("#activeName").innerText() === "None");
+    await activateProject("Persistence Project A");
+
+    // Cross-tool shared-header smoke audit at common mobile and tablet widths.
+    const responsivePages = [
+      "analysis-suite.html", "project-portfolio.html", "requirements-intelligence.html",
+      "tools/base-choice.html", "tools/black-box-techniques-lab.html", "tools/checklist-workbench.html",
+      "tools/crud-testing.html", "tools/decision-table.html", "tools/exploratory-testing-workbench.html",
+      "tools/metamorphic-testing.html", "tools/pairwise-all-pairs.html", "tools/random-test-data.html",
+      "tools/rbt-register.html", "tools/state-transition.html"
+    ];
+    for (const width of [390, 768]) {
+      await page.setViewportSize({ width, height: width === 390 ? 844 : 1024 });
+      for (const path of responsivePages) {
+        await page.goto("http://127.0.0.1:4173/" + path);
+        const sharedHeader = page.locator("#quest-suite-global-header");
+        await sharedHeader.waitFor({ timeout: 10000 });
+        const headerMetrics = await sharedHeader.evaluate(el => ({ position: getComputedStyle(el).position, width: el.clientWidth, scrollWidth: el.scrollWidth }));
+        const pageMetrics = await page.evaluate(() => ({ width: document.documentElement.clientWidth, scrollWidth: document.documentElement.scrollWidth, innerWidth: window.innerWidth }));
+        check(path + " shared header remains sticky at " + width + "px", headerMetrics.position === "sticky");
+        check(path + " has no horizontal page overflow at " + width + "px", pageMetrics.scrollWidth <= pageMetrics.width + 1 && pageMetrics.width <= pageMetrics.innerWidth + 1);
+      }
+    }
+    await page.setViewportSize({ width: 1440, height: 900 });
 
   } catch (error) {
     console.error(error);
