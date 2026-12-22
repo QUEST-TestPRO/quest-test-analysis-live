@@ -156,3 +156,11 @@ Before any new code change, re-fetch the PR, branch head, current CI results and
 - GitHub Actions lookup has not returned a fresh run for the fixed head. The earlier uploaded artifact `17605318142` is not approved for handoff because its browser checkpoint failed.
 - Next: obtain a fresh Stage 1 run for the current head; if unavailable, do not infer a pass. Once rerun is available, verify Base Choice named-design lifecycle and project isolation, R2Q named-design reload, mobile/tablet layouts, Project Portfolio browser flows, and cross-tool header behavior. Continue other checkpoints if one fails and report each result separately.
 - Do not merge, deploy, or release. Keep Test Management separate and preserve Test Charter LocalStorage data.
+
+
+## Expanded Stage 1 coverage — 2026-12-23
+
+- Added browser checks for Project Portfolio export (.quest envelope), import as a new ID, search, no-results state, delete confirmation, retention of the source project and active-project cleanup.
+- Added a cross-tool responsive audit for suite, portfolio, R2Q and all tool pages at 390px and 768px, checking sticky header positioning, header-contained horizontal overflow and document overflow.
+- Added a static UI regression to prevent Saved Designs row actions from implicitly submitting the dialog form.
+- These added checks are committed but not yet run. Current CI lookup still has no workflow run for the latest branch head; do not claim Stage 1 completion.
