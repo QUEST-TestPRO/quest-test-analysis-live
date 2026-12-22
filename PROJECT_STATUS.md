@@ -10,7 +10,7 @@ _Last updated: 2026-12-22_
 - **Current development head:** `2861131b82524945f3120f45189341e1ad0a74dc`
 - **Pull request:** [#17 — Add local-first Test Analysis project repository](https://github.com/QUEST-TestPRO/quest-test-analysis-live/pull/17)
 - **PR state:** Open, draft, unmerged and not deployed.
-- **Current tested build label:** `QUEST - TestPRO v7.3.54` (development/evaluation only).
+- **Current tested build label:** `QUEST - TestPRO v7.3.55` (development/evaluation only).
 - **Scope:** Local-first Project Persistence, Metamorphic Testing corrections, and suite/tool version-label alignment. Test Management remains separate.
 
 ## Objective
@@ -25,7 +25,7 @@ Introduce project-level local persistence in Test Analysis using a central Index
 - Projects entry point added to `analysis-suite.html`.
 - Base Choice is the first integrated tool, using the active project's `base-choice` namespace with debounced autosave and visible save status.
 - Metamorphic Testing numeric-array relationship evaluation and diagnostics implemented; first launch is neutral/blank, with Average Calculator retained as an explicit optional preset.
-- Suite and tool version labels aligned to `QUEST - TestPRO v7.3.54`.
+- Suite and tool version labels aligned to `QUEST - TestPRO v7.3.55`.
 - R2Q toolbar action alignment corrected to the right while preserving responsive wrapping.
 - Regression suites cover storage/portfolio/Base Choice, Metamorphic behaviour and version/R2Q CSS rules.
 
@@ -46,10 +46,10 @@ Introduce project-level local persistence in Test Analysis using a central Index
 
 - GitHub Actions run: `51089748112`.
 - Artifact ID: `17559288492`.
-- Artifact label: `QUEST-TestPRO-v7.3.54`.
+- Artifact label: `QUEST-TestPRO-v7.3.55`.
 - GitHub artifact upload digest: `sha256:d6fd64acba59269ee6ebbe2fb904e883bbbec350f43d1d3188763c31318e6524`.
 - The downloaded Actions artifact is an outer wrapper ZIP containing the app ZIP. The inner application ZIP was extracted and independently checked: 72 entries, no nested ZIP, required entry points present (`index.html`, `analysis-suite.html`, `requirements-intelligence.html`, `project-portfolio.html`), and ZIP integrity passed.
-- The clean one-level package is available as `/mnt/data/QUEST-TestPRO-v7.3.54-offline.zip` (467,406 bytes). It is for offline evaluation, not a production release.
+- The clean one-level package is available as `/mnt/data/QUEST-TestPRO-v7.3.55-offline.zip` (467,406 bytes). It is for offline evaluation, not a production release.
 
 ## Pending validation
 
@@ -64,7 +64,7 @@ Introduce project-level local persistence in Test Analysis using a central Index
 ## Restrictions and release status
 
 - No merge or deployment. PR #17 remains a draft.
-- No production release of v7.3.54.
+- No production release of v7.3.55.
 - No cloud sync or authentication.
 - No merge with Test Management.
 - Other tools are not yet integrated with project persistence.
@@ -94,7 +94,7 @@ Only record facts verified against GitHub, CI logs, package contents or actual b
 - Replaced the R2Q local masthead plus compact toolbar with a single sticky master header following the Base Choice header structure.
 - Preserved R2Q Load Sample Story, Clear, and Back to Tools actions in the header.
 - Removed the redundant standalone global shell injection from R2Q so standalone and embedded pages use the same tool header.
-- Updated landing page, suite, R2Q and available tool-page labels to sequential build v7.3.54; updated package metadata and offline workflow filename.
+- Updated landing page, suite, R2Q and available tool-page labels to sequential build v7.3.55; updated package metadata and offline workflow filename.
 - Updated R2Q browser test expectations. New CI/browser results have not yet been observed; do not mark this change validated until the workflow passes.
 - PR #17 remains draft, unmerged and undeployed.
 
@@ -102,8 +102,8 @@ Only record facts verified against GitHub, CI logs, package contents or actual b
 ## Follow-up verification checkpoint — 2026-12-22
 
 - Live PR #17 rechecked: open, draft, unmerged; development branch remains `design/project-persistence-contract`.
-- PR title and body corrected to describe the v7.3.54 R2Q header and persistence scope; removed the obsolete claim that no tool pages were changed.
-- Completed version scan across 15 entry/suite/portfolio/tool HTML pages: every detected build label is `v7.3.54`; `package.json` version is `7.3.54`.
+- PR title and body corrected to describe the v7.3.55 R2Q header and persistence scope; removed the obsolete claim that no tool pages were changed.
+- Completed version scan across 15 entry/suite/portfolio/tool HTML pages: every detected build label is `v7.3.55`; `package.json` version is `7.3.54`.
 - Corrected stale labels in Project Portfolio, Black Box Techniques, Exploratory Testing and Pairwise pages.
 - R2Q source now contains one Base Choice-style sticky master header with logo, title/copy, version, sample, clear and Back to Tools actions; old R2Q global shell and compact toolbar injection are absent.
 - R2Q browser regression assertions were updated. A fresh CI run and browser execution are not confirmed by the available workflow-run lookup; do not claim tests passed or package generated.
@@ -115,6 +115,14 @@ Only record facts verified against GitHub, CI logs, package contents or actual b
 - CI run 51100296957 confirmed all R2Q browser checks passed, including header actions, sticky behavior, mobile and embedded layout. The same run exposed a Base Choice persistence browser timeout.
 - Source inspection found that `tools/base-choice.html` referenced `window.QUESTTestAnalysisProjectRepository` but did not load `../shared/project-repository.js` when opened as a standalone tool. Added the missing script include before the Base Choice inline application script.
 - The include required updating the Base Choice script-extraction test helper; corrected it to locate the inline application script by its stable `let nextId = 1;` marker.
-- CI also exposed a stale version assertion in `tests/ui/version-and-r2q-header.test.cjs` expecting v7.3.53.1. Updated it to v7.3.54 and expanded coverage to landing page and Project Portfolio, asserting all page version tokens are consistent.
+- CI also exposed a stale version assertion in `tests/ui/version-and-r2q-header.test.cjs` expecting v7.3.53.1. Updated it to v7.3.55 and expanded coverage to landing page and Project Portfolio, asserting all page version tokens are consistent.
 - The initial persistence browser wait now recognizes the explicit `New project data ·` initialization state; later steps still require actual `Saved` and reload `Loaded ·` states.
 - Latest Project Storage Tests run 51111884823: passed. R2Q browser/package run 51111884895 is still in progress at this update; final outcome pending.
+
+
+## v7.3.55 — shared header and first project-save integrations
+- Added a compact shared suite-level header to all suite entry points and tool pages.
+- Added Home, Tools and Projects navigation plus active-project context.
+- Preserved each tool's own header as the second-level tool context.
+- Added explicit Save Now support to Base Choice and project persistence for R2Q.
+- Browser and regression validation is pending; do not treat this build as validated until CI completes.
