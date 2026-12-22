@@ -11,6 +11,15 @@ Integrated the Base Choice tool with the central Test Analysis project repositor
 
 The integration persists Base Choice factors, choices, base selections and rules in the active project's `base-choice` namespace. It adds debounced autosave and a save-status indicator in the compact toolbar. Existing standalone exports and the no-active-project preset behaviour are intended to remain available.
 
+## Latest verified session — 2026-12-22
+
+- Latest PR head: `48e6c5bbf73d601749d5f6c69c000eef825c9d69`.
+- PR #17 remains open, draft, unmerged and mergeable.
+- Project Storage Tests run `51082654968` passed: 18 storage/portfolio/Base Choice tests plus 9 Metamorphic tests (27 total), including 2 neutral-startup checks.
+- Offline evaluation ZIP artifact created by workflow run `51082654966`: artifact `QUEST-TestPRO-v7.3.53`, 458,927 bytes. Download: https://github.com/QUEST-TestPRO/quest-test-analysis-live/actions/runs/51082654966/artifacts/17556402740
+- Browser workflow run `51082654966` completed successfully, but its browser checks covered R2Q toolbar/header alignment only. It did not browser-test Metamorphic Testing or Base Choice project persistence.
+- Do not treat the ZIP's v7.3.53 artifact label as a new production release; it packages the PR merge checkout and is for offline evaluation only.
+
 ## Result and evidence
 
 - Base Choice integration commit: `e832d4b91617b03687b73802f32d5f0b62b259fc`.
@@ -18,9 +27,9 @@ The integration persists Base Choice factors, choices, base selections and rules
 - PR #17 remains open and draft; it has not been merged or deployed.
 - The PR was reported mergeable at the last metadata check.
 - Automated tests were added for repository behaviour, portfolio wiring and Base Choice integration.
-- **Current CI status must be rechecked.** Do not assume earlier or in-progress workflow results are current.
-- Browser-level validation has not yet been completed.
-- No verified ZIP has been created.
+- Latest CI verified: run 51082654968 passed 27 tests (18 storage/portfolio/Base Choice + 9 Metamorphic).
+- Browser validation completed only for the legacy R2Q toolbar/header checks; Metamorphic evaluator and Base Choice project persistence still need browser testing.
+- Verified GitHub Actions offline evaluation ZIP artifact exists (run 51082654966; see download URL above).
 
 ## Metamorphic Testing task list
 
