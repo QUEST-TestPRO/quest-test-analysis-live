@@ -36,8 +36,10 @@ const { chromium } = require("playwright");
     await page.locator("#testpro-sticky-toolbar .tp-project-save-status").waitFor();
     await page.waitForFunction(() => {
       const e = document.querySelector("#testpro-sticky-toolbar .tp-project-save-status");
-      return e && (e.textContent === "Saved" || e.textContent.startsWith("Loaded ·"));
+      return e && (e.textContent === "Saved" || e.textContent.startsWith("Loaded ·") || e.textContent.startsWith("New project data ·"));
     }, null, { timeout: 10000 });
+    const status = await page.locator("#testpro-sticky-toolbar .tp-project-save-status").innerText();
+    console.log("Base Choice initial project status: " + status);
   }
 
   try {
