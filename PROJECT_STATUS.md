@@ -1,6 +1,6 @@
 # QUEST Test Analysis — Project Status
 
-_Last updated: 2026-12-22_
+_Last updated: 2026-12-23_
 
 ## Authoritative references
 
@@ -51,29 +51,21 @@ Introduce project-level local persistence in Test Analysis using a central Index
 - The downloaded Actions artifact is an outer wrapper ZIP containing the app ZIP. The inner application ZIP was extracted and independently checked: 72 entries, no nested ZIP, required entry points present (`index.html`, `analysis-suite.html`, `requirements-intelligence.html`, `project-portfolio.html`), and ZIP integrity passed.
 - The clean one-level package is available as `/mnt/data/QUEST-TestPRO-v7.3.56-offline.zip` (467,406 bytes). It is for offline evaluation, not a production release.
 
-## Pending validation
+## Stage 1 status
 
-- Complete the expanded Playwright Base Choice project A/B persistence run (workflow run currently pending).
-- Confirm project A/B data isolation in the browser workflow.
-- Review browser results for save failure/conflict and the beforeunload navigation warning; the static/IndexedDB regression suite now covers revision conflict and warning wiring.
-- Validate Project Portfolio create, activate, search, export, import and delete flows in a browser.
-- Verify user-facing save-status placement and recovery behaviour.
-- Continue header/sticky-toolbar audit across all tool pages; R2Q is not sufficient evidence for the entire suite.
-- Test legacy Test Charter LocalStorage migration separately before changing or removing legacy data.
+- **PASSED** on validated source commit `b9283375d6b82661005fe0643402d80aeea8a27f`; see the final evidence section below.
+- All Stage 1 browser, regression, Project Portfolio, R2Q, responsive-header, packaging and ZIP integrity checkpoints passed.
+- PR #17 remains draft/open/unmerged/undeployed. No production deployment or release was performed.
 
-## Restrictions and release status
+## Future work outside this Stage 1 acceptance
 
-- No merge or deployment. PR #17 remains a draft.
-- No production release of v7.3.56.
-- No cloud sync or authentication.
-- No merge with Test Management.
-- Other tools are not yet integrated with project persistence.
-- Preserve legacy Test Charter LocalStorage data until migration is verified.
-- Do not claim complete browser validation: Base Choice persistence and Project Portfolio browser flows remain pending.
+- Named-design UI/snapshot adapters for additional Test Analysis tools beyond Base Choice and R2Q remain incremental future work; Stage 1 acceptance does not claim every tool has named-design support.
+- Test Charter LocalStorage migration remains a separate, dedicated step. Preserve the legacy key and contents until migration and rollback are verified.
+- Physical-device testing has not been performed; responsive checks used Chromium viewport emulation at 390px and 768px.
+- The exact Metamorphic user example remains a separate follow-up check.
+- No cloud sync, authentication or merge with Test Management is in scope.
 
-## Immediate next action
-
-Complete the expanded Playwright Base Choice project persistence run, then inspect Project Portfolio browser flows and remaining cross-tool header behaviour. Do not integrate another tool until active-project loading, save/reload, project isolation and pending-save behaviour have been exercised and any demonstrated defects corrected.
+## Evidence discipline
 
 ## Evidence discipline
 
@@ -141,7 +133,7 @@ Only record facts verified against GitHub, CI logs, package contents or actual b
 - Added a shared responsive baseline for non-Home pages, including compact mobile navigation, horizontal scrolling for wide data tables, responsive grids/forms and tablet spacing.
 - Replaced the Project Portfolio text wordmark with the approved QUEST logo asset.
 - Kept Home free of the shared suite header while aligning its displayed version to v7.3.56.
-- Full UI integration of named designs across individual tools and real-device responsive validation remain pending; CI must pass before an evaluation ZIP is issued.
+- Stage 1 browser acceptance validates named-design UI for Base Choice and R2Q. Additional tool-specific named-design adapters and physical-device testing remain future work; Chromium viewport checks at 390px and 768px passed.
 
 
 ## Stage 1 follow-up — 2026-12-23
