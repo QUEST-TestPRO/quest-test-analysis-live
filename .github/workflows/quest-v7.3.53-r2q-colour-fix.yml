@@ -8,6 +8,7 @@ on:
       - "analysis-suite.html"
       - "tools/**"
       - "tests/r2q-toolbar-v7.3.53.cjs"
+      - "tests/project-persistence-browser.cjs"
       - ".github/workflows/quest-v7.3.53-r2q-colour-fix.yml"
   pull_request:
     branches:
