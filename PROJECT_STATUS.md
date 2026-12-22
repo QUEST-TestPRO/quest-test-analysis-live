@@ -108,3 +108,13 @@ Only record facts verified against GitHub, CI logs, package contents or actual b
 - R2Q source now contains one Base Choice-style sticky master header with logo, title/copy, version, sample, clear and Back to Tools actions; old R2Q global shell and compact toolbar injection are absent.
 - R2Q browser regression assertions were updated. A fresh CI run and browser execution are not confirmed by the available workflow-run lookup; do not claim tests passed or package generated.
 - No merge, deployment or new ZIP has been performed.
+
+
+## CI failure diagnosis and correction — 2026-12-22
+
+- CI run 51100296957 confirmed all R2Q browser checks passed, including header actions, sticky behavior, mobile and embedded layout. The same run exposed a Base Choice persistence browser timeout.
+- Source inspection found that `tools/base-choice.html` referenced `window.QUESTTestAnalysisProjectRepository` but did not load `../shared/project-repository.js` when opened as a standalone tool. Added the missing script include before the Base Choice inline application script.
+- The include required updating the Base Choice script-extraction test helper; corrected it to locate the inline application script by its stable `let nextId = 1;` marker.
+- CI also exposed a stale version assertion in `tests/ui/version-and-r2q-header.test.cjs` expecting v7.3.53.1. Updated it to v7.3.54 and expanded coverage to landing page and Project Portfolio, asserting all page version tokens are consistent.
+- The initial persistence browser wait now recognizes the explicit `New project data ·` initialization state; later steps still require actual `Saved` and reload `Loaded ·` states.
+- Latest Project Storage Tests run 51111884823: passed. R2Q browser/package run 51111884895 is still in progress at this update; final outcome pending.
