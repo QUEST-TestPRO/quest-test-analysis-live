@@ -142,3 +142,17 @@ Only record facts verified against GitHub, CI logs, package contents or actual b
 - Replaced the Project Portfolio text wordmark with the approved QUEST logo asset.
 - Kept Home free of the shared suite header while aligning its displayed version to v7.3.56.
 - Full UI integration of named designs across individual tools and real-device responsive validation remain pending; CI must pass before an evaluation ZIP is issued.
+
+
+## Stage 1 follow-up — 2026-12-23
+
+- Latest supplied/tested starting commit: `881150729045153768554eeda99fb41aca07f683`; PR #17 remains open, draft, unmerged and undeployed.
+- Stage 1 workflow run `51195344987` completed the browser runner, automated regression suite, offline ZIP packaging, ZIP structure/integrity check and artifact upload. The final outcome step failed because the Base Choice persistence browser scenario returned `PERSISTENCE_EXIT=1`.
+- Project Storage Tests run `51195345000`: passed (24 tests in the Stage 1 log). Score Parser Regression run `51195344868`: passed. Metamorphic regression: 9 passed. UI/version regression: 8 passed. R2Q header browser checks passed at 390px and 768px, including sticky shared header and non-sticky page identity row.
+- ZIP structure check passed (single-level archive, required entry points, no nested ZIP); artifact `17605318142` was uploaded by the failed evaluation run. It is not a release/evaluation deliverable because the persistence browser checkpoint failed.
+- Failure analysis found two issues: (1) the browser test waited for any non-empty status and could read the previous successful save message before the next asynchronous save completed; (2) Saved Designs row buttons were inside a `method=dialog` form but lacked `type=button`, so Rename/Duplicate/Delete implicitly submitted the form and closed the dialog.
+- Fixes committed on the development branch: show an explicit in-progress save message, wait for the exact named-save confirmation in Playwright, and set Open/Rename/Duplicate/Delete row buttons to `type=button`. Browser assertions now verify that Rename and Duplicate preserve the open dialog and expected record count.
+- Fix commits: `06bb9b0c939e6d6246240a92c31bb6d89e3cd83e`, `4bbcf45aa5fc029fae1f33202ddfea04cf680452`, `def96fa06ab6d5264231a4466714e8599ac0a843`, `caf8562e32c192b6102ab7e46dae1c66f7624f05`.
+- Current branch head after these fixes: `caf8562e32c192b6102ab7e46dae1c66f7624f05`. A new CI/browser run for this exact head has not been returned by GitHub Actions lookup. Do not mark the fixes validated until a fresh Stage 1 run passes.
+- Remaining browser validation: repeat Base Choice multiple named saves, Save As, Open, Rename, Duplicate, Delete, reload persistence, Project A/B isolation; continue into R2Q named-design save/reload; then verify Base Choice at mobile/tablet sizes. Project Portfolio browser create/activate/search/export/import/delete and full cross-tool header audit also remain required before Stage 1 can be closed.
+- No merge, deployment or release. Test Management remains separate; preserve legacy Test Charter data.
