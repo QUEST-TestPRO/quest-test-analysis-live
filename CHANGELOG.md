@@ -2,7 +2,18 @@
 
 Significant project changes are recorded here. This is a milestone summary, not a substitute for commit history or test reports.
 
-## Unreleased — v7.3.55 project persistence work
+## Unreleased — v7.3.53.1 evaluation build
+
+- Aligned suite and tool version labels to `QUEST - TestPRO v7.3.53.1`.
+- Corrected R2Q action-group alignment while retaining responsive wrapping.
+- Added version consistency and R2Q alignment regression checks.
+- CI passed 18 storage/portfolio/Base Choice tests, 9 Metamorphic tests and 2 UI/version tests.
+- Playwright R2Q masthead/toolbar, sticky header, action behaviour, mobile and embedded checks passed.
+- Produced and verified a clean one-level offline evaluation ZIP with 72 entries and required entry points.
+- Base Choice project persistence and Project Portfolio browser validation remain pending.
+- This build is not merged or deployed.
+
+## Unreleased — local-first project persistence
 
 - Added the local-first Test Analysis project persistence architecture contract.
 - Added a central IndexedDB project repository and namespaced tool-data API.
@@ -10,7 +21,7 @@ Significant project changes are recorded here. This is a milestone summary, not 
 - Added the Projects entry point to the Test Analysis suite.
 - Began Base Choice integration with project-scoped loading and debounced autosave.
 - Added automated storage, portfolio and Base Choice integration tests.
-- Added persistent repository continuity records: README, PROJECT_STATUS and HANDOFF.
+- Added Metamorphic Testing array relationship evaluation and diagnostics, plus neutral startup with an explicit optional teaching preset.
 - Validation remains in progress; this work is not merged or deployed.
 
 ## v7.3.53 — production baseline
