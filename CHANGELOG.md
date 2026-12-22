@@ -2,9 +2,9 @@
 
 Significant project changes are recorded here. This is a milestone summary, not a substitute for commit history or test reports.
 
-## Unreleased — v7.3.53.1 evaluation build
+## Unreleased — v7.3.54 evaluation build
 
-- Aligned suite and tool version labels to `QUEST - TestPRO v7.3.53.1`.
+- Aligned suite and tool version labels to `QUEST - TestPRO v7.3.54`.
 - Corrected R2Q action-group alignment while retaining responsive wrapping.
 - Added version consistency and R2Q alignment regression checks.
 - CI passed 18 storage/portfolio/Base Choice tests, 9 Metamorphic tests and 2 UI/version tests.
@@ -35,3 +35,12 @@ Significant project changes are recorded here. This is a milestone summary, not 
 
 - R2Q masthead colour-only correction was merged and deployed.
 - Production baseline commit: `5ce7f4ac406e4ce1a403582f955804f25af17b8e`.
+
+
+## Unreleased — v7.3.54 evaluation build
+
+- Replaced R2Q's separate masthead and compact action toolbar with a single Base Choice-aligned sticky master header.
+- Preserved sample loading, clearing and navigation actions in the header.
+- Removed the redundant R2Q standalone shell injection.
+- Corrected the landing page's obsolete version label and aligned updated suite/tool/package/workflow labels to v7.3.54.
+- Updated R2Q browser regression assertions; CI validation is pending.
