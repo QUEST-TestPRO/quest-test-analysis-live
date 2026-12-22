@@ -357,6 +357,7 @@
             setProjectSaveStatus(projectSaveDirty ? 'Unsaved changes' : 'Saved', projectSaveDirty ? 'pending' : 'saved');
           });
           await projectSaveInFlight;
+          if (activeNamedDesignId) { const current = await window.QUESTTestAnalysisProjectRepository.getDesign(activeProjectId, activeNamedDesignId); if (current) await window.QUESTTestAnalysisProjectRepository.saveDesign(activeProjectId, { id: activeNamedDesignId, toolKey: 'base-choice', name: current.name, data: JSON.parse(JSON.stringify(state)) }, { updateOnly: true }); }
           return true;
         }
       };
