@@ -117,7 +117,9 @@ header .header-actions {
   if(!r2qProjectId||!r2qSaveReady)throw new Error('Open a project before saving R2Q designs.');
   clearTimeout(r2qSaveTimer);r2qSaveDirty=true;const generation=++r2qSaveGeneration;const snapshot=JSON.parse(JSON.stringify(r2qSnapshot()));
   r2qSaveQueue=r2qSaveQueue.catch(()=>{}).then(async()=>{r2qSaveStatus('Saving…');const saved=await window.QUESTTestAnalysisProjectRepository.saveToolData(r2qProjectId,'r2q',snapshot,{expectedRevision:r2qProjectRevision});r2qProjectRevision=saved.revision;if(generation===r2qSaveGeneration)r2qSaveDirty=false;r2qSaveStatus(r2qSaveDirty?'Unsaved changes':'Saved');});
-  await r2qSaveQueue;return true;
+  await r2qSaveQueue;
+  if(activeR2QDesignId){const current=await window.QUESTTestAnalysisProjectRepository.getDesign(r2qProjectId,activeR2QDesignId);if(current)await window.QUESTTestAnalysisProjectRepository.saveDesign(r2qProjectId,{id:activeR2QDesignId,toolKey:'r2q',name:current.name,data:r2qSnapshot()},{updateOnly:true});}
+  return true;
  };
  const r2qScheduleSave=()=>{if(!r2qSaveReady||!r2qProjectId)return;clearTimeout(r2qSaveTimer);r2qSaveGeneration++;r2qSaveDirty=true;r2qSaveStatus('Unsaved changes');r2qSaveTimer=setTimeout(()=>r2qSaveNow().catch(e=>r2qSaveStatus('Save failed: '+e.message)),500);};
  let activeR2QDesignId=null;
