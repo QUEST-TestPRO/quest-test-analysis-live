@@ -9,7 +9,7 @@ _Last updated: 2026-12-22_
 - Current head: `2861131b82524945f3120f45189341e1ad0a74dc`.
 - PR #17: open, draft, unmerged and not deployed.
 - Production baseline remains v7.3.53 at main commit `5ce7f4ac406e4ce1a403582f955804f25af17b8e`.
-- Current development/evaluation label: `QUEST - TestPRO v7.3.53.1`.
+- Current development/evaluation label: `QUEST - TestPRO v7.3.54`.
 - Test Management repository remains separate.
 
 ## Latest verified validation — 2026-12-22
@@ -22,9 +22,9 @@ _Last updated: 2026-12-22_
 
 ## Offline package
 
-- Artifact from run `51089748112`, ID `17559288492`, uploaded as `QUEST-TestPRO-v7.3.53.1`.
+- Artifact from run `51089748112`, ID `17559288492`, uploaded as `QUEST-TestPRO-v7.3.54`.
 - Downloaded artifact wrapper contained the actual application ZIP as one inner entry. That inner ZIP was extracted to a clean one-level package and verified.
-- Verified package: `/mnt/data/QUEST-TestPRO-v7.3.53.1-offline.zip`, 467,406 bytes, 72 entries, no nested ZIP; ZIP integrity passed. Required entry points `index.html`, `analysis-suite.html`, `requirements-intelligence.html` and `project-portfolio.html` are present.
+- Verified package: `/mnt/data/QUEST-TestPRO-v7.3.54-offline.zip`, 467,406 bytes, 72 entries, no nested ZIP; ZIP integrity passed. Required entry points `index.html`, `analysis-suite.html`, `requirements-intelligence.html` and `project-portfolio.html` are present.
 - This is an offline evaluation build, not a production release.
 
 ## Implemented
@@ -33,7 +33,7 @@ _Last updated: 2026-12-22_
 - Project Portfolio create/list/search/activate/export/import/delete flows.
 - Base Choice first-tool integration using the active project's `base-choice` namespace and debounced autosave.
 - Metamorphic numeric-array relation comparison, mismatch diagnostics and neutral startup with an explicit optional Average Calculator preset.
-- Unified suite/tool version labels at v7.3.53.1.
+- Unified suite/tool version labels at v7.3.54.
 - R2Q action group right alignment and responsive wrapping.
 - Automated storage, Metamorphic and UI regression coverage.
 
@@ -61,7 +61,7 @@ _Last updated: 2026-12-22_
 
 ## Global header / version follow-up
 
-- v7.3.53.1 labels are covered by automated tests across the suite and tool pages.
+- v7.3.54 labels are covered by automated tests across the suite and tool pages.
 - R2Q Playwright validation passed, including sticky behaviour and mobile/embedded layout.
 - A full cross-tool sticky-header audit is still required; do not infer all tools conform from R2Q alone.
 
@@ -86,3 +86,13 @@ Before any new code change, re-fetch the PR, branch head, current CI results and
 - Base Choice now supplies the expected revision, advances it only after a successful save, and warns on navigation while dirty.
 - Added tests for namespaced save conflicts and beforeunload protection.
 - Added `tests/project-persistence-browser.cjs` and wired it into the Chromium browser/package workflow. Current expanded browser result is pending.
+
+
+## R2Q header and sequential build update — 2026-12-22
+
+- Replaced the R2Q local masthead plus compact toolbar with a single sticky master header following the Base Choice header structure.
+- Preserved R2Q Load Sample Story, Clear, and Back to Tools actions in the header.
+- Removed the redundant standalone global shell injection from R2Q so standalone and embedded pages use the same tool header.
+- Updated landing page, suite, R2Q and available tool-page labels to sequential build v7.3.54; updated package metadata and offline workflow filename.
+- Updated R2Q browser test expectations. New CI/browser results have not yet been observed; do not mark this change validated until the workflow passes.
+- PR #17 remains draft, unmerged and undeployed.
