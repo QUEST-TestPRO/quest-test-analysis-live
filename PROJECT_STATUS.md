@@ -34,12 +34,12 @@ Introduce project-level local persistence in Test Analysis using a central Index
 - Added shape/length checks, per-element tolerance and mismatch diagnostics.
 - Added regression coverage in `tests/metamorphic/evaluator.test.cjs`.
 - Updated `package.json` and the existing workflow to run storage and metamorphic tests together.
-- Latest known workflow run: `51081959622`, in progress at last check; no test pass claim yet.
+- GitHub Actions run `51081959622` passed: 18 existing tests and 7 new Metamorphic evaluator tests (25 total), against code commit `7b6a05d9b04f31254bbc6042916249c67e86ee25`.
 - Startup currently loads an Average Calculator teaching preset. Its mean behaviour is example data, not an inherent default of metamorphic testing. Review whether startup should be blank or the preset should be more clearly labelled.
 
 ## Pending validation
 
-- Confirm latest GitHub Actions results for the current PR head, including Metamorphic Testing regression tests.\n- Browser-validate array scaling with source output [40,80,120] and follow-up output [80,160,240]; expect PASS and useful mismatch details.
+- Browser-validate the updated Metamorphic Testing evaluator; automated tests are green but browser behaviour remains unverified.\n- Browser-validate array scaling with source output [40,80,120] and follow-up output [80,160,240]; expect PASS and useful mismatch details.
 - Browser-test Base Choice project load, edits, autosave, reload and project switching.
 - Verify project A/B data isolation.
 - Verify save failure and conflict behaviour.
