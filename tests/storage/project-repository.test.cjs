@@ -91,3 +91,42 @@ test("namespaced tool saves reject stale revisions without overwriting newer pro
   );
   assert.deepEqual(await repository.getToolData(project.id, "base-choice"), { factors: [{ name: "Latest" }] });
 });
+
+
+test("stores multiple named designs per tool and loads the exact design", async () => {
+  const project = await repository.createProject({ name: "Named designs" });
+  const age = await repository.saveDesign(project.id, { toolKey: "ep-bva", name: "Customer Age", data: { partitions: [1, 2] } });
+  const transfer = await repository.saveDesign(project.id, { toolKey: "ep-bva", name: "Transfer Limits", data: { boundaries: [5000] } });
+  const r2q = await repository.saveDesign(project.id, { toolKey: "r2q", name: "Login Requirements", data: { input: "Login" } });
+  assert.equal((await repository.listDesigns(project.id, "ep-bva")).length, 2);
+  assert.deepEqual((await repository.getDesign(project.id, age.id)).data, { partitions: [1, 2] });
+  assert.equal((await repository.getDesign(project.id, transfer.id)).name, "Transfer Limits");
+  assert.equal((await repository.getDesign(project.id, r2q.id)).toolKey, "r2q");
+});
+
+test("updates, renames, duplicates and deletes designs independently", async () => {
+  const project = await repository.createProject({ name: "Design operations" });
+  const original = await repository.saveDesign(project.id, { toolKey: "pairwise", name: "Device matrix", data: { factors: ["OS"] } });
+  const renamed = await repository.renameDesign(project.id, original.id, "Mobile device matrix");
+  assert.equal(renamed.name, "Mobile device matrix");
+  const copy = await repository.duplicateDesign(project.id, original.id, "Mobile device matrix v2");
+  assert.notEqual(copy.id, original.id);
+  assert.deepEqual(copy.data, original.data);
+  assert.equal(await repository.deleteDesign(project.id, original.id), true);
+  assert.equal(await repository.getDesign(project.id, original.id), null);
+  assert.equal((await repository.listDesigns(project.id)).length, 1);
+  assert.equal((await repository.getDesign(project.id, copy.id)).name, "Mobile device matrix v2");
+});
+
+test("rejects invalid named designs and stale design updates", async () => {
+  const project = await repository.createProject({ name: "Design validation" });
+  await assert.rejects(repository.saveDesign(project.id, { toolKey: "bad/key", name: "X", data: {} }), /stable tool key/);
+  await assert.rejects(repository.saveDesign(project.id, { toolKey: "r2q", name: " ", data: {} }), /design name/);
+  const design = await repository.saveDesign(project.id, { toolKey: "r2q", name: "Initial", data: { input: "A" } });
+  const staleRevision = design.revision;
+  await repository.saveDesign(project.id, { ...design, name: "Updated", data: { input: "B" } }, { updateOnly: true, expectedRevision: staleRevision });
+  await assert.rejects(
+    repository.saveDesign(project.id, { ...design, name: "Stale", data: { input: "C" } }, { updateOnly: true, expectedRevision: staleRevision }),
+    error => error.code === "QUEST_DESIGN_CONFLICT"
+  );
+});
