@@ -1,0 +1,46 @@
+name: QUEST v7.3.53 R2Q Base Choice alignment validation and offline package
+on:
+  push:
+    branches:
+      - ux/r2q-masthead-colour-fix-v7.3.53
+  pull_request:
+    branches:
+      - main
+permissions:
+  contents: read
+jobs:
+  browser-validation-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run browser validation
+        run: |
+          python3 -m http.server 4173 > /tmp/quest-http.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/requirements-intelligence.html >/dev/null; then break; fi
+            sleep 1
+          done
+          node tests/r2q-toolbar-v7.3.53.cjs
+      - name: Package offline application
+        run: |
+          mkdir -p dist
+          zip -qr "dist/QUEST - TestPRO v7.3.53.zip" . \
+            -x ".git/*" "dist/*" ".github/*" "tests/*" "node_modules/*"
+      - name: Upload evaluation ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: QUEST-TestPRO-v7.3.53
+          path: dist/QUEST - TestPRO v7.3.53.zip
+          if-no-files-found: error
+          retention-days: 14
