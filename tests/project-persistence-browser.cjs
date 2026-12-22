@@ -11,6 +11,7 @@ const { chromium } = require("playwright");
   };
   const portfolio = "http://127.0.0.1:4173/project-portfolio.html";
   const baseChoice = "http://127.0.0.1:4173/tools/base-choice.html";
+  const r2q = "http://127.0.0.1:4173/requirements-intelligence.html";
 
   async function createProject(name, code) {
     await page.goto(portfolio);
@@ -72,6 +73,25 @@ const { chromium } = require("playwright");
     await activateProject("Persistence Project B");
     await openBaseChoiceAndWaitForSave();
     check("Switching to Project B keeps Project A data isolated", !(await page.locator('input[data-factor-name]').evaluateAll(xs => xs.some(x => x.value === "A Only Factor"))));
+
+    await page.goto(r2q);
+    await page.locator("#quest-suite-global-header .qsg-project").waitFor();
+    await page.waitForFunction(() => document.querySelector("#quest-suite-global-header .qsg-project")?.textContent === "Project: Persistence Project B");
+    await page.locator("#requirementsInput").fill("As a customer, I want to view my account balance so that I can monitor my funds.");
+    await page.locator("#analyzeButton").click();
+    await page.locator("#quest-suite-global-header button", { hasText: "Save Now" }).click();
+    await page.waitForFunction(() => [...document.querySelectorAll("#quest-suite-global-header .qsg-project")].some(e => e.textContent === "Saved"));
+    check("R2Q design can be explicitly saved to Project B", await page.locator("#requirementsInput").inputValue().includes("view my account balance"));
+
+    await page.reload();
+    await page.waitForFunction(() => document.querySelector("#quest-suite-global-header .qsg-project")?.textContent === "Project: Persistence Project B");
+    check("R2Q input and analysis restore after reload", await page.locator("#requirementsInput").inputValue().includes("view my account balance") && await page.locator("#results").isVisible());
+
+    await activateProject("Persistence Project A");
+    await page.goto(r2q);
+    await page.locator("#quest-suite-global-header .qsg-project").waitFor();
+    await page.waitForFunction(() => document.querySelector("#quest-suite-global-header .qsg-project")?.textContent === "Project: Persistence Project A");
+    check("R2Q data remains isolated between projects", await page.locator("#requirementsInput").inputValue() === "");
   } catch (error) {
     console.error(error);
     failures.push(error.message);
