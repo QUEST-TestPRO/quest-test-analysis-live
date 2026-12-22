@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QUEST - TestPRO v7.3.53.1 | Exploratory Testing Workbench</title>
+  <title>QUEST - TestPRO v7.3.54 | Exploratory Testing Workbench</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -1492,7 +1492,7 @@ body>header.no-print{position:static!important;top:auto!important;z-index:auto!i
 <script id="quest-global-shell-header-script">
 (()=>{const embedded=window.self!==window.top;document.body.dataset.questEmbedded=embedded?'true':'false';
  const shell=document.createElement('header');shell.id='quest-standalone-global-header';shell.setAttribute('role','banner');
- shell.innerHTML='<div class="quest-shell-inner"><div class="quest-shell-brand"><a class="quest-shell-logo" href="index.html" aria-label="QUEST home"><img src="assets/quest-logo-v1.webp" alt="QUEST — Powered by TestPRO"></a><div><h1>Requirements-to-Quality-Engineering Intelligence</h1><p>Quality Engineering Studio</p></div></div><div class="quest-shell-actions"><span class="quest-shell-version">QUEST - TestPRO v7.3.53.1</span><button type="button" id="quest-standalone-tools">← Tools</button></div></div>';
+ shell.innerHTML='<div class="quest-shell-inner"><div class="quest-shell-brand"><a class="quest-shell-logo" href="index.html" aria-label="QUEST home"><img src="assets/quest-logo-v1.webp" alt="QUEST — Powered by TestPRO"></a><div><h1>Requirements-to-Quality-Engineering Intelligence</h1><p>Quality Engineering Studio</p></div></div><div class="quest-shell-actions"><span class="quest-shell-version">QUEST - TestPRO v7.3.54</span><button type="button" id="quest-standalone-tools">← Tools</button></div></div>';
  if(!embedded){document.body.insertBefore(shell,document.body.firstChild);const toolbar=document.getElementById('quest-r2q-sticky-toolbar')||document.getElementById('quest-charter-sticky-toolbar');const measure=()=>{const h=Math.ceil(shell.getBoundingClientRect().height);document.body.style.setProperty('--quest-global-header-offset',h+'px');if(toolbar)toolbar.style.setProperty('top',h+'px','important');};measure();window.addEventListener('resize',measure,{passive:true});if('ResizeObserver'in window)new ResizeObserver(measure).observe(shell);window.addEventListener('load',measure,{once:true});if(document.fonts?.ready)document.fonts.ready.then(measure);document.getElementById('quest-standalone-tools').addEventListener('click',()=>{window.location.href='analysis-suite.html'});}
  else document.body.style.setProperty('--quest-global-header-offset','0px');
  const masthead=document.querySelector('body>header:not(#quest-standalone-global-header)'+(document.querySelector('body>header.no-print')?'.no-print':''));
