@@ -7,7 +7,7 @@ _Last updated: 2026-12-22_
 - **Production baseline:** QUEST - TestPRO v7.3.53
 - **Production main commit:** `5ce7f4ac406e4ce1a403582f955804f25af17b8e`
 - **Development branch:** `design/project-persistence-contract`
-- **Current development head:** `f7a8f2cb2a22bb796d5f6c69c000eef825c9d69`
+- **Current development head:** `2861131b82524945f3120f45189341e1ad0a74dc`
 - **Pull request:** [#17 — Add local-first Test Analysis project repository](https://github.com/QUEST-TestPRO/quest-test-analysis-live/pull/17)
 - **PR state:** Open, draft, unmerged and not deployed.
 - **Current tested build label:** `QUEST - TestPRO v7.3.53.1` (development/evaluation only).
@@ -32,15 +32,15 @@ Introduce project-level local persistence in Test Analysis using a central Index
 ## Latest verified CI — 2026-12-22
 
 - Commit under test: `f7a8f2cb2a22bb796d5f6c69c000eef825c9d69`.
-- Project Storage Tests run `51089790228`: passed.
-- Browser validation and offline package run `51089748112`: passed.
+- Project Storage Tests run `51096964472`: passed.
+- R2Q browser/package run `51096707262`: passed for the previous code checkpoint; the expanded Base Choice project-persistence browser run for the current head is pending.
 - Automated test totals from the browser/package run:
-  - Storage/portfolio/Base Choice: 18 passed.
+  - Storage/portfolio/Base Choice: 21 passed.
   - Metamorphic Testing: 9 passed.
   - Version/R2Q UI regression: 2 passed.
-  - **Total: 29 passed, 0 failed.**
+  - **Total: 32 passed, 0 failed.**
 - Playwright R2Q checks passed for approved masthead and toolbar palette, right-aligned actions, version pill, Load Sample Story/Clear behaviour, sticky global header and compact toolbar, 390px mobile fit, and embedded R2Q header/toolbar behaviour.
-- These browser checks validate R2Q UI/header behaviour only. They do **not** establish browser-level validation of Base Choice project persistence or the Project Portfolio workflows.
+- The R2Q browser checks validate R2Q UI/header behaviour only. A new Playwright project-persistence scenario now covers Base Choice project A/B isolation, autosave, reload and switching; its run is pending and must pass before browser validation is marked complete.
 
 ## Offline evaluation package
 
@@ -53,9 +53,9 @@ Introduce project-level local persistence in Test Analysis using a central Index
 
 ## Pending validation
 
-- Browser-test Base Choice project creation/activation, edits, autosave, reload and project switching.
-- Verify project A/B data isolation in the browser.
-- Exercise save failure/conflict and navigation while a save is pending.
+- Complete the expanded Playwright Base Choice project A/B persistence run (workflow run currently pending).
+- Confirm project A/B data isolation in the browser workflow.
+- Review browser results for save failure/conflict and the beforeunload navigation warning; the static/IndexedDB regression suite now covers revision conflict and warning wiring.
 - Validate Project Portfolio create, activate, search, export, import and delete flows in a browser.
 - Verify user-facing save-status placement and recovery behaviour.
 - Continue header/sticky-toolbar audit across all tool pages; R2Q is not sufficient evidence for the entire suite.
@@ -73,8 +73,17 @@ Introduce project-level local persistence in Test Analysis using a central Index
 
 ## Immediate next action
 
-Continue with browser-level Base Choice persistence validation. Do not integrate another tool until active-project loading, save/reload, project isolation and pending-save behaviour have been exercised and any demonstrated defects corrected.
+Complete the expanded Playwright Base Choice project persistence run, then inspect Project Portfolio browser flows and remaining cross-tool header behaviour. Do not integrate another tool until active-project loading, save/reload, project isolation and pending-save behaviour have been exercised and any demonstrated defects corrected.
 
 ## Evidence discipline
 
 Only record facts verified against GitHub, CI logs, package contents or actual browser results. Clearly distinguish implementation, automated tests, browser checks, pending validation, merge and deployment.
+
+
+## Latest Base Choice persistence hardening
+
+- Namespaced tool saves now accept an expected project revision and reject stale revisions with `QUEST_PROJECT_CONFLICT` instead of overwriting newer data.
+- Base Choice passes its loaded/successfully saved revision to each autosave.
+- Base Choice now warns before leaving while project changes remain unsaved.
+- Added regression coverage for stale tool-save conflicts and navigation-warning wiring.
+- Added `tests/project-persistence-browser.cjs` to exercise project A/B isolation, autosave, reload and switching in Chromium; added it to the R2Q/offline workflow. Current browser result is pending.
