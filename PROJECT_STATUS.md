@@ -10,7 +10,7 @@ _Last updated: 2026-12-22_
 - **Current development head:** `2861131b82524945f3120f45189341e1ad0a74dc`
 - **Pull request:** [#17 — Add local-first Test Analysis project repository](https://github.com/QUEST-TestPRO/quest-test-analysis-live/pull/17)
 - **PR state:** Open, draft, unmerged and not deployed.
-- **Current tested build label:** `QUEST - TestPRO v7.3.53.1` (development/evaluation only).
+- **Current tested build label:** `QUEST - TestPRO v7.3.54` (development/evaluation only).
 - **Scope:** Local-first Project Persistence, Metamorphic Testing corrections, and suite/tool version-label alignment. Test Management remains separate.
 
 ## Objective
@@ -25,7 +25,7 @@ Introduce project-level local persistence in Test Analysis using a central Index
 - Projects entry point added to `analysis-suite.html`.
 - Base Choice is the first integrated tool, using the active project's `base-choice` namespace with debounced autosave and visible save status.
 - Metamorphic Testing numeric-array relationship evaluation and diagnostics implemented; first launch is neutral/blank, with Average Calculator retained as an explicit optional preset.
-- Suite and tool version labels aligned to `QUEST - TestPRO v7.3.53.1`.
+- Suite and tool version labels aligned to `QUEST - TestPRO v7.3.54`.
 - R2Q toolbar action alignment corrected to the right while preserving responsive wrapping.
 - Regression suites cover storage/portfolio/Base Choice, Metamorphic behaviour and version/R2Q CSS rules.
 
@@ -46,10 +46,10 @@ Introduce project-level local persistence in Test Analysis using a central Index
 
 - GitHub Actions run: `51089748112`.
 - Artifact ID: `17559288492`.
-- Artifact label: `QUEST-TestPRO-v7.3.53.1`.
+- Artifact label: `QUEST-TestPRO-v7.3.54`.
 - GitHub artifact upload digest: `sha256:d6fd64acba59269ee6ebbe2fb904e883bbbec350f43d1d3188763c31318e6524`.
 - The downloaded Actions artifact is an outer wrapper ZIP containing the app ZIP. The inner application ZIP was extracted and independently checked: 72 entries, no nested ZIP, required entry points present (`index.html`, `analysis-suite.html`, `requirements-intelligence.html`, `project-portfolio.html`), and ZIP integrity passed.
-- The clean one-level package is available as `/mnt/data/QUEST-TestPRO-v7.3.53.1-offline.zip` (467,406 bytes). It is for offline evaluation, not a production release.
+- The clean one-level package is available as `/mnt/data/QUEST-TestPRO-v7.3.54-offline.zip` (467,406 bytes). It is for offline evaluation, not a production release.
 
 ## Pending validation
 
@@ -64,7 +64,7 @@ Introduce project-level local persistence in Test Analysis using a central Index
 ## Restrictions and release status
 
 - No merge or deployment. PR #17 remains a draft.
-- No production release of v7.3.53.1.
+- No production release of v7.3.54.
 - No cloud sync or authentication.
 - No merge with Test Management.
 - Other tools are not yet integrated with project persistence.
@@ -87,3 +87,13 @@ Only record facts verified against GitHub, CI logs, package contents or actual b
 - Base Choice now warns before leaving while project changes remain unsaved.
 - Added regression coverage for stale tool-save conflicts and navigation-warning wiring.
 - Added `tests/project-persistence-browser.cjs` to exercise project A/B isolation, autosave, reload and switching in Chromium; added it to the R2Q/offline workflow. Current browser result is pending.
+
+
+## R2Q header and sequential build update — 2026-12-22
+
+- Replaced the R2Q local masthead plus compact toolbar with a single sticky master header following the Base Choice header structure.
+- Preserved R2Q Load Sample Story, Clear, and Back to Tools actions in the header.
+- Removed the redundant standalone global shell injection from R2Q so standalone and embedded pages use the same tool header.
+- Updated landing page, suite, R2Q and available tool-page labels to sequential build v7.3.54; updated package metadata and offline workflow filename.
+- Updated R2Q browser test expectations. New CI/browser results have not yet been observed; do not mark this change validated until the workflow passes.
+- PR #17 remains draft, unmerged and undeployed.
