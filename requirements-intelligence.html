@@ -130,7 +130,6 @@ header .header-actions {
   r2qSaveReady=true;input.addEventListener('input',r2qScheduleSave);domainSelect.addEventListener('change',r2qScheduleSave);
  },saveNow:r2qSaveNow};
  window.addEventListener('beforeunload',e=>{if(r2qSaveDirty){e.preventDefault();e.returnValue='';}});
- input.addEventListener('input',()=>{if(r2qSaveReady)r2qScheduleSave();});
  document.getElementById('analyzeButton').addEventListener('click',()=>r2qScheduleSave());
  document.getElementById('sampleButton').addEventListener('click',()=>r2qScheduleSave());
  document.getElementById('clearButton').addEventListener('click',()=>r2qScheduleSave());
