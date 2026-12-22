@@ -1,4 +1,4 @@
-# QUEST - TestPRO v7.3.55
+# QUEST - TestPRO v7.3.56
 
 - Added a shared suite-level header with Home, Tools, Projects and active-project context.
 - Preserved individual tool headers beneath the shared suite header.
@@ -54,3 +54,12 @@ Significant project changes are recorded here. This is a milestone summary, not 
 
 - Expanded project save/restore to Pairwise, State Transition and Metamorphic Testing.
 - Renamed standalone HTML export actions to clarify that they download a tool file rather than save project data.
+
+
+## v7.3.56 — named designs foundation and responsive baseline
+- Added project-scoped named-design repository operations: list, load, create/update, rename, duplicate and delete. Designs are logical records stored within the project, not separate physical files.
+- Added storage tests for multiple designs per tool, exact design retrieval, independent duplication/deletion, validation and revision conflicts.
+- Added a shared responsive baseline for non-Home pages, including compact mobile navigation, horizontal scrolling for wide data tables, responsive grids/forms and tablet spacing.
+- Replaced the Project Portfolio text wordmark with the approved QUEST logo asset.
+- Kept Home free of the shared suite header while aligning its displayed version to v7.3.56.
+- Full UI integration of named designs across individual tools and real-device responsive validation remain pending; CI must pass before an evaluation ZIP is issued.
