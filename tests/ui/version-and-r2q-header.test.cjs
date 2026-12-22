@@ -36,13 +36,16 @@ test("all non-Home pages load the shared suite header", () => { for (const relat
 
 test("standalone HTML export actions are clearly distinguished from project saving", () => { for (const relative of pages) { const html = fs.readFileSync(path.join(root, relative), "utf8"); assert.ok(!html.includes("Save Tool (.html)"), relative + " still uses the ambiguous Save Tool label"); } });
 
-test("R2Q uses the Base Choice master header with sticky positioning and right-aligned actions", () => {
+test("R2Q uses a freshly rebuilt non-sticky page identity row", () => {
   const html = fs.readFileSync(path.join(root, "requirements-intelligence.html"), "utf8");
-  assert.match(html, /<header class="quest-master-header">/);
-  assert.match(html, /position:sticky;top:0;z-index:1000/);
-  assert.match(html, /\.quest-master-actions\{[^}]*justify-content:flex-end/);
-  assert.match(html, /\.quest-master-actions\{[^}]*margin-left:auto/);
-  assert.match(html, /flex-wrap:wrap/);
+  assert.match(html, /<section class="r2q-page-heading"/);
+  assert.match(html, /r2q-page-heading__brand/);
+  assert.match(html, /R2Q Wizard/);
+  assert.match(html, /QUEST - TestPRO v7.3.56/);
+  assert.match(html, /r2q-page-heading__back/);
+  assert.doesNotMatch(html, /<header class="quest-master-header">/);
+  assert.match(html, /\.r2q-page-heading\{[^}]*grid-template-columns/);
+  assert.match(html, /@media\(max-width:760px\)/);
 });
 
 test("Home remains free of the shared suite header", () => {
