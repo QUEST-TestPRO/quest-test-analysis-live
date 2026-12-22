@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>QUEST - TestPRO v7.3.54 | Project Portfolio</title>
+<title>QUEST - TestPRO v7.3.55 | Project Portfolio</title>
 <link rel="icon" href="assets/favicon.ico" sizes="any">
 <style>
 :root{--navy:#0b192c;--navy2:#132743;--orange:#f97316;--bg:#f8fafc;--line:#e2e8f0;--muted:#64748b;--text:#1e293b;--green:#15803d;--red:#b91c1c}
@@ -27,7 +27,7 @@ footer{text-align:center;color:#94a3b8;font-size:12px;padding:22px}
 </style>
 </head>
 <body>
-<header><div class="head"><div class="brand"><div class="logo">QUEST<span>.</span></div><div><h1>Project Portfolio</h1><p>QUEST - TestPRO Test Analysis · v7.3.54</p></div></div><a class="btn secondary" href="analysis-suite.html">← Back to Test Analysis</a></div></header>
+<header><div class="head"><div class="brand"><div class="logo">QUEST<span>.</span></div><div><h1>Project Portfolio</h1><p>QUEST - TestPRO Test Analysis · v7.3.55</p></div></div><a class="btn secondary" href="analysis-suite.html">← Back to Test Analysis</a></div></header>
 <main>
 <section class="intro"><div><h2>Your projects</h2><p>Create, open, back up and manage your local Test Analysis projects.</p></div><button class="primary" id="newProjectBtn">＋ New Project</button></section>
 <div id="notice" class="notice" role="status" aria-live="polite"></div>
@@ -73,7 +73,7 @@ function render(){
 async function refresh(){projects=await repo.listProjects();window.__activeProjectId=await repo.getActiveProjectId();render()}
 async function activate(id){try{await repo.setActiveProjectId(id);window.__activeProjectId=id;await refresh();notice("Active project updated.","ok");}catch(e){notice(e.message,"error")}}
 function download(name,text){const blob=new Blob([text],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-async function exportProject(id){try{const payload=await repo.exportProject(id,"QUEST - TestPRO v7.3.54");const p=projects.find(x=>x.id===id);download((p.code||p.name).replace(/[^a-z0-9_-]+/gi,"-")+".quest",JSON.stringify(payload,null,2));notice("Project backup exported.","ok")}catch(e){notice("Export failed: "+e.message,"error")}}
+async function exportProject(id){try{const payload=await repo.exportProject(id,"QUEST - TestPRO v7.3.55");const p=projects.find(x=>x.id===id);download((p.code||p.name).replace(/[^a-z0-9_-]+/gi,"-")+".quest",JSON.stringify(payload,null,2));notice("Project backup exported.","ok")}catch(e){notice("Export failed: "+e.message,"error")}}
 async function deleteProject(project){if(!confirm('Delete project "'+project.name+'"? This removes its saved local project data. Export a backup first if you need one.'))return;try{await repo.deleteProject(project.id);await refresh();notice("Project deleted.","ok")}catch(e){notice("Delete failed: "+e.message,"error")}}
 el("newProjectBtn").addEventListener("click",()=>{el("projectForm").reset();el("projectDialog").showModal();el("projectName").focus()});
 el("cancelBtn").addEventListener("click",()=>el("projectDialog").close());
@@ -84,4 +84,5 @@ el("fileInput").addEventListener("change",async e=>{const file=e.target.files&&e
 refresh().catch(err=>{notice("Project storage is unavailable: "+err.message,"error");el("projects").textContent="Unable to load projects. Your existing data has not been changed."});
 })();
 </script>
+<script src="shared/global-header.js"></script>
 </body></html>
