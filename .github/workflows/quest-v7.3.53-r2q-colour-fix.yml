@@ -5,6 +5,8 @@ on:
       - design/project-persistence-contract
     paths:
       - "requirements-intelligence.html"
+      - "tests/storage/**"
+      - "shared/project-repository.js"
       - "shared/global-header.js"
       - "package.json"
       - "tests/ui/**"
