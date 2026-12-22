@@ -79,7 +79,6 @@ const { chromium } = require("playwright");
     check("Switching to Project B keeps Project A data isolated", !(await page.locator('input[data-factor-name]').evaluateAll(xs => xs.some(x => x.value === "A Only Factor"))));
 
     await page.goto(r2q);
-    await page.locator("#quest-suite-global-header .qsg-project:not([hidden])").waitFor();
     await page.waitForFunction(() => document.querySelector("#quest-suite-global-header .qsg-project:not([hidden])")?.textContent === "Project: Persistence Project B");
     await page.locator("#requirementsInput").fill("As a customer, I want to view my account balance so that I can monitor my funds.");
     await page.locator("#analyzeButton").click();
@@ -93,7 +92,6 @@ const { chromium } = require("playwright");
 
     await activateProject("Persistence Project A");
     await page.goto(r2q);
-    await page.locator("#quest-suite-global-header .qsg-project:not([hidden])").waitFor();
     await page.waitForFunction(() => document.querySelector("#quest-suite-global-header .qsg-project:not([hidden])")?.textContent === "Project: Persistence Project A");
     check("R2Q data remains isolated between projects", await page.locator("#requirementsInput").inputValue() === "");
 
