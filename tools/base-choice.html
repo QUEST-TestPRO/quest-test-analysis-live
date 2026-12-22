@@ -319,7 +319,28 @@
         }, 450);
       }
 
+      let activeNamedDesignId = null;
       window.QUESTToolPersistence = {
+        toolKey: 'base-choice',
+        listDesigns: async () => window.QUESTTestAnalysisProjectRepository.listDesigns(activeProjectId, 'base-choice'),
+        snapshot: () => JSON.parse(JSON.stringify(state)),
+        loadDesign: async (design) => {
+          if (!design || design.toolKey !== 'base-choice' || !design.data || !Array.isArray(design.data.factors) || !Array.isArray(design.data.rules)) throw new Error('This is not a valid Base Choice design.');
+          state = JSON.parse(JSON.stringify(design.data));
+          activeNamedDesignId = design.id;
+          const ids = [...state.factors.map(x => x.id), ...state.factors.flatMap(x => x.choices.map(c => c.id)), ...state.rules.map(x => x.id)];
+          nextId = Math.max(1, ...ids.map(id => Number(String(id).split('_').pop()) + 1).filter(Number.isFinite));
+          renderAll();
+          setProjectSaveStatus('Loaded design · ' + design.name, 'saved');
+        },
+        saveDesign: async (name, existingId) => {
+          if (!activeProjectId || !projectSaveReady) throw new Error('Open a project before saving this design.');
+          await window.QUESTToolPersistence.saveNow();
+          const saved = await window.QUESTTestAnalysisProjectRepository.saveDesign(activeProjectId, { id: existingId || undefined, toolKey: 'base-choice', name, data: JSON.parse(JSON.stringify(state)) }, existingId ? { updateOnly: true } : undefined);
+          activeNamedDesignId = saved.id;
+          return saved;
+        },
+        currentDesignId: () => activeNamedDesignId,
         saveNow: async function () {
           if (!activeProjectId || !projectSaveReady) throw new Error('Open a project before saving this design.');
           clearTimeout(projectSaveTimer);
