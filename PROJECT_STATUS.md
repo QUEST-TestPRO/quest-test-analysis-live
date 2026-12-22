@@ -1,0 +1,55 @@
+# QUEST Test Analysis — Project Status
+
+_Last updated: 2026-12-22_
+
+## Authoritative references
+
+- **Production baseline:** QUEST - TestPRO v7.3.53
+- **Production main commit:** `5ce7f4ac406e4ce1a403582f955804f25af17b8e`
+- **Development branch:** `design/project-persistence-contract`
+- **Pull request:** [#17 — Add local-first Test Analysis project repository](https://github.com/QUEST-TestPRO/quest-test-analysis-live/pull/17)
+- **PR state at last verification:** Open, draft, not merged, mergeable.
+- **Head commit at last verification:** `e832d4b91617b03687b73802f32d5f0b62b259fc`
+- **Development scope:** Project persistence stream labelled v7.3.55; this is not a production release.
+
+## Objective
+
+Introduce project-level local persistence in Test Analysis using a central IndexedDB repository, then connect tools incrementally. Test Management remains separate.
+
+## Completed on the development branch
+
+- Persistence architecture contract documented at `docs/architecture/project-persistence-contract.md`.
+- Central repository added at `shared/project-repository.js`.
+- Project Portfolio added at `project-portfolio.html`.
+- Projects link added to `analysis-suite.html`.
+- Dedicated repository and portfolio tests added under `tests/storage/`.
+- First tool integration started: Base Choice uses the `base-choice` namespace for factors, choices, base selections and rules, with debounced autosave and visible save status.
+- Repository-level tests previously reported as passing in an earlier run; verify current workflow evidence before relying on that result.
+
+## Pending validation
+
+- Confirm latest GitHub Actions results for the current PR head.
+- Browser-test Base Choice project load, edits, autosave, reload and project switching.
+- Verify project A/B data isolation.
+- Verify save failure and conflict behaviour.
+- Check unsaved changes/navigation behaviour and toolbar save-status presentation.
+- Review whether autosave can be lost during navigation and whether a flush/recovery mechanism is needed.
+- Validate project portfolio create, activate, export, import and delete flows in a browser.
+
+## Not completed / restrictions
+
+- No merge or deployment.
+- No production release of the persistence feature.
+- No complete browser validation.
+- No verified offline ZIP deliverable.
+- Other tools are not yet integrated.
+- Test Charter LocalStorage migration is a separate future step; preserve legacy data.
+- Do not introduce cloud sync, authentication, or merge with Test Management.
+
+## Next approved action
+
+Continue validation of the Base Choice integration. First verify the current PR head and CI results, then establish browser-level scenarios and address any defects before integrating another tool.
+
+## Evidence discipline
+
+Update this file only with facts verified against GitHub, test output, or actual browser results. Clearly label earlier results and pending checks. Never infer a successful test, merge, deployment, or package from a planned action.
