@@ -215,6 +215,7 @@ const fs = require("node:fs");
         const headerMetrics = await sharedHeader.evaluate(el => ({ position: getComputedStyle(el).position, width: el.clientWidth, scrollWidth: el.scrollWidth }));
         const pageMetrics = await page.evaluate(() => ({ width: document.documentElement.clientWidth, scrollWidth: document.documentElement.scrollWidth, innerWidth: window.innerWidth }));
         check(path + " shared header remains sticky at " + width + "px", headerMetrics.position === "sticky");
+        check(path + " shared header has no horizontal overflow at " + width + "px", headerMetrics.scrollWidth <= headerMetrics.width + 1);
         check(path + " has no horizontal page overflow at " + width + "px", pageMetrics.scrollWidth <= pageMetrics.width + 1 && pageMetrics.width <= pageMetrics.innerWidth + 1);
       }
     }
