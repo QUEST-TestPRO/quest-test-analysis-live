@@ -5,7 +5,9 @@ const path = require("node:path");
 
 const root = path.resolve(__dirname, "..", "..");
 const pages = [
+  "index.html",
   "analysis-suite.html",
+  "project-portfolio.html",
   "requirements-intelligence.html",
   "tools/base-choice.html",
   "tools/black-box-techniques-lab.html",
@@ -19,19 +21,22 @@ const pages = [
   "tools/rbt-register.html",
   "tools/state-transition.html"
 ];
-const expected = "QUEST - TestPRO v7.3.53.1";
+const expected = "QUEST - TestPRO v7.3.54";
 
-test("all suite and tool pages display the same tested build", () => {
+test("all suite and tool pages display only the same tested build", () => {
   for (const relative of pages) {
     const html = fs.readFileSync(path.join(root, relative), "utf8");
     assert.ok(html.includes(expected), relative + " is missing " + expected);
-    assert.doesNotMatch(html, /QUEST\s*-\s*TestPRO(?:\s+TA)?\s*v7\.3\.(?:46|50|53)(?!\.1)/, relative + " contains an obsolete version label");
+    const versions = [...new Set([...html.matchAll(/v7\.3\.\d+(?:\.\d+)?/g)].map(match => match[0]))];
+    assert.deepEqual(versions, ["v7.3.54"], relative + " contains inconsistent version labels: " + versions.join(", "));
   }
 });
 
-test("R2Q header actions are right-aligned and can wrap", () => {
+test("R2Q uses the Base Choice master header with sticky positioning and right-aligned actions", () => {
   const html = fs.readFileSync(path.join(root, "requirements-intelligence.html"), "utf8");
-  assert.match(html, /\.header-actions\{[^}]*justify-content:flex-end/);
-  assert.match(html, /\.header-actions\{[^}]*margin-left:auto/);
+  assert.match(html, /<header class="quest-master-header">/);
+  assert.match(html, /position:sticky;top:0;z-index:1000/);
+  assert.match(html, /\.quest-master-actions\{[^}]*justify-content:flex-end/);
+  assert.match(html, /\.quest-master-actions\{[^}]*margin-left:auto/);
   assert.match(html, /flex-wrap:wrap/);
 });
