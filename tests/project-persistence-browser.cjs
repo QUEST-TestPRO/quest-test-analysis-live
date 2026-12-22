@@ -46,6 +46,10 @@ const { chromium } = require("playwright");
   try {
     await createProject("Persistence Project A", "PERSIST-A");
     await openBaseChoiceAndWaitForSave();
+    check("Base Choice displays the shared suite header and active project", await page.locator("#quest-suite-global-header").count() === 1 && await page.locator("#quest-suite-global-header .qsg-project").innerText() === "Project: Persistence Project A");
+    await page.locator("#quest-suite-global-header button", { hasText: "Save Now" }).click();
+    await page.waitForFunction(() => [...document.querySelectorAll("#quest-suite-global-header .qsg-project")].some(e => e.textContent === "Saved"));
+    check("Base Choice exposes an explicit Save Now action", await page.locator("#quest-suite-global-header button", { hasText: "Save Now" }).count() === 1);
 
     await page.locator("#newFactorNameInput").fill("A Only Factor");
     await page.locator("#btnAddFactor").click();
