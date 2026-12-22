@@ -19,9 +19,10 @@ const assert = require('node:assert/strict');
     await page.waitForTimeout(150);
     const r2qScroll = await page.evaluate(() => ({
       toolbarTop: document.querySelector('#quest-r2q-sticky-toolbar').getBoundingClientRect().top,
+      shellBottom: document.querySelector('#quest-standalone-global-header').getBoundingClientRect().bottom,
       mastheadBottom: document.querySelector('body > header:not(#quest-standalone-global-header)').getBoundingClientRect().bottom
     }));
-    check('R2Q toolbar remains pinned after scroll', Math.abs(r2qScroll.toolbarTop) <= 1, JSON.stringify(r2qScroll));
+    check('R2Q toolbar remains pinned after scroll', Math.abs(r2qScroll.toolbarTop - r2qScroll.shellBottom) <= 1, JSON.stringify(r2qScroll));
     check('R2Q large masthead has scrolled away', r2qScroll.mastheadBottom <= 1, JSON.stringify(r2qScroll));
     await page.locator('#quest-r2q-sticky-toolbar button').click();
     await page.waitForURL('**/analysis-suite.html');
