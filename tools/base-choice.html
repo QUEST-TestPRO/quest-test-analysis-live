@@ -283,6 +283,8 @@
       let projectSaveStatus = null;
       let projectSaveRevision = null;
       let projectSaveReady = false;
+      let projectSaveDirty = false;
+      let projectSaveGeneration = 0;
       let projectSaveInFlight = Promise.resolve();
 
       function setProjectSaveStatus(message, status) {
@@ -294,15 +296,20 @@
       function scheduleProjectSave() {
         if (!projectSaveReady || !activeProjectId) return;
         clearTimeout(projectSaveTimer);
+        projectSaveDirty = true;
+        const generation = ++projectSaveGeneration;
         setProjectSaveStatus('Unsaved changes', 'pending');
         projectSaveTimer = setTimeout(() => {
           const snapshot = JSON.parse(JSON.stringify(state));
           projectSaveInFlight = projectSaveInFlight.then(async () => {
             setProjectSaveStatus('Saving…', 'saving');
             try {
-              const saved = await window.QUESTTestAnalysisProjectRepository.saveToolData(activeProjectId, 'base-choice', snapshot);
+              const saved = await window.QUESTTestAnalysisProjectRepository.saveToolData(
+                activeProjectId, 'base-choice', snapshot, { expectedRevision: projectSaveRevision }
+              );
               projectSaveRevision = saved.revision;
-              setProjectSaveStatus('Saved', 'saved');
+              if (generation === projectSaveGeneration) projectSaveDirty = false;
+              setProjectSaveStatus(projectSaveDirty ? 'Unsaved changes' : 'Saved', projectSaveDirty ? 'pending' : 'saved');
             } catch (error) {
               setProjectSaveStatus(error && error.code === 'QUEST_PROJECT_CONFLICT' ? 'Save conflict — reload project' : 'Save failed — retry after checking storage', 'error');
               showToast('Project save failed: ' + error.message);
@@ -310,6 +317,12 @@
           });
         }, 450);
       }
+
+      window.addEventListener('beforeunload', (event) => {
+        if (!projectSaveDirty) return;
+        event.preventDefault();
+        event.returnValue = '';
+      });
 
       function showToast(msg) {
         const toastEl = document.getElementById('toast');
@@ -853,6 +866,7 @@
             return;
           }
           if (projectSaveStatus) projectSaveStatus.textContent = 'Project: ' + project.name;
+          projectSaveRevision = Number.isInteger(project.revision) ? project.revision : 0;
           const savedState = await repository.getToolData(activeProjectId, 'base-choice');
           if (savedState && Array.isArray(savedState.factors) && Array.isArray(savedState.rules)) {
             state = {
