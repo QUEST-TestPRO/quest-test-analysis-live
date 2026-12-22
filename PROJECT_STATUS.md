@@ -7,76 +7,74 @@ _Last updated: 2026-12-22_
 - **Production baseline:** QUEST - TestPRO v7.3.53
 - **Production main commit:** `5ce7f4ac406e4ce1a403582f955804f25af17b8e`
 - **Development branch:** `design/project-persistence-contract`
+- **Current development head:** `f7a8f2cb2a22bb796d5f6c69c000eef825c9d69`
 - **Pull request:** [#17 — Add local-first Test Analysis project repository](https://github.com/QUEST-TestPRO/quest-test-analysis-live/pull/17)
-- **PR state at last verification:** Open, draft, not merged, mergeable.
-- **Base Choice integration commit:** `e832d4b91617b03687b73802f32d5f0b62b259fc`
-- **Documentation commits:** README `e29b6b9b9366b78cb04126f0548fad95a241e37f`; status `655e3c442c73b066312140cdfb9430921c6c2d94`; handoff `f80e2927130ac2b728c85bc2d64a7ddd6d0744a6`; changelog `4908737f1d1c7337d16d109a96ded0d954bab435`.
-- **Current branch head after documentation commits:** `4908737f1d1c7337d16d109a96ded0d954bab435` (re-verify before next change).
-- **Development scope:** Project persistence stream labelled v7.3.55; this is not a production release.
+- **PR state:** Open, draft, unmerged and not deployed.
+- **Current tested build label:** `QUEST - TestPRO v7.3.53.1` (development/evaluation only).
+- **Scope:** Local-first Project Persistence, Metamorphic Testing corrections, and suite/tool version-label alignment. Test Management remains separate.
 
 ## Objective
 
-Introduce project-level local persistence in Test Analysis using a central IndexedDB repository, then connect tools incrementally. Test Management remains separate.
+Introduce project-level local persistence in Test Analysis using a central IndexedDB repository, then connect tools incrementally. Do not merge Test Analysis with Test Management.
 
-## Completed on the development branch
+## Implemented on the development branch
 
-- Persistence architecture contract documented at `docs/architecture/project-persistence-contract.md`.
-- Central repository added at `shared/project-repository.js`.
-- Project Portfolio added at `project-portfolio.html`.
-- Projects link added to `analysis-suite.html`.
-- Dedicated repository and portfolio tests added under `tests/storage/`.
-- First tool integration started: Base Choice uses the `base-choice` namespace for factors, choices, base selections and rules, with debounced autosave and visible save status.
-- Repository-level tests previously reported as passing in an earlier run; verify current workflow evidence before relying on that result.
+- Persistence architecture contract: `docs/architecture/project-persistence-contract.md`.
+- Central IndexedDB repository: `shared/project-repository.js`.
+- Project Portfolio: `project-portfolio.html`, supporting project create, list/search, activate, backup/export, import as a new project, and delete confirmation.
+- Projects entry point added to `analysis-suite.html`.
+- Base Choice is the first integrated tool, using the active project's `base-choice` namespace with debounced autosave and visible save status.
+- Metamorphic Testing numeric-array relationship evaluation and diagnostics implemented; first launch is neutral/blank, with Average Calculator retained as an explicit optional preset.
+- Suite and tool version labels aligned to `QUEST - TestPRO v7.3.53.1`.
+- R2Q toolbar action alignment corrected to the right while preserving responsive wrapping.
+- Regression suites cover storage/portfolio/Base Choice, Metamorphic behaviour and version/R2Q CSS rules.
 
-## Metamorphic Testing evaluator correction
+## Latest verified CI — 2026-12-22
 
-- Updated `tools/metamorphic-testing.html` to compare numeric arrays element by element for supported numeric relationships.
-- Added shape/length checks, per-element tolerance and mismatch diagnostics.
-- Added regression coverage in `tests/metamorphic/evaluator.test.cjs`.
-- Updated `package.json` and the existing workflow to run storage and metamorphic tests together.
-- GitHub Actions run `51081959622` passed: 18 existing tests and 7 new Metamorphic evaluator tests (25 total), against code commit `7b6a05d9b04f31254bbc6042916249c67e86ee25`.
-- Startup currently loads an Average Calculator teaching preset. Its mean behaviour is example data, not an inherent default of metamorphic testing. Review whether startup should be blank or the preset should be more clearly labelled.
+- Commit under test: `f7a8f2cb2a22bb796d5f6c69c000eef825c9d69`.
+- Project Storage Tests run `51089790228`: passed.
+- Browser validation and offline package run `51089748112`: passed.
+- Automated test totals from the browser/package run:
+  - Storage/portfolio/Base Choice: 18 passed.
+  - Metamorphic Testing: 9 passed.
+  - Version/R2Q UI regression: 2 passed.
+  - **Total: 29 passed, 0 failed.**
+- Playwright R2Q checks passed for approved masthead and toolbar palette, right-aligned actions, version pill, Load Sample Story/Clear behaviour, sticky global header and compact toolbar, 390px mobile fit, and embedded R2Q header/toolbar behaviour.
+- These browser checks validate R2Q UI/header behaviour only. They do **not** establish browser-level validation of Base Choice project persistence or the Project Portfolio workflows.
 
-## Neutral Metamorphic Testing startup
+## Offline evaluation package
 
-- Removed the automatic Average Calculator teaching setup from first launch.
-- First launch now starts with blank source and relation fields, without assuming the function computes a mean.
-- Average Calculator remains available through the explicit "Average Calculator Preset" button.
-- Added regression checks for neutral startup and continued preset availability.
-- Latest startup-change CI result is not yet verified.
-
-## Latest verified validation — 2026-12-22
-
-- PR head: `48e6c5bbf73d601749d5f6c69c000eef825c9d69`; PR #17 is open/draft, not merged/deployed.
-- Project Storage Tests run `51082654968` passed 27 tests: 18 storage/portfolio/Base Choice tests and 9 Metamorphic tests.
-- Offline evaluation ZIP artifact from run `51082654966`: `QUEST-TestPRO-v7.3.53`, 458,927 bytes. Download URL: https://github.com/QUEST-TestPRO/quest-test-analysis-live/actions/runs/51082654966/artifacts/17556402740
-- Browser run `51082654966` passed R2Q toolbar/header checks only. It does not establish browser validation of Metamorphic evaluator or Base Choice persistence.
-- ZIP is a PR-merge-checkout evaluation package, not a production v7.3.53 release.
+- GitHub Actions run: `51089748112`.
+- Artifact ID: `17559288492`.
+- Artifact label: `QUEST-TestPRO-v7.3.53.1`.
+- GitHub artifact upload digest: `sha256:d6fd64acba59269ee6ebbe2fb904e883bbbec350f43d1d3188763c31318e6524`.
+- The downloaded Actions artifact is an outer wrapper ZIP containing the app ZIP. The inner application ZIP was extracted and independently checked: 72 entries, no nested ZIP, required entry points present (`index.html`, `analysis-suite.html`, `requirements-intelligence.html`, `project-portfolio.html`), and ZIP integrity passed.
+- The clean one-level package is available as `/mnt/data/QUEST-TestPRO-v7.3.53.1-offline.zip` (467,406 bytes). It is for offline evaluation, not a production release.
 
 ## Pending validation
 
-- Browser-test array scaling with source output [40,80,120] and follow-up output [80,160,240]; expect PASS and useful mismatch details.\n- Browser-test neutral startup and optional Average Calculator preset.
-- Browser-test Base Choice project load, edits, autosave, reload and project switching.
-- Verify project A/B data isolation.
-- Verify save failure and conflict behaviour.
-- Check unsaved changes/navigation behaviour and toolbar save-status presentation.
-- Review whether autosave can be lost during navigation and whether a flush/recovery mechanism is needed.
-- Validate project portfolio create, activate, export, import and delete flows in a browser.
+- Browser-test Base Choice project creation/activation, edits, autosave, reload and project switching.
+- Verify project A/B data isolation in the browser.
+- Exercise save failure/conflict and navigation while a save is pending.
+- Validate Project Portfolio create, activate, search, export, import and delete flows in a browser.
+- Verify user-facing save-status placement and recovery behaviour.
+- Continue header/sticky-toolbar audit across all tool pages; R2Q is not sufficient evidence for the entire suite.
+- Test legacy Test Charter LocalStorage migration separately before changing or removing legacy data.
 
-## Not completed / restrictions
+## Restrictions and release status
 
-- No merge or deployment.
-- No production release of the persistence feature.
-- No complete browser validation.
-- Offline evaluation ZIP artifact is available from GitHub Actions run 51082654966; no local sandbox copy has been created.
-- Other tools are not yet integrated.
-- Test Charter LocalStorage migration is a separate future step; preserve legacy data.
-- Do not introduce cloud sync, authentication, or merge with Test Management.
+- No merge or deployment. PR #17 remains a draft.
+- No production release of v7.3.53.1.
+- No cloud sync or authentication.
+- No merge with Test Management.
+- Other tools are not yet integrated with project persistence.
+- Preserve legacy Test Charter LocalStorage data until migration is verified.
+- Do not claim complete browser validation: Base Choice persistence and Project Portfolio browser flows remain pending.
 
-## Next approved action
+## Immediate next action
 
-Continue validation of the Base Choice integration. First verify the current PR head and CI results, then establish browser-level scenarios and address any defects before integrating another tool.
+Continue with browser-level Base Choice persistence validation. Do not integrate another tool until active-project loading, save/reload, project isolation and pending-save behaviour have been exercised and any demonstrated defects corrected.
 
 ## Evidence discipline
 
-Update this file only with facts verified against GitHub, test output, or actual browser results. Clearly label earlier results and pending checks. Never infer a successful test, merge, deployment, or package from a planned action.
+Only record facts verified against GitHub, CI logs, package contents or actual browser results. Clearly distinguish implementation, automated tests, browser checks, pending validation, merge and deployment.
