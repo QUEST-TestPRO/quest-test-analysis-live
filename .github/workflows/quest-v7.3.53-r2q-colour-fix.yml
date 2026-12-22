@@ -57,8 +57,11 @@ jobs:
         if: always()
         continue-on-error: true
         run: |
+          set +e
           npm test
-          echo "REGRESSION_EXIT=$?" >> "$GITHUB_ENV"
+          REGRESSION_EXIT=$?
+          echo "REGRESSION_EXIT=$REGRESSION_EXIT" >> "$GITHUB_ENV"
+          exit 0
       - name: Package offline application
         if: always()
         run: |
