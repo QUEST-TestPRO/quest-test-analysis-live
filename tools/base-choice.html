@@ -319,6 +319,27 @@
         }, 450);
       }
 
+      window.QUESTToolPersistence = {
+        saveNow: async function () {
+          if (!activeProjectId || !projectSaveReady) throw new Error('Open a project before saving this design.');
+          clearTimeout(projectSaveTimer);
+          projectSaveDirty = true;
+          const generation = ++projectSaveGeneration;
+          const snapshot = JSON.parse(JSON.stringify(state));
+          projectSaveInFlight = projectSaveInFlight.then(async () => {
+            setProjectSaveStatus('Saving…', 'saving');
+            const saved = await window.QUESTTestAnalysisProjectRepository.saveToolData(
+              activeProjectId, 'base-choice', snapshot, { expectedRevision: projectSaveRevision }
+            );
+            projectSaveRevision = saved.revision;
+            if (generation === projectSaveGeneration) projectSaveDirty = false;
+            setProjectSaveStatus(projectSaveDirty ? 'Unsaved changes' : 'Saved', projectSaveDirty ? 'pending' : 'saved');
+          });
+          await projectSaveInFlight;
+          return true;
+        }
+      };
+
       window.addEventListener('beforeunload', (event) => {
         if (!projectSaveDirty) return;
         event.preventDefault();
