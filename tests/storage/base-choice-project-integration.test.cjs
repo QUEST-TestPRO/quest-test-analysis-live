@@ -37,3 +37,14 @@ test("Base Choice remains usable when no project is active", () => {
   assert.match(html, /No active project/);
   assert.match(html, /loadHotelPreset\(\)/);
 });
+
+test("Base Choice passes the loaded project revision to namespaced saves", () => {
+  assert.match(html, /projectSaveRevision = Number\.isInteger\(project\.revision\)/);
+  assert.match(html, /saveToolData\([\s\S]*?\{ expectedRevision: projectSaveRevision \}/);
+});
+
+test("Base Choice warns before navigating away with unsaved changes", () => {
+  assert.match(html, /projectSaveDirty = true/);
+  assert.match(html, /addEventListener\('beforeunload'/);
+  assert.match(html, /event\.returnValue = ''/);
+});
