@@ -66,6 +66,13 @@ test("shared header exposes the named-design manager actions", () => {
   for (const token of ["Saved Designs", "Save Design", "Save As", "Open", "Rename", "Duplicate", "Delete"]) assert.ok(header.includes(token), "missing shared design action: " + token);
 });
 
+test("Saved Designs row actions do not submit and close the dialog form", () => {
+  const header = fs.readFileSync(path.join(root, "shared/global-header.js"), "utf8");
+  for (const action of ["open", "rename", "duplicate", "del"]) {
+    assert.match(header, new RegExp("const " + action + "=document\\.createElement\\('button'\\);" + action + "\\.type='button';"), action + " must be a non-submit dialog action");
+  }
+});
+
 test("Base Choice and R2Q expose named design snapshot and restore adapters", () => {
   const base = fs.readFileSync(path.join(root, "tools/base-choice.html"), "utf8");
   const r2q = fs.readFileSync(path.join(root, "requirements-intelligence.html"), "utf8");
