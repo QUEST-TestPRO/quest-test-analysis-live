@@ -64,7 +64,7 @@ function render(){
   const desc=document.createElement("p");desc.textContent=project.description||"No description added.";
   const meta=document.createElement("div");meta.className="meta";meta.textContent=(project.code?project.code+" · ":"")+"Updated "+safeDate(project.updatedAt);
   const actions=document.createElement("div");actions.className="actions";
-  const open=document.createElement("button");open.className="navy";open.textContent=project.id===activeId?"Open Suite":"Set Active";open.addEventListener("click",()=>activate(project.id));
+  const open=document.createElement("button");open.className="navy";open.textContent=project.id===activeId?"Open Suite":"Set Active";open.addEventListener("click",()=>{if(project.id===activeId){window.location.href="analysis-suite.html"}else{activate(project.id)}});
   const backup=document.createElement("button");backup.className="secondary";backup.textContent="Export";backup.addEventListener("click",()=>exportProject(project.id));
   const remove=document.createElement("button");remove.className="danger";remove.textContent="Delete";remove.addEventListener("click",()=>deleteProject(project));
   actions.append(open,backup,remove);card.append(top,desc,meta,actions);host.append(card);
