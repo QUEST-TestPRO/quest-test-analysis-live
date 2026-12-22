@@ -1,3 +1,10 @@
+# QUEST - TestPRO v7.3.55
+
+- Added a shared suite-level header with Home, Tools, Projects and active-project context.
+- Preserved individual tool headers beneath the shared suite header.
+- Added explicit Save Now support for Base Choice.
+- Added local-first R2Q project load/save for requirements input, domain and analysis report.
+
 # Changelog
 
 Significant project changes are recorded here. This is a milestone summary, not a substitute for commit history or test reports.
