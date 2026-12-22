@@ -110,16 +110,16 @@ header .header-actions {
  document.getElementById('clearButton').addEventListener('click',()=>{input.value='';lastReport=null;results.style.display='none';updateCount();input.focus();});
  document.getElementById('exportButton').addEventListener('click',()=>{if(!lastReport)return;const blob=new Blob([JSON.stringify(lastReport,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='QUEST-R2Q-Analysis-Report.json';a.click();URL.revokeObjectURL(url);});
  document.getElementById('backToTools').addEventListener('click',()=>{if(window.parent&&window.parent!==window)window.parent.postMessage({type:'quest:return-to-tools'},window.location.origin);else window.location.href='analysis-suite.html';});
- let r2qProjectId=null,r2qProjectRevision=null,r2qSaveTimer=null,r2qSaveReady=false,r2qSaveDirty=false,r2qSaveQueue=Promise.resolve();
+ let r2qProjectId=null,r2qProjectRevision=null,r2qSaveTimer=null,r2qSaveReady=false,r2qSaveDirty=false,r2qSaveGeneration=0,r2qSaveQueue=Promise.resolve();
  const r2qSnapshot=()=>({input:input.value,domain:domainSelect.value,lastReport:lastReport});
  const r2qSaveStatus=(message)=>window.dispatchEvent(new CustomEvent('quest:project-save-status',{detail:{message}}));
  const r2qSaveNow=async()=>{
   if(!r2qProjectId||!r2qSaveReady)throw new Error('Open a project before saving R2Q designs.');
-  clearTimeout(r2qSaveTimer);r2qSaveDirty=true;const snapshot=JSON.parse(JSON.stringify(r2qSnapshot()));
-  r2qSaveQueue=r2qSaveQueue.then(async()=>{r2qSaveStatus('Saving…');const saved=await window.QUESTTestAnalysisProjectRepository.saveToolData(r2qProjectId,'r2q',snapshot,{expectedRevision:r2qProjectRevision});r2qProjectRevision=saved.revision;r2qSaveDirty=false;r2qSaveStatus('Saved');});
+  clearTimeout(r2qSaveTimer);r2qSaveDirty=true;const generation=++r2qSaveGeneration;const snapshot=JSON.parse(JSON.stringify(r2qSnapshot()));
+  r2qSaveQueue=r2qSaveQueue.catch(()=>{}).then(async()=>{r2qSaveStatus('Saving…');const saved=await window.QUESTTestAnalysisProjectRepository.saveToolData(r2qProjectId,'r2q',snapshot,{expectedRevision:r2qProjectRevision});r2qProjectRevision=saved.revision;if(generation===r2qSaveGeneration)r2qSaveDirty=false;r2qSaveStatus(r2qSaveDirty?'Unsaved changes':'Saved');});
   await r2qSaveQueue;return true;
  };
- const r2qScheduleSave=()=>{if(!r2qSaveReady||!r2qProjectId)return;clearTimeout(r2qSaveTimer);r2qSaveDirty=true;r2qSaveStatus('Unsaved changes');r2qSaveTimer=setTimeout(()=>r2qSaveNow().catch(e=>r2qSaveStatus('Save failed: '+e.message)),500);};
+ const r2qScheduleSave=()=>{if(!r2qSaveReady||!r2qProjectId)return;clearTimeout(r2qSaveTimer);r2qSaveGeneration++;r2qSaveDirty=true;r2qSaveStatus('Unsaved changes');r2qSaveTimer=setTimeout(()=>r2qSaveNow().catch(e=>r2qSaveStatus('Save failed: '+e.message)),500);};
  window.QUESTToolPersistence={initialize:async(repo)=>{
   r2qProjectId=await repo.getActiveProjectId();if(!r2qProjectId){r2qSaveStatus('No active project');return;}
   const project=await repo.getProject(r2qProjectId);if(!project){r2qProjectId=null;return;}
