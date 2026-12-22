@@ -78,3 +78,16 @@ test("does not overwrite a project when importing with preserveId", async () => 
   await assert.rejects(repository.importProject(payload, { preserveId: true }), /did not overwrite/);
   assert.equal((await repository.getProject(project.id)).name, "Keep me");
 });
+
+test("namespaced tool saves reject stale revisions without overwriting newer project data", async () => {
+  const project = await repository.createProject({ name: "Tool save conflict" });
+  const first = await repository.getProject(project.id);
+  const second = await repository.getProject(project.id);
+  const saved = await repository.saveToolData(project.id, "base-choice", { factors: [{ name: "Latest" } ] }, { expectedRevision: first.revision });
+  assert.equal(saved.revision, first.revision + 1);
+  await assert.rejects(
+    repository.saveToolData(project.id, "base-choice", { factors: [{ name: "Stale" }] }, { expectedRevision: second.revision }),
+    error => error.code === "QUEST_PROJECT_CONFLICT"
+  );
+  assert.deepEqual(await repository.getToolData(project.id, "base-choice"), { factors: [{ name: "Latest" }] });
+});
