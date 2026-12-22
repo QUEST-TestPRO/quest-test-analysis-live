@@ -1,8 +1,14 @@
-name: QUEST v7.3.53 R2Q Base Choice alignment validation and offline package
+name: QUEST v7.3.53.1 R2Q alignment validation and offline package
 on:
   push:
     branches:
-      - ux/r2q-masthead-colour-fix-v7.3.53
+      - design/project-persistence-contract
+    paths:
+      - "requirements-intelligence.html"
+      - "analysis-suite.html"
+      - "tools/**"
+      - "tests/r2q-toolbar-v7.3.53.cjs"
+      - ".github/workflows/quest-v7.3.53-r2q-colour-fix.yml"
   pull_request:
     branches:
       - main
@@ -22,7 +28,7 @@ jobs:
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
-      - name: Run browser validation
+      - name: Run R2Q browser validation
         run: |
           python3 -m http.server 4173 > /tmp/quest-http.log 2>&1 &
           SERVER_PID=$!
@@ -32,15 +38,32 @@ jobs:
             sleep 1
           done
           node tests/r2q-toolbar-v7.3.53.cjs
+      - name: Run automated regression suite
+        run: npm test
       - name: Package offline application
         run: |
           mkdir -p dist
-          zip -qr "dist/QUEST - TestPRO v7.3.53.zip" . \
+          zip -qr "dist/QUEST - TestPRO v7.3.53.1.zip" . \
             -x ".git/*" "dist/*" ".github/*" "tests/*" "node_modules/*"
+      - name: Verify ZIP structure
+        run: |
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          p = "dist/QUEST - TestPRO v7.3.53.1.zip"
+          with ZipFile(p) as z:
+              assert z.testzip() is None
+              names = set(z.namelist())
+              required = {"index.html", "analysis-suite.html", "requirements-intelligence.html", "project-portfolio.html"}
+              missing = required - names
+              if missing:
+                  raise SystemExit(f"Missing required files: {sorted(missing)}")
+              assert not any(n.lower().endswith(".zip") for n in names), "Nested ZIP detected"
+          print("PASS: single-level ZIP, integrity and required entry points verified")
+          PY
       - name: Upload evaluation ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: QUEST-TestPRO-v7.3.53
-          path: dist/QUEST - TestPRO v7.3.53.zip
+          name: QUEST-TestPRO-v7.3.53.1
+          path: dist/QUEST - TestPRO v7.3.53.1.zip
           if-no-files-found: error
           retention-days: 14
