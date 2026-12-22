@@ -823,6 +823,7 @@
       });
 
       async function initializeProjectPersistence() {
+        await new Promise((resolve) => setTimeout(resolve, 0));
         const toolbar = document.getElementById('testpro-sticky-toolbar');
         if (toolbar) {
           projectSaveStatus = document.createElement('span');
