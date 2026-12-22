@@ -97,3 +97,14 @@ Only record facts verified against GitHub, CI logs, package contents or actual b
 - Updated landing page, suite, R2Q and available tool-page labels to sequential build v7.3.54; updated package metadata and offline workflow filename.
 - Updated R2Q browser test expectations. New CI/browser results have not yet been observed; do not mark this change validated until the workflow passes.
 - PR #17 remains draft, unmerged and undeployed.
+
+
+## Follow-up verification checkpoint — 2026-12-22
+
+- Live PR #17 rechecked: open, draft, unmerged; development branch remains `design/project-persistence-contract`.
+- PR title and body corrected to describe the v7.3.54 R2Q header and persistence scope; removed the obsolete claim that no tool pages were changed.
+- Completed version scan across 15 entry/suite/portfolio/tool HTML pages: every detected build label is `v7.3.54`; `package.json` version is `7.3.54`.
+- Corrected stale labels in Project Portfolio, Black Box Techniques, Exploratory Testing and Pairwise pages.
+- R2Q source now contains one Base Choice-style sticky master header with logo, title/copy, version, sample, clear and Back to Tools actions; old R2Q global shell and compact toolbar injection are absent.
+- R2Q browser regression assertions were updated. A fresh CI run and browser execution are not confirmed by the available workflow-run lookup; do not claim tests passed or package generated.
+- No merge, deployment or new ZIP has been performed.
