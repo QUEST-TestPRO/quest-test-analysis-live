@@ -171,3 +171,14 @@ Only record facts verified against GitHub, CI logs, package contents or actual b
 - **Cross-tool responsive header audit:** 14 non-Home pages at 390px and 768px. Sticky positioning, header-contained horizontal overflow and page-level horizontal overflow checks all passed.
 - **Evaluation artifact:** GitHub Actions artifact ID `17605497126`, run `51197066978`, uploaded digest `sha256:d3733a30c1580ac525748215d842624c55ca9e6dcf52461b0fa64fe7a3969325`. The downloaded outer artifact ZIP was 474,997 bytes and passed ZIP integrity. Extracted the inner app package to `QUEST-TestPRO-TA-v7.3.56-offline.zip`: 482,827 bytes, 73 entries, ZIP integrity passed, required entry points present, no nested ZIP, SHA-256 `b30fea5c68e3fcfd9b43613278054f475eb88e80e89dd0b2904aee6960143630`.
 - **Important:** Stage 1 is accepted for this validated source commit. PR #17 remains open/draft/unmerged and no production deployment was performed. Do not merge or deploy without Samer's explicit approval.
+
+
+## Stage 2 — hardening and residual validation (active)
+
+- Stage 1 remains accepted for source commit `b9283375d6b82661005fe0643402d80aeea8a27f`; the five commits since then are documentation-only.
+- Next: browser-verify the exact Metamorphic scaling example (source output `[40,80,120]`, follow-up output `[80,160,240]`, factor `2`). The evaluator's unit tests pass; this exact UI workflow is still pending.
+- Harden persistence recovery with focused stale-revision conflict and failed-save recovery checks. Preserve the last successfully saved data and only report Saved after IndexedDB transaction completion.
+- Physical-device testing remains pending; 390px/768px Chromium viewport checks do not count as real-device verification.
+- Project Portfolio lifecycle and backup/restore browser checks already passed in Stage 1; repeat only for a specific regression concern.
+- Deferred all-tools project persistence and named-design support: [GitHub Issue #18](https://github.com/QUEST-TestPRO/quest-test-analysis-live/issues/18).
+- Keep PR #17 open/draft/unmerged/undeployed; Test Management separate; preserve Test Charter LocalStorage; no cloud sync/authentication.
