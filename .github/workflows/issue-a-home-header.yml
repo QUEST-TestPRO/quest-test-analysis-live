@@ -1,0 +1,43 @@
+name: QUEST Issue A - production Home header validation
+on:
+  push:
+    branches:
+      - design/stage3-acceptance-findings
+    paths:
+      - "index.html"
+      - "tests/ui/stage3-acceptance.test.cjs"
+      - "tests/home-header-issue-a.cjs"
+      - ".github/workflows/issue-a-home-header.yml"
+  pull_request:
+    branches:
+      - design/project-persistence-contract
+permissions:
+  contents: read
+jobs:
+  issue-a-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install project dependencies
+        run: npm install
+      - name: Run automated regression tests
+        run: npm test
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run local Home header browser checks
+        run: |
+          python3 -m http.server 4173 > /tmp/quest-home-http.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/index.html >/dev/null; then break; fi
+            sleep 1
+          done
+          node tests/home-header-issue-a.cjs
