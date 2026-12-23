@@ -42,3 +42,4 @@ jobs:
           done
           cd "$GITHUB_WORKSPACE"
           node tests/base-choice-d08-d09-repro.cjs
+          QUEST_TEST_PROTOCOL=file QUEST_PACKAGE_ROOT=/tmp/quest-v7356-site node tests/base-choice-d08-d09-repro.cjs
