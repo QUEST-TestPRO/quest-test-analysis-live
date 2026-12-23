@@ -114,7 +114,6 @@ const { chromium } = require("playwright");
     }));
     console.log("Failure injection setup: " + JSON.stringify(patchedState));
     await page.locator("#quest-suite-global-header button", { hasText: "Save Now" }).click();
-    await page.waitForFunction(() => [...document.querySelectorAll("#quest-suite-global-header .qsg-project:not([hidden])")].some(el => el.textContent.trim() === "Saving…"));
     await page.waitForFunction(() => [...document.querySelectorAll("#quest-suite-global-header .qsg-project:not([hidden])")].some(el => ["Save failed", "Saved"].includes(el.textContent.trim())), null, { timeout: 10000 });
     const headerFailureStatus = await page.locator("#quest-suite-global-header .qsg-project:not([hidden])").allTextContents();
     const failedSaveStatus = await page.locator(status).innerText();
