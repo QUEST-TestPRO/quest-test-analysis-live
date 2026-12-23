@@ -38,7 +38,7 @@ const { chromium } = require("playwright");
     await page.locator("#quest-suite-global-header button", { hasText: "Save Now" }).click();
     await page.locator("#quest-saved-designs-dialog").waitFor({ state: "visible" });
     const unnamedFlow = await page.evaluate(() => ({
-      status: [...document.querySelectorAll("#quest-suite-global-header .qsg-project")].find(e => !e.hidden)?.textContent || "",
+      status: [...document.querySelectorAll("#quest-suite-global-header .qsg-project")].map(e => e.textContent).find(t => t === "Name this design in Saved Designs") || "",
       focused: document.activeElement?.id
     }));
     check("Save Now opens the naming dialog for unnamed work", await page.locator("#quest-saved-designs-dialog").isVisible());
@@ -75,13 +75,17 @@ const { chromium } = require("playwright");
 
     await page.reload();
     await page.waitForFunction(() => document.querySelector("#testpro-sticky-toolbar .tp-project-save-status")?.textContent === "Loaded · D05 Save Now Regression", null, { timeout: 15000 });
+    await page.locator("#quest-suite-global-header button", { hasText: "Saved Designs" }).click();
+    await page.locator("#qsd-list").getByText("D05 Named Design").waitFor();
+    await page.locator("#qsd-list .qsd-item").getByRole("button", { name: "Open" }).click();
     const reload = await page.evaluate(async () => {
       const id = window.QUESTToolPersistence.currentDesignId();
       const designs = await window.QUESTToolPersistence.listDesigns();
       const current = await window.QUESTTestAnalysisProjectRepository.getDesign(await window.QUESTTestAnalysisProjectRepository.getActiveProjectId(), id);
       return { id, count: designs.length, name: current?.name, data: current?.data };
     });
-    check("Named design identity and contents survive reload", reload.id === created.id && reload.count === 1 && reload.name === "D05 Named Design" && JSON.stringify(reload.data || {}).includes("D05 Updated Factor"));
+    check("Named design identity and contents survive reload and reopening", reload.id === created.id && reload.count === 1 && reload.name === "D05 Named Design" && JSON.stringify(reload.data || {}).includes("D05 Updated Factor"));
+    await page.locator("#quest-saved-designs-dialog").getByRole("button", { name: "Close" }).click();
 
     await page.evaluate(() => {
       window.QUESTToolPersistence.saveNow = async () => { throw new Error("D05 forced storage failure"); };
