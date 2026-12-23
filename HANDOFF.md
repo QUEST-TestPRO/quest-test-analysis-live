@@ -175,3 +175,27 @@ Before any new code change, re-fetch the PR, branch head, current CI results and
 - Artifact ID `17605497126`, digest `sha256:d3733a30c1580ac525748215d842624c55ca9e6dcf52461b0fa64fe7a3969325`. Downloaded and independently verified the clean offline package: `QUEST-TestPRO-TA-v7.3.56-offline.zip`, 482,827 bytes, 73 entries, required entry points present, no nested ZIP, ZIP integrity passed, SHA-256 `b30fea5c68e3fcfd9b43613278054f475eb88e80e89dd0b2904aee6960143630`.
 - The named-design revision defect was fixed in both Base Choice and R2Q; shared-header root sizing was constrained to remove mobile overflow. The final run confirms these corrections.
 - PR #17 remains open, draft, unmerged and undeployed. No production release was performed. Await explicit approval before merge/deployment.
+
+
+## Stage 2 — hardening and residual validation (active)
+
+Stage 1 is accepted for validated source commit `b9283375d6b82661005fe0643402d80aeea8a27f`. Stage 2 will close the remaining quality/validation gaps before any wider tool-persistence expansion.
+
+### Stage 2 checkpoints
+
+1. **Metamorphic browser example:** exercise the exact example in the UI: source output `[40,80,120]`, follow-up output `[80,160,240]`, scaling factor `2`; confirm the result and diagnostics in a real browser workflow. Unit coverage already passes, but the UI scenario is not yet browser-verified.
+2. **Persistence recovery:** add/execute focused checks for stale-revision conflicts and user-visible recovery after a failed save. Preserve the last successfully saved data; do not report Saved before IndexedDB commits.
+3. **Physical-device smoke test:** still pending; viewport emulation at 390px and 768px is not a substitute for testing on an actual phone/tablet.
+4. **Project Portfolio:** its create/activate/search/export/import/delete browser acceptance already passed in Stage 1. Do not repeat it without a specific defect or regression trigger.
+
+### Deferred backlog
+
+- All-tools project persistence and named-design support is deferred to [Issue #18](https://github.com/QUEST-TestPRO/quest-test-analysis-live/issues/18). Do not pull this work into Stage 2 unless explicitly reprioritized.
+
+### Boundaries
+
+- Keep PR #17 open and draft; no merge or deployment without explicit approval.
+- Keep Test Management separate.
+- Preserve legacy Test Charter LocalStorage data; migration remains a separate step.
+- No cloud sync or authentication.
+- Keep the current validated application source unchanged unless a Stage 2 test exposes a defect requiring a targeted fix.
