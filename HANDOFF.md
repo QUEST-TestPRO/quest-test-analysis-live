@@ -210,3 +210,13 @@ Stage 1 is accepted for validated source commit `b9283375d6b82661005fe0643402d80
 - Cross-tool project persistence remains deferred under [Issue #18](https://github.com/QUEST-TestPRO/quest-test-analysis-live/issues/18).
 - User will report additional defects as encountered; record each in the backlog and prioritize without silently expanding the current Stage 2 scope.
 - Next execution step: complete the exact Metamorphic browser workflow, then persistence recovery; retain physical-device validation as pending until a real device is available.
+
+## Stage 2 execution update — 2026-12-23 08:56 (Cairo, UTC+02:00)
+
+- Banking transfer parser defect is tracked in [Issue #19](https://github.com/QUEST-TestPRO/quest-test-analysis-live/issues/19); fix remains deferred in backlog while the agreed Stage 2 validation checkpoints continue.
+- Added a dedicated Playwright scenario at `tests/metamorphic/browser-scenario.cjs` and workflow `.github/workflows/stage2-metamorphic-browser.yml`. It checks the exact source/follow-up output example, expected generated follow-up input, pass diagnostics, and a deliberate mismatch diagnostic.
+- First browser run `51270623289` failed one test-harness assertion only: the relation label assertion used the wrong capitalization. The actual UI scenario passed the expected array relationship and correctly detected the deliberate index-1 mismatch. The assertion was corrected in commit `bed32b1866a82b5d29e81f7023fcd4e2f3db57e0`.
+- Corrected browser run `51270727300` is queued/in progress; do not mark the Metamorphic browser checkpoint passed until its final conclusion is success.
+- Regression workflows on the prior test commit `916036623236f13e55d8af14dadad54ade9601ce`: Project Storage Tests passed; Score Parser Regression passed. Stage 1 workflow rerun is still in progress.
+- Latest application source remains unchanged from Stage 1 validated source `b9283375d6b82661005fe0643402d80aeea8a27f`. Current branch changes are test harness/workflow and documentation only.
+- Continue with persistence conflict/failed-save recovery after the Metamorphic browser checkpoint. Physical-device smoke test remains pending. Issue #18 remains deferred.
