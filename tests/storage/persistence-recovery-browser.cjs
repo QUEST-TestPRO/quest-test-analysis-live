@@ -90,18 +90,23 @@ const { chromium } = require("playwright");
       const repo = window.QUESTTestAnalysisProjectRepository;
       window.__originalSaveToolData = repo.saveToolData.bind(repo);
       window.__failNextSave = true;
+      window.__saveFailureAttempted = false;
       repo.saveToolData = async (...args) => {
         if (window.__failNextSave) {
           window.__failNextSave = false;
+          window.__saveFailureAttempted = true;
           throw new Error("Simulated IndexedDB write failure");
         }
         return window.__originalSaveToolData(...args);
       };
     });
     await addFactor("Retry After Storage Failure");
-    await waitForStatus("Save failed — retry after checking storage");
+    await page.waitForFunction(() => window.__saveFailureAttempted === true, null, { timeout: 10000 });
+    await page.waitForFunction(() => document.querySelector("#testpro-sticky-toolbar .tp-project-save-status")?.dataset.status === "error", null, { timeout: 5000 });
+    const failedSaveStatus = await page.locator(status).innerText();
+    console.log("Base Choice status after simulated storage failure: " + failedSaveStatus);
     names = await persistedFactorNames(projectId);
-    check("Failed storage write is reported and is not marked Saved", !names.includes("Retry After Storage Failure"), JSON.stringify(names));
+    check("Failed storage write is reported and is not marked Saved", failedSaveStatus.includes("Save failed") && !names.includes("Retry After Storage Failure"), JSON.stringify({ status: failedSaveStatus, names }));
 
     await page.evaluate(() => {
       const repo = window.QUESTTestAnalysisProjectRepository;
