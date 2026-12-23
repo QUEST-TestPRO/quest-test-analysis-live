@@ -193,3 +193,14 @@ Only record facts verified against GitHub, CI logs, package contents or actual b
 - All-tools project persistence remains deferred under [Issue #18](https://github.com/QUEST-TestPRO/quest-test-analysis-live/issues/18).
 - Additional user-reported defects should be recorded as backlog issues and triaged; continue Stage 2 checkpoints without silently expanding scope.
 - Test Management remains separate; preserve Test Charter LocalStorage; no cloud sync/authentication.
+
+## Stage 2 execution update — 2026-12-23 08:56 Cairo (UTC+02:00)
+
+- Added a dedicated Playwright browser scenario for the Metamorphic scale example and a focused GitHub Actions workflow.
+- Browser scenario covers source output `[40,80,120]`, transformed follow-up input `[40,80,120]`, follow-up output `[80,160,240]`, scale factor 2, a passing relation diagnostic, and a deliberate bad middle value `161` that should fail at index 1.
+- First run `51270623289` exposed only a test-harness text-case assertion error. The actual app passed the expected array relation and correctly diagnosed the deliberate mismatch. Assertion corrected in `bed32b1866a82b5d29e81f7023fcd4e2f3db57e0`.
+- Corrected run `51270727300`: in progress at the time of this update. Metamorphic browser checkpoint is not yet accepted.
+- Project Storage Tests and Score Parser Regression passed on commit `916036623236f13e55d8af14dadad54ade9601ce`; Stage 1 workflow rerun was still in progress.
+- Stage 1 validated application source `b9283375d6b82661005fe0643402d80aeea8a27f` is unchanged; current modifications are test harness/workflow/docs only.
+- Banking EP/BVA/Domain parser defect is recorded in [Issue #19](https://github.com/QUEST-TestPRO/quest-test-analysis-live/issues/19), deferred to backlog while Stage 2 continues. All-tools project persistence remains deferred in [Issue #18](https://github.com/QUEST-TestPRO/quest-test-analysis-live/issues/18).
+- Next: confirm corrected Metamorphic browser workflow; then execute persistence conflict and failed-save recovery checks. Real-device smoke test remains pending.
