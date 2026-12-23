@@ -1,38 +1,36 @@
-name: QUEST Issue D08-D09 - reproduce Base Choice named designs on v7.3.56
+name: QUEST Issue D08-D09 - Base Choice named-design readiness regression
 on:
+  push:
+    branches:
+      - design/stage3-acceptance-findings
+    paths:
+      - "shared/global-header.js"
+      - "tests/base-choice-d08-d09-repro.cjs"
+      - ".github/workflows/issue-d08-d09-base-choice-repro.yml"
+      - "tools/base-choice.html"
+      - "project-portfolio.html"
+      - "shared/project-repository.js"
   pull_request:
     branches:
       - design/project-persistence-contract
 permissions:
   contents: read
-  actions: read
 jobs:
-  reproduce-v7356:
+  base-choice-named-designs:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout current validation harness
+      - name: Checkout current development source
         uses: actions/checkout@v4
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Download exact v7.3.56 evaluation artifact
-        uses: actions/download-artifact@v4
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          repository: ${{ github.repository }}
-          run-id: 51195344987
-          name: QUEST-TestPRO-TA-v7.3.56-evaluation
-          path: /tmp/quest-v7356-artifact
       - name: Install Chromium
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
-      - name: Extract exact package and reproduce Base Choice flow
+      - name: Serve current branch and test named-design workflows
         run: |
-          mkdir -p /tmp/quest-v7356-site
-          unzip -q "/tmp/quest-v7356-artifact/QUEST - TestPRO v7.3.56.zip" -d /tmp/quest-v7356-site
-          cd /tmp/quest-v7356-site
           python3 -m http.server 4173 > /tmp/quest-d08-http.log 2>&1 &
           SERVER_PID=$!
           trap 'kill $SERVER_PID || true' EXIT
@@ -40,6 +38,4 @@ jobs:
             if curl -fsS http://127.0.0.1:4173/project-portfolio.html >/dev/null; then break; fi
             sleep 1
           done
-          cd "$GITHUB_WORKSPACE"
           node tests/base-choice-d08-d09-repro.cjs
-          QUEST_TEST_PROTOCOL=file QUEST_PACKAGE_ROOT=/tmp/quest-v7356-site node tests/base-choice-d08-d09-repro.cjs
