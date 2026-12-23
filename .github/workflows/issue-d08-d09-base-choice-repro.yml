@@ -1,0 +1,41 @@
+name: QUEST Issue D08-D09 - Base Choice named-design readiness regression
+on:
+  push:
+    branches:
+      - design/stage3-acceptance-findings
+    paths:
+      - "shared/global-header.js"
+      - "tests/base-choice-d08-d09-repro.cjs"
+      - ".github/workflows/issue-d08-d09-base-choice-repro.yml"
+      - "tools/base-choice.html"
+      - "project-portfolio.html"
+      - "shared/project-repository.js"
+  pull_request:
+    branches:
+      - design/project-persistence-contract
+permissions:
+  contents: read
+jobs:
+  base-choice-named-designs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout current development source
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Serve current branch and test named-design workflows
+        run: |
+          python3 -m http.server 4173 > /tmp/quest-d08-http.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/project-portfolio.html >/dev/null; then break; fi
+            sleep 1
+          done
+          node tests/base-choice-d08-d09-repro.cjs

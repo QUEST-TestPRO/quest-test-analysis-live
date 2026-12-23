@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>QUEST - TestPRO v7.3.56 | Requirements-to-Quality-Engineering Intelligence</title>
+  <title>QUEST - TestPRO v7.3.57 | Requirements-to-Quality-Engineering Intelligence</title>
   <link rel="icon" href="assets/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
   <style>
     :root{--navy:#07111f;--navy2:#0b192c;--orange:#f97316;--orange2:#ea580c;--paper:#f8fafc;--line:#e2e8f0;--muted:#64748b;--ink:#1e293b;--green:#15803d;--amber:#b45309;--red:#b91c1c;--radius:15px}
@@ -55,7 +55,7 @@ header .header-actions {
 <section class="r2q-page-heading" aria-labelledby="r2qPageTitle">
   <a class="r2q-page-heading__brand" href="index.html" aria-label="QUEST home"><img src="assets/quest-logo-v1.webp" alt="QUEST — Powered by TestPRO"></a>
   <div class="r2q-page-heading__identity"><h1 id="r2qPageTitle">R2Q Wizard</h1><p>Requirements-to-Quality-Engineering Intelligence</p></div>
-  <div class="r2q-page-heading__actions"><span class="r2q-page-heading__version">QUEST - TestPRO v7.3.56</span><button class="r2q-page-heading__back" id="backToTools" type="button">← Back to Tools</button></div>
+  <div class="r2q-page-heading__actions"><span class="r2q-page-heading__version">QUEST - TestPRO v7.3.57</span><button class="r2q-page-heading__back" id="backToTools" type="button">← Back to Tools</button></div>
 </section>
 <main>
   <section class="intro"><span class="eyebrow">Intelligence Engine v1.1.0 · Requirements Analysis</span><h2>Understand the requirement before designing the tests.</h2><p>Paste one or more user stories. R2Q will extract explicit story elements, show heuristic candidates separately, flag missing information and suggest test-design techniques with reasons.</p></section>
@@ -109,7 +109,7 @@ header .header-actions {
   document.getElementById('reportNotice').textContent=report.notice;results.style.display='block';results.scrollIntoView({behavior:'smooth',block:'start'});
  }
  input.addEventListener('input',updateCount);input.addEventListener('change',updateCount);input.addEventListener('paste',()=>setTimeout(updateCount,0));
- document.getElementById('analyzeButton').addEventListener('click',()=>{const normalized=QUEST_R2Q_ENGINE.normalizeInput(input.value);if(!normalized.trim()){alert('Please enter at least one user story or requirement.');input.focus();return;}updateCount();render(QUEST_R2Q_ENGINE.analyze(normalized,{domain:domainSelect.value}));});
+ document.getElementById('analyzeButton').addEventListener('click',()=>{const normalized=QUEST_R2Q_ENGINE.normalizeInput(input.value);if(!normalized.trim()){alert('Please enter at least one user story or requirement.');input.focus();return;}updateCount();render(QUEST_R2Q_ENGINE.analyze(normalized,{domain:domainSelect.value}));if(typeof r2qScheduleSave==='function')r2qScheduleSave();});
  document.getElementById('sampleButton').addEventListener('click',()=>{input.value='As a citizen, I want to renew my passport online so that I can complete the process without visiting a government office.';updateCount();});
  document.getElementById('clearButton').addEventListener('click',()=>{input.value='';lastReport=null;results.style.display='none';updateCount();input.focus();});
  document.getElementById('exportButton').addEventListener('click',()=>{if(!lastReport)return;const blob=new Blob([JSON.stringify(lastReport,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='QUEST-R2Q-Analysis-Report.json';a.click();URL.revokeObjectURL(url);});
@@ -132,7 +132,7 @@ header .header-actions {
  snapshot:()=>JSON.parse(JSON.stringify(r2qSnapshot())),
  currentDesignId:()=>activeR2QDesignId,
  refreshRevision:async()=>{const latest=await window.QUESTTestAnalysisProjectRepository.getProject(r2qProjectId);if(latest)r2qProjectRevision=latest.revision;return r2qProjectRevision;},
- loadDesign:async(design)=>{if(!design||design.toolKey!=='r2q'||!design.data||typeof design.data.input!=='string')throw new Error('This is not a valid R2Q design.');input.value=design.data.input;domainSelect.value=design.data.domain||domainSelect.value;lastReport=design.data.lastReport||null;if(lastReport)render(lastReport);else document.getElementById('results').innerHTML='';updateCount();activeR2QDesignId=design.id;const latest=await window.QUESTTestAnalysisProjectRepository.getProject(r2qProjectId);if(latest)r2qProjectRevision=latest.revision;r2qScheduleSave();r2qSaveStatus('Loaded design · '+design.name);},
+ loadDesign:async(design)=>{if(!design||design.toolKey!=='r2q'||!design.data||typeof design.data.input!=='string')throw new Error('This is not a valid R2Q design.');clearTimeout(r2qSaveTimer);input.value=design.data.input;domainSelect.value=design.data.domain||domainSelect.value;lastReport=design.data.lastReport||null;if(lastReport)render(lastReport);else{results.style.display='none';document.getElementById('storyResults').innerHTML='';document.getElementById('summaryGrid').innerHTML='';}updateCount();activeR2QDesignId=design.id;r2qSaveDirty=false;document.getElementById('analyzeButton').disabled=false;const latest=await window.QUESTTestAnalysisProjectRepository.getProject(r2qProjectId);if(latest)r2qProjectRevision=latest.revision;r2qSaveStatus('Loaded design · '+design.name);},
  saveDesign:async(name,existingId)=>{if(!r2qProjectId||!r2qSaveReady)throw new Error('Open a project before saving this design.');await r2qSaveNow();const saved=await window.QUESTTestAnalysisProjectRepository.saveDesign(r2qProjectId,{id:existingId||undefined,toolKey:'r2q',name,data:r2qSnapshot()},existingId?{updateOnly:true}:undefined);activeR2QDesignId=saved.id;const latest=await window.QUESTTestAnalysisProjectRepository.getProject(r2qProjectId);if(latest)r2qProjectRevision=latest.revision;return saved;},
  initialize:async(repo)=>{
   r2qProjectId=await repo.getActiveProjectId();if(!r2qProjectId){r2qSaveStatus('No active project');return;}
@@ -144,8 +144,7 @@ header .header-actions {
   r2qSaveReady=true;input.addEventListener('input',r2qScheduleSave);domainSelect.addEventListener('change',r2qScheduleSave);
  },saveNow:r2qSaveNow};
  window.addEventListener('beforeunload',e=>{if(r2qSaveDirty){e.preventDefault();e.returnValue='';}});
- document.getElementById('analyzeButton').addEventListener('click',()=>r2qScheduleSave());
- document.getElementById('sampleButton').addEventListener('click',()=>r2qScheduleSave());
+  document.getElementById('sampleButton').addEventListener('click',()=>r2qScheduleSave());
  document.getElementById('clearButton').addEventListener('click',()=>r2qScheduleSave());
  updateCount();
 })();

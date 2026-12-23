@@ -1,7 +1,7 @@
 {
   "name": "quest-test-analysis",
   "private": true,
-  "version": "7.3.56",
+  "version": "7.3.57",
   "description": "QUEST - TestPRO Test Analysis Suite",
   "scripts": {
     "test:storage": "node --test tests/storage/*.test.cjs",

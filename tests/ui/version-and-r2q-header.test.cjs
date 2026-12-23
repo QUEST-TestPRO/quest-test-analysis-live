@@ -21,14 +21,14 @@ const pages = [
   "tools/rbt-register.html",
   "tools/state-transition.html"
 ];
-const expected = "QUEST - TestPRO v7.3.56";
+const expected = "QUEST - TestPRO v7.3.57";
 
 test("all suite and tool pages display only the same tested build", () => {
   for (const relative of pages) {
     const html = fs.readFileSync(path.join(root, relative), "utf8");
     assert.ok(html.includes(expected), relative + " is missing " + expected);
     const versions = [...new Set([...html.matchAll(/v7\.3\.\d+(?:\.\d+)?/g)].map(match => match[0]))];
-    assert.deepEqual(versions, ["v7.3.56"], relative + " contains inconsistent version labels: " + versions.join(", "));
+    assert.deepEqual(versions, ["v7.3.57"], relative + " contains inconsistent version labels: " + versions.join(", "));
   }
 });
 
@@ -41,7 +41,7 @@ test("R2Q uses a freshly rebuilt non-sticky page identity row", () => {
   assert.match(html, /<section class="r2q-page-heading"/);
   assert.match(html, /r2q-page-heading__brand/);
   assert.match(html, /R2Q Wizard/);
-  assert.match(html, /QUEST - TestPRO v7.3.56/);
+  assert.match(html, /QUEST - TestPRO v7.3.57/);
   assert.match(html, /r2q-page-heading__back/);
   assert.doesNotMatch(html, /<header class="quest-master-header">/);
   assert.match(html, /\.r2q-page-heading\{[^}]*grid-template-columns/);
@@ -78,4 +78,27 @@ test("Base Choice and R2Q expose named design snapshot and restore adapters", ()
   const r2q = fs.readFileSync(path.join(root, "requirements-intelligence.html"), "utf8");
   for (const token of ["toolKey: 'base-choice'", "listDesigns:", "snapshot:", "loadDesign:", "saveDesign:"]) assert.ok(base.includes(token), "Base Choice adapter missing " + token);
   for (const token of ["toolKey:'r2q'", "listDesigns:", "snapshot:", "loadDesign:", "saveDesign:"]) assert.ok(r2q.includes(token), "R2Q adapter missing " + token);
+});
+
+
+test("Home places the build label with the TestPRO identity and exposes Projects navigation", () => {
+  const home = fs.readFileSync(path.join(root, "index.html"), "utf8");
+  assert.match(home, /class="brand-descriptor"[\s\S]*?class="quest-version">QUEST - TestPRO v7\.3\.57/);
+  assert.match(home, /<nav class="home-nav"[\s\S]*?href="project-portfolio\.html">Projects/);
+  assert.match(home, /@media\(max-width:1024px\)/);
+});
+
+test("shared header identifies the active work product and Save Now requests a name for unnamed work", () => {
+  const header = fs.readFileSync(path.join(root, "shared/global-header.js"), "utf8");
+  assert.match(header, /qsg-work-product/);
+  assert.match(header, /currentDesignId/);
+  assert.match(header, /Name this design in Saved Designs/);
+  assert.match(header, /Enter a name, then choose Save Design/);
+});
+
+test("R2Q design restore leaves analysis available and does not immediately overwrite the restored design", () => {
+  const r2q = fs.readFileSync(path.join(root, "requirements-intelligence.html"), "utf8");
+  assert.match(r2q, /loadDesign:async\(design\)=>\{[\s\S]*?r2qSaveDirty=false;document\.getElementById\('analyzeButton'\)\.disabled=false/);
+  assert.match(r2q, /render\(QUEST_R2Q_ENGINE\.analyze\(normalized,\{domain:domainSelect\.value\}\)\);if\(typeof r2qScheduleSave==='function'\)r2qScheduleSave\(\)/);
+  assert.doesNotMatch(r2q, /activeR2QDesignId=design\.id;[\s\S]{0,300}r2qScheduleSave\(\);r2qSaveStatus\('Loaded design/);
 });
