@@ -1,0 +1,50 @@
+name: Stage 2 Persistence Recovery Browser Validation
+
+on:
+  push:
+    branches: ["design/project-persistence-contract"]
+    paths:
+      - "shared/project-repository.js"
+      - "shared/global-header.js"
+      - "tools/base-choice.html"
+      - "tests/storage/persistence-recovery-browser.cjs"
+      - ".github/workflows/stage2-persistence-recovery.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  persistence-recovery-browser:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright
+        run: |
+          npm install --no-save --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+      - name: Start local application server
+        run: |
+          python3 -m http.server 4173 > /tmp/quest-http.log 2>&1 &
+          echo $! > /tmp/quest-http.pid
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/project-portfolio.html >/dev/null; then
+              echo "Application server ready"
+              exit 0
+            fi
+            sleep 1
+          done
+          cat /tmp/quest-http.log
+          exit 1
+      - name: Validate stale-revision and failed-save recovery
+        run: node tests/storage/persistence-recovery-browser.cjs
+      - name: Stop local application server
+        if: always()
+        run: |
+          if [ -f /tmp/quest-http.pid ]; then
+            kill "$(cat /tmp/quest-http.pid)" || true
+          fi
