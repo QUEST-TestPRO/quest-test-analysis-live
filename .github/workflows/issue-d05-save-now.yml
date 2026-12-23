@@ -1,0 +1,70 @@
+name: QUEST Issue D05 - Save Now behavior regression
+on:
+  push:
+    branches:
+      - design/stage3-acceptance-findings
+    paths:
+      - "shared/global-header.js"
+      - "shared/project-repository.js"
+      - "tools/base-choice.html"
+      - "tests/save-now-issue-d05-browser.cjs"
+      - ".github/workflows/issue-d05-save-now.yml"
+      - "package.json"
+  pull_request:
+    branches:
+      - design/project-persistence-contract
+permissions:
+  contents: read
+jobs:
+  save-now-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install
+      - name: Run automated regression suite
+        run: npm test
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run D05 Save Now browser regression
+        run: |
+          python3 -m http.server 4173 > /tmp/quest-d05-http.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/project-portfolio.html >/dev/null; then break; fi
+            sleep 1
+          done
+          node tests/save-now-issue-d05-browser.cjs
+      - name: Package D05 evaluation build
+        run: |
+          mkdir -p dist
+          zip -qr "dist/QUEST-TestPRO-TA-v7.3.57-Issue-D05-evaluation.zip" . \
+            -x ".git/*" ".github/*" "tests/*" "node_modules/*" "dist/*" "*.zip"
+      - name: Verify D05 evaluation ZIP
+        run: |
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          p = "dist/QUEST-TestPRO-TA-v7.3.57-Issue-D05-evaluation.zip"
+          with ZipFile(p) as z:
+              assert z.testzip() is None
+              names = set(z.namelist())
+              required = {"index.html", "analysis-suite.html", "requirements-intelligence.html", "project-portfolio.html", "tools/base-choice.html", "shared/global-header.js", "shared/project-repository.js"}
+              assert required <= names, f"Missing files: {sorted(required - names)}"
+              assert not any(n.lower().endswith(".zip") for n in names), "Nested ZIP detected"
+          print("PASS: D05 evaluation ZIP integrity, entry points and no nested ZIP")
+          PY
+      - name: Upload D05 evaluation ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: QUEST-TestPRO-TA-v7.3.57-Issue-D05-evaluation
+          path: dist/QUEST-TestPRO-TA-v7.3.57-Issue-D05-evaluation.zip
+          if-no-files-found: error
+          retention-days: 14
