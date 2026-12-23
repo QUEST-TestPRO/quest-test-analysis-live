@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const root = path.resolve(__dirname, "..", "..");
 
-test("Stage 3 Home header exposes Projects and build identity", () => {
+// Stage 3 acceptance regression checks; run with the existing UI suite.\ntest("Stage 3 Home header exposes Projects and build identity", () => {
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
   assert.match(html, /class="quest-version">QUEST - TestPRO v7\.3\.57/);
   assert.match(html, /href="project-portfolio\.html">Projects/);
