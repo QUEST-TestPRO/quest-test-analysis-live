@@ -38,15 +38,23 @@ const { chromium } = require("playwright");
     await page.locator("#projectCode").fill("RECOVERY-01");
     await page.getByRole("button", { name: "Create Project" }).click();
     await page.locator(".notice.ok").waitFor();
+    const projectId = await page.evaluate(() => window.QUESTTestAnalysisProjectRepository.getActiveProjectId());
+    console.log("Active project after portfolio creation: " + projectId);
+    check("Project Portfolio sets the newly created project active", Boolean(projectId), String(projectId));
 
     await page.goto("http://127.0.0.1:4173/tools/base-choice.html", { waitUntil: "networkidle" });
     await page.locator(status).waitFor();
     await page.waitForFunction(() => {
       const value = document.querySelector("#testpro-sticky-toolbar .tp-project-save-status")?.textContent || "";
-      return value.startsWith("Loaded ·") || value.startsWith("New project data ·");
-    });
-    if ((await page.locator(status).innerText()).startsWith("New project data ·")) await waitForStatus("Saved");
-    const projectId = await page.evaluate(() => window.QUESTTestAnalysisProjectRepository.getActiveProjectId());
+      return value && value !== "Project: loading…";
+    }, null, { timeout: 10000 });
+    const initialStatus = await page.locator(status).innerText();
+    console.log("Base Choice initial persistence status: " + initialStatus);
+    if (!initialStatus.startsWith("Loaded ·") && !initialStatus.startsWith("New project data ·")) {
+      const toast = await page.locator("#toast").innerText().catch(() => "");
+      throw new Error("Base Choice did not initialize project persistence. Status: " + initialStatus + "; toast: " + toast);
+    }
+    if (initialStatus.startsWith("New project data ·")) await waitForStatus("Saved");
 
     await addFactor("Last Known Good");
     await waitForStatus("Saved");
