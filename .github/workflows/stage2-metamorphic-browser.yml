@@ -1,6 +1,12 @@
 name: Stage 2 Metamorphic browser validation
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "tools/metamorphic-testing.html"
+      - "tests/metamorphic/browser-scenario.cjs"
+      - ".github/workflows/stage2-metamorphic-browser.yml"
   push:
     branches: ["design/project-persistence-contract"]
     paths:
