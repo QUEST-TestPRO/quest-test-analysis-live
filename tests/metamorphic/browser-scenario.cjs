@@ -33,7 +33,7 @@ const { chromium } = require("playwright");
     await page.locator("#evaluateAll").click();
     let results = await page.locator("#results").innerText();
     const summary = await page.locator("#evaluationSummary").innerText();
-    check("Expected array outputs pass the scaling relation", /Pass/.test(results) && /1[\\s\\S]*Pass/.test(summary), results + " | " + summary);
+    check("Expected array outputs pass the scaling relation", /Pass/.test(results) && (summary.includes("1") && summary.includes("Pass")), results + " | " + summary);
     check("Passing diagnostics confirm all three array elements", results.includes("All 3 array elements satisfy the relationship."));
 
     await page.locator('[data-output="F-001"]').fill("[80,161,240]");
