@@ -54,6 +54,7 @@ const { chromium } = require('playwright');
   console.log('v7.3.56 no-project runtime state: '+JSON.stringify(emptyState));
   check('No-project scenario still has Base Choice named-design adapter',emptyState.adapter&&emptyState.saveDesign==='function',JSON.stringify(emptyState));
   await emptyPage.locator('#quest-suite-global-header button',{hasText:'Saved Designs'}).click();
+  await emptyPage.waitForFunction(()=>document.querySelector('#qsd-message')?.textContent.trim().length>0,{timeout:5000}).catch(()=>{});
   const emptyDialogMessage=await emptyPage.locator('#qsd-message').innerText();
   check('Saved Designs dialog clearly asks for a project when none is active',emptyDialogMessage==='Open or create a project before managing designs.',emptyDialogMessage);
   await emptyPage.locator('#qsd-name').fill('Room Reservation');
