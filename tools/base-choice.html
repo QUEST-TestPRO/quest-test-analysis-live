@@ -311,9 +311,15 @@
               projectSaveRevision = saved.revision;
               if (activeNamedDesignId) {
                 const currentDesign = await window.QUESTTestAnalysisProjectRepository.getDesign(activeProjectId, activeNamedDesignId);
-                if (currentDesign) await window.QUESTTestAnalysisProjectRepository.saveDesign(activeProjectId, {
-                  id: activeNamedDesignId, toolKey: 'base-choice', name: currentDesign.name, data: snapshot
-                }, { updateOnly: true });
+                if (currentDesign) {
+                  await window.QUESTTestAnalysisProjectRepository.saveDesign(activeProjectId, {
+                    id: activeNamedDesignId, toolKey: 'base-choice', name: currentDesign.name, data: snapshot
+                  }, { updateOnly: true });
+                  // Updating the named design also increments the project revision.
+                  // Refresh the optimistic-lock token before the next explicit save.
+                  const latestProject = await window.QUESTTestAnalysisProjectRepository.getProject(activeProjectId);
+                  if (latestProject) projectSaveRevision = latestProject.revision;
+                }
               }
               if (generation === projectSaveGeneration) projectSaveDirty = false;
               setProjectSaveStatus(projectSaveDirty ? 'Unsaved changes' : 'Saved', projectSaveDirty ? 'pending' : 'saved');
