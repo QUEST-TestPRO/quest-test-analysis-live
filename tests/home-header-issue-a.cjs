@@ -42,7 +42,7 @@ const { chromium } = require("playwright");
       check(`Version is in the right-side action stack at ${width}px`, metrics.versionText === "QUEST - TestPRO v7.3.57" && metrics.version.y < metrics.projects[0].rect.y);
       check(`Tagline remains in the right section at ${width}px`, metrics.note.x >= metrics.brand.x && metrics.note.right <= metrics.right.right);
       if (width >= 1200) {
-        check("Production desktop header keeps brand and right section on one row", metrics.brand.y === metrics.right.y && metrics.projects[0].rect.right <= metrics.headerWidth + 1, JSON.stringify({brand:metrics.brand,right:metrics.right,projects:metrics.projects}));
+        check("Production desktop header keeps brand and right section on one row", Math.abs((metrics.brand.y + metrics.brand.height / 2) - (metrics.right.y + metrics.right.height / 2)) <= 2 && metrics.brand.right < metrics.right.x && metrics.projects[0].rect.right <= metrics.headerWidth + 1, JSON.stringify({brand:metrics.brand,right:metrics.right,projects:metrics.projects}));
       }
     }
   } catch (error) {
