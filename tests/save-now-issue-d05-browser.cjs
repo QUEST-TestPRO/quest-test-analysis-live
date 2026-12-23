@@ -55,6 +55,7 @@ const { chromium } = require("playwright");
     });
     check("Save Design creates exactly one named design", created.count === 1 && created.names[0] === "D05 Named Design");
     check("Newly saved design becomes the active design", !!created.id);
+    await page.locator("#quest-saved-designs-dialog").getByRole("button", { name: "Close" }).click();
 
     const firstFactor = page.locator("input[data-factor-name]").first();
     await firstFactor.fill("D05 Updated Factor");
@@ -62,7 +63,6 @@ const { chromium } = require("playwright");
     const inMemory = await page.evaluate(() => window.QUESTToolPersistence.snapshot().factors.map(f => f.name));
     check("Editing a factor updates the active workspace state", inMemory.includes("D05 Updated Factor"), JSON.stringify(inMemory));
 
-    await page.locator("#quest-saved-designs-dialog").getByRole("button", { name: "Close" }).click();
     await page.locator("#quest-suite-global-header button", { hasText: "Save Now" }).click();
     await page.waitForFunction(() => [...document.querySelectorAll("#quest-suite-global-header .qsg-project:not([hidden])")].some(e => e.textContent === "Saved"), null, { timeout: 15000 });
     const afterUpdate = await page.evaluate(async () => {
