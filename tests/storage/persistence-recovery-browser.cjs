@@ -24,6 +24,14 @@ const { chromium } = require("playwright");
     await page.locator("#btnAddFactor").click();
   }
 
+  async function waitForSaveCycle() {
+    await page.waitForFunction(() => {
+      const value = document.querySelector("#testpro-sticky-toolbar .tp-project-save-status")?.textContent.trim();
+      return value === "Unsaved changes" || value === "Saving…";
+    }, null, { timeout: 10000 });
+    await waitForStatus("Saved");
+  }
+
   async function persistedFactorNames(projectId) {
     return page.evaluate(async id => {
       const data = await window.QUESTTestAnalysisProjectRepository.getToolData(id, "base-choice");
@@ -50,14 +58,13 @@ const { chromium } = require("playwright");
     }, null, { timeout: 10000 });
     const initialStatus = await page.locator(status).innerText();
     console.log("Base Choice initial persistence status: " + initialStatus);
-    if (!initialStatus.startsWith("Loaded ·") && !initialStatus.startsWith("New project data ·")) {
+    if (!initialStatus.startsWith("Loaded ·") && !initialStatus.startsWith("New project data ·") && initialStatus !== "Saved") {
       const toast = await page.locator("#toast").innerText().catch(() => "");
       throw new Error("Base Choice did not initialize project persistence. Status: " + initialStatus + "; toast: " + toast);
     }
-    if (initialStatus.startsWith("New project data ·")) await waitForStatus("Saved");
 
     await addFactor("Last Known Good");
-    await waitForStatus("Saved");
+    await waitForSaveCycle();
     check("A known-good Base Choice state is saved before fault injection", (await persistedFactorNames(projectId)).includes("Last Known Good"));
 
     await page.evaluate(async id => {
@@ -75,7 +82,7 @@ const { chromium } = require("playwright");
     check("Reload recovers the last committed data after a conflict", names.includes("Last Known Good") && !names.includes("Unsaved Stale Change"), JSON.stringify(names));
 
     await addFactor("Recovered After Reload");
-    await waitForStatus("Saved");
+    await waitForSaveCycle();
     names = await persistedFactorNames(projectId);
     check("Saving works again after reloading the latest project revision", names.includes("Last Known Good") && names.includes("Recovered After Reload"));
 
