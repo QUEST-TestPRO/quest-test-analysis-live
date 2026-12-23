@@ -38,7 +38,7 @@ const { chromium } = require("playwright");
       await repo.setActiveProjectId(project.id);
     });
     await page.reload();
-    await page.locator("#quest-suite-global-header .qsg-project:not([hidden])").waitFor();
+    await page.waitForFunction(() => [...document.querySelectorAll("#quest-suite-global-header .qsg-project")].some(el => el.textContent.trim() === "Project: R2Q Analyze Restore Regression"));
     await page.locator("#requirementsInput").fill(storyA);
     await page.locator("#analyzeButton").click();
     await waitForReport("view my current account balance");
