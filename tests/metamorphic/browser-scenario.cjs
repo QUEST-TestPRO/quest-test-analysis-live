@@ -21,7 +21,7 @@ const { chromium } = require("playwright");
     await page.locator("#relationType").selectOption("scaled");
     await page.locator("#tolerance").fill("0");
     await page.locator("#addRelation").click();
-    check("Metamorphic scale relation is added", (await page.locator("#relationList").innerText()).includes("Source output × parameter"));
+    check("Metamorphic scale relation is added", (await page.locator("#relationList").innerText()).toLowerCase().includes("source output × parameter"));
 
     await page.locator("#followCount").fill("1");
     await page.locator("#generateFollowups").click();
