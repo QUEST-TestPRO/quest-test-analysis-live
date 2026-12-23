@@ -44,3 +44,28 @@ jobs:
             sleep 1
           done
           node tests/r2q-named-design-analysis-browser.cjs
+      - name: Package Issue B evaluation build
+        run: |
+          mkdir -p dist
+          zip -qr "dist/QUEST-TestPRO-TA-v7.3.57-Issue-B-evaluation.zip" . \
+            -x ".git/*" ".github/*" "tests/*" "node_modules/*" "dist/*" "*.zip"
+      - name: Verify Issue B evaluation ZIP
+        run: |
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          p = "dist/QUEST-TestPRO-TA-v7.3.57-Issue-B-evaluation.zip"
+          with ZipFile(p) as z:
+              assert z.testzip() is None
+              names = set(z.namelist())
+              required = {"index.html", "analysis-suite.html", "requirements-intelligence.html", "project-portfolio.html"}
+              assert required <= names, f"Missing files: {sorted(required - names)}"
+              assert not any(n.lower().endswith(".zip") for n in names), "Nested ZIP detected"
+          print("PASS: Issue B evaluation ZIP integrity, entry points and no nested ZIP")
+          PY
+      - name: Upload Issue B evaluation ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: QUEST-TestPRO-TA-v7.3.57-Issue-B-evaluation
+          path: dist/QUEST-TestPRO-TA-v7.3.57-Issue-B-evaluation.zip
+          if-no-files-found: error
+          retention-days: 14
