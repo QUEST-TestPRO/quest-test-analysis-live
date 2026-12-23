@@ -230,3 +230,14 @@ Stage 1 is accepted for validated source commit `b9283375d6b82661005fe0643402d80
 - Stage 1 validated application source remains `b9283375d6b82661005fe0643402d80aeea8a27f`. Current branch additions are tests, workflows and documentation only.
 - Banking parser issue: [Issue #19](https://github.com/QUEST-TestPRO/quest-test-analysis-live/issues/19), deferred backlog. All-tools persistence issue: [Issue #18](https://github.com/QUEST-TestPRO/quest-test-analysis-live/issues/18), deferred backlog.
 - Remaining Stage 2 checkpoint after persistence recovery: physical-device smoke test (real phone/tablet, not viewport emulation). No merge/deployment approval; PR #17 stays open/draft.
+
+## Stage 2 update — 2026-12-23 09:11 (Cairo, UTC+02:00)
+
+- Stage 2 Metamorphic browser checkpoint: **PASSED**. Run `51273033000` validated the exact scale example, passing output `[80,160,240]`, and intentional index-1 mismatch.
+- Stage 2 persistence recovery checkpoint: **PASSED**. Run `51273022350` verified stale-revision conflict messaging, preservation of last committed Base Choice data, reload recovery, simulated write failure, retry, and no premature Saved state before the delayed save completed.
+- The recovery test exposed a real Base Choice defect: after a failed explicit Save Now write, the serialized save promise remained rejected and blocked a retry. Fixed in `tools/base-choice.html` at commit `cceefb016cdb9200c903ae1f9aeabd8157df497d`: recover the save queue from prior rejection, retain dirty state until the writes commit, and show a clear failure/conflict status. The recovery browser test now passes.
+- Latest regression on the Stage 2 fix: Stage 1 workflow `51273022301` passed; Project Storage `51273033089` passed; Score Parser `51273033027` passed; Metamorphic browser `51273033000` passed; Stage 2 persistence recovery `51273022350` passed.
+- Stage 1 validated baseline remains source commit `b9283375d6b82661005fe0643402d80aeea8a27f`. Stage 2 includes the targeted Base Choice save-retry fix; no other application source changes were made for this checkpoint.
+- Banking EP/BVA/Domain parser defect is tracked in [Issue #19](https://github.com/QUEST-TestPRO/quest-test-analysis-live/issues/19), backlog only; no parser implementation change yet. Cross-tool project persistence remains deferred in [Issue #18](https://github.com/QUEST-TestPRO/quest-test-analysis-live/issues/18).
+- Remaining Stage 2 checkpoint: physical-device smoke test on a real phone/tablet. Chromium viewport emulation is not a substitute.
+- PR #17 remains open/draft/unmerged/undeployed. Do not merge or deploy without explicit approval. Test Management remains separate; preserve Test Charter LocalStorage.
