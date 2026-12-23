@@ -59,6 +59,8 @@ const { chromium } = require("playwright");
     const firstFactor = page.locator("input[data-factor-name]").first();
     await firstFactor.fill("D05 Updated Factor");
     await page.waitForFunction(() => document.querySelector("#testpro-sticky-toolbar .tp-project-save-status")?.textContent === "Saved", null, { timeout: 15000 });
+    const inMemory = await page.evaluate(() => window.QUESTToolPersistence.snapshot().factors.map(f => f.name));
+    check("Editing a factor updates the active workspace state", inMemory.includes("D05 Updated Factor"), JSON.stringify(inMemory));
 
     await page.locator("#quest-saved-designs-dialog").getByRole("button", { name: "Close" }).click();
     await page.locator("#quest-suite-global-header button", { hasText: "Save Now" }).click();
@@ -71,7 +73,7 @@ const { chromium } = require("playwright");
     });
     const serialized = JSON.stringify(afterUpdate.data || {});
     check("Save Now updates the active named design without creating a duplicate", afterUpdate.id === created.id && afterUpdate.count === 1);
-    check("Save Now persists the latest edited factor into the named design", serialized.includes("D05 Updated Factor"));
+    check("Save Now persists the latest edited factor into the named design", serialized.includes("D05 Updated Factor"), serialized.slice(0, 700));
 
     await page.reload();
     await page.waitForFunction(() => document.querySelector("#testpro-sticky-toolbar .tp-project-save-status")?.textContent === "Loaded · D05 Save Now Regression", null, { timeout: 15000 });
@@ -85,8 +87,6 @@ const { chromium } = require("playwright");
       return { id, count: designs.length, name: current?.name, data: current?.data };
     });
     check("Named design identity and contents survive reload and reopening", reload.id === created.id && reload.count === 1 && reload.name === "D05 Named Design" && JSON.stringify(reload.data || {}).includes("D05 Updated Factor"));
-    await page.locator("#quest-saved-designs-dialog").getByRole("button", { name: "Close" }).click();
-
     await page.evaluate(() => {
       window.QUESTToolPersistence.saveNow = async () => { throw new Error("D05 forced storage failure"); };
     });
