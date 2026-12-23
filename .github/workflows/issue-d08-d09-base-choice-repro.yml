@@ -30,9 +30,8 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Extract exact package and reproduce Base Choice flow
         run: |
-          mkdir -p /tmp/quest-v7356-outer /tmp/quest-v7356-site
-          unzip -q /tmp/quest-v7356-artifact/QUEST-TestPRO-TA-v7.3.56-evaluation.zip -d /tmp/quest-v7356-outer
-          unzip -q "/tmp/quest-v7356-outer/QUEST - TestPRO v7.3.56.zip" -d /tmp/quest-v7356-site
+          mkdir -p /tmp/quest-v7356-site
+          unzip -q "/tmp/quest-v7356-artifact/QUEST - TestPRO v7.3.56.zip" -d /tmp/quest-v7356-site
           cd /tmp/quest-v7356-site
           python3 -m http.server 4173 > /tmp/quest-d08-http.log 2>&1 &
           SERVER_PID=$!
