@@ -21,14 +21,14 @@ const pages = [
   "tools/rbt-register.html",
   "tools/state-transition.html"
 ];
-const expected = "QUEST - TestPRO v7.3.56";
+const expected = "QUEST - TestPRO v7.3.57";
 
 test("all suite and tool pages display only the same tested build", () => {
   for (const relative of pages) {
     const html = fs.readFileSync(path.join(root, relative), "utf8");
     assert.ok(html.includes(expected), relative + " is missing " + expected);
     const versions = [...new Set([...html.matchAll(/v7\.3\.\d+(?:\.\d+)?/g)].map(match => match[0]))];
-    assert.deepEqual(versions, ["v7.3.56"], relative + " contains inconsistent version labels: " + versions.join(", "));
+    assert.deepEqual(versions, ["v7.3.57"], relative + " contains inconsistent version labels: " + versions.join(", "));
   }
 });
 
@@ -41,7 +41,7 @@ test("R2Q uses a freshly rebuilt non-sticky page identity row", () => {
   assert.match(html, /<section class="r2q-page-heading"/);
   assert.match(html, /r2q-page-heading__brand/);
   assert.match(html, /R2Q Wizard/);
-  assert.match(html, /QUEST - TestPRO v7.3.56/);
+  assert.match(html, /QUEST - TestPRO v7.3.57/);
   assert.match(html, /r2q-page-heading__back/);
   assert.doesNotMatch(html, /<header class="quest-master-header">/);
   assert.match(html, /\.r2q-page-heading\{[^}]*grid-template-columns/);
