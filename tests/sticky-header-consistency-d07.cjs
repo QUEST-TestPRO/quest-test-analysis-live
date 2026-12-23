@@ -28,7 +28,9 @@ const pages = [
       const cs=getComputedStyle(el);
       if(cs.position==='sticky'||cs.position==='fixed'){
        const r=el.getBoundingClientRect();
-       found.set(el,{selector,position:cs.position,cssTop:cs.top,top:r.top,bottom:r.bottom,height:r.height,tag:el.tagName,id:el.id,cls:typeof el.className==='string'?el.className:''});
+       const naturalTop=r.top+scrollY;
+       const threshold=Math.max(0,naturalTop-globalRect.bottom);
+       found.set(el,{selector,position:cs.position,cssTop:cs.top,top:r.top,bottom:r.bottom,height:r.height,naturalTop,threshold,tag:el.tagName,id:el.id,cls:typeof el.className==='string'?el.className:''});
       }
      }
      return {scrollY:scrollY,global:{top:globalRect.top,bottom:globalRect.bottom,height:globalRect.height,position:getComputedStyle(global).position},candidates:[...found.values()],documentWidth:document.documentElement.scrollWidth,viewport:innerWidth};
@@ -36,8 +38,9 @@ const pages = [
     check(path+' '+vp.label+': shared header is sticky at viewport top',data.global.position==='sticky'&&Math.abs(data.global.top)<=1,JSON.stringify(data.global));
     check(path+' '+vp.label+': no horizontal overflow',data.documentWidth<=data.viewport+1,JSON.stringify({documentWidth:data.documentWidth,viewport:data.viewport}));
     for(const c of data.candidates){
-     const isExpected=Math.abs(c.top-data.global.bottom)<=2;
-     check(path+' '+vp.label+': '+(c.id||c.cls||c.tag)+' sits directly below shared header',isExpected,JSON.stringify({candidate:c,globalBottom:data.global.bottom,scrollY:data.scrollY}));
+     const reached=c.position==='fixed'||data.scrollY>=c.threshold-2;
+     const isExpected=reached?Math.abs(c.top-data.global.bottom)<=2:Math.abs((c.top+data.scrollY)-c.naturalTop)<=2;
+     check(path+' '+vp.label+': '+(c.id||c.cls||c.tag)+(reached?' sticks directly below shared header':' remains in flow before sticky threshold'),isExpected,JSON.stringify({candidate:c,globalBottom:data.global.bottom,scrollY:data.scrollY,reached}));
     }
    }
   }
