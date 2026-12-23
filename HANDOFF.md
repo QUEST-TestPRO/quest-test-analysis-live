@@ -200,3 +200,13 @@ Stage 1 is accepted for validated source commit `b9283375d6b82661005fe0643402d80
 - Preserve legacy Test Charter LocalStorage data; migration remains a separate step.
 - No cloud sync or authentication.
 - Keep the current validated application source unchanged unless a Stage 2 test exposes a defect requiring a targeted fix.
+
+## Stage 2 update — 2026-12-23 08:54 (Cairo, UTC+02:00)
+
+- Stage 1 remains PASSED for validated application source `b9283375d6b82661005fe0643402d80aeea8a27f`; branch head is documentation-only commit `b55ee85aeb48459a87ab9e939b83facc5ea8ecf9`.
+- PR #17 remains open, draft, unmerged and undeployed.
+- Existing Stage 2 checkpoints remain active: (1) exact Metamorphic browser example, (2) stale-revision/failed-save recovery, (3) physical-device smoke test.
+- New reported EP/BVA/Domain parser defect recorded as [Issue #19](https://github.com/QUEST-TestPRO/quest-test-analysis-live/issues/19): conditional bank transfer rules across account type, verification level, per-transaction caps, daily cumulative cap, available balance and decimal precision. This is a tracked backlog item; it does not replace or block the existing Stage 2 checkpoints.
+- Cross-tool project persistence remains deferred under [Issue #18](https://github.com/QUEST-TestPRO/quest-test-analysis-live/issues/18).
+- User will report additional defects as encountered; record each in the backlog and prioritize without silently expanding the current Stage 2 scope.
+- Next execution step: complete the exact Metamorphic browser workflow, then persistence recovery; retain physical-device validation as pending until a real device is available.
