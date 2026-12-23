@@ -12,7 +12,7 @@ test("Stage 3 Home header matches the production layout", () => {
   assert.ok(html.includes('<nav class="home-nav" aria-label="Home navigation"><span class="quest-version">QUEST - TestPRO v7.3.57</span><a href="project-portfolio.html">Projects</a></nav>'));
   assert.ok(html.includes('class="topnote">A connected workspace for modern testing teams'));
   assert.ok(!html.includes('>Test Analysis</a>'));
-  assert.match(html, /@media\\(max-width:1024px\\)/);
+  assert.ok(html.includes("@media(max-width:1024px)"));
 });
 
 test("Stage 3 shared header exposes work-product identity and named Save Now flow", () => {
