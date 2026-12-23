@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QUEST - TestPRO v7.3.56 | Project Portfolio</title>
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<style>
+:root{--navy:#0b192c;--navy2:#132743;--orange:#f97316;--bg:#f8fafc;--line:#e2e8f0;--muted:#64748b;--text:#1e293b;--green:#15803d;--red:#b91c1c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 'Segoe UI',system-ui,sans-serif}
+header{background:linear-gradient(135deg,#07111f,var(--navy) 55%,var(--navy2));color:#fff;border-bottom:4px solid var(--orange);padding:16px 24px}
+.head{max-width:1180px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}.logo{background:#fff;color:var(--navy);font-weight:900;font-size:20px;padding:6px 13px;border-radius:8px}.logo span{color:var(--orange)}
+h1{font-size:19px;margin:0}header p{margin:2px 0 0;color:#cbd5e1;font-size:13px}
+button,.btn{border:0;border-radius:9px;padding:10px 15px;font-weight:700;cursor:pointer;font-size:13px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.primary{background:var(--orange);color:white}.secondary{background:#e2e8f0;color:#1e293b}.navy{background:var(--navy);color:white}.danger{background:#fee2e2;color:var(--red)}button:disabled{opacity:.55;cursor:not-allowed}
+main{max-width:1180px;margin:30px auto;padding:0 22px 60px}.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:22px}.intro h2{margin:0;color:var(--navy);font-size:25px}.intro p{margin:5px 0 0;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:22px}.stat,.panel,.project{background:white;border:1px solid var(--line);border-radius:13px;box-shadow:0 4px 16px #0b192c0a}.stat{padding:16px 18px}.stat strong{display:block;font-size:25px;color:var(--navy)}.stat span{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}.toolbar input{flex:1;min-width:220px}
+input,textarea{width:100%;border:1px solid #cbd5e1;border-radius:8px;padding:11px 12px;font:inherit;color:var(--text);background:white}input:focus,textarea:focus{outline:2px solid #fed7aa;border-color:var(--orange)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.project{padding:18px;display:flex;flex-direction:column;min-height:205px}.project.active{border:2px solid var(--orange);padding:17px}.project-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.project h3{margin:0;color:var(--navy);font-size:17px;overflow-wrap:anywhere}.project p{margin:8px 0;color:var(--muted);font-size:13px;overflow-wrap:anywhere}.meta{font-size:12px;color:var(--muted);margin-top:auto;padding-top:12px}.pill{font-size:11px;font-weight:800;border-radius:999px;padding:4px 8px;background:#f1f5f9;color:#475569;white-space:nowrap}.pill.active{background:#ffedd5;color:#9a3412}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}.actions button{padding:8px 10px;font-size:12px}
+.empty{background:white;border:1px dashed #cbd5e1;border-radius:14px;padding:42px 20px;text-align:center;color:var(--muted);grid-column:1/-1}.empty h3{color:var(--navy);margin:0 0 6px}
+.notice{display:none;padding:11px 14px;border-radius:9px;margin:0 0 16px;font-size:13px;font-weight:600}.notice.show{display:block}.notice.ok{background:#dcfce7;color:#166534}.notice.error{background:#fee2e2;color:#991b1b}.notice.info{background:#e0f2fe;color:#075985}
+dialog{border:0;border-radius:14px;box-shadow:0 24px 70px #0b192c44;width:min(480px,calc(100% - 28px));padding:0}dialog::backdrop{background:#07111fcc}.modal{padding:22px}.modal h3{margin:0 0 15px;color:var(--navy)}.field{margin:12px 0}.field label{display:block;font-size:12px;font-weight:800;margin-bottom:5px;color:#475569}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+footer{text-align:center;color:#94a3b8;font-size:12px;padding:22px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:580px){.grid,.stats{grid-template-columns:1fr}main{margin-top:22px;padding:0 14px 40px}.intro h2{font-size:22px}}
+.brand-logo{display:flex;align-items:center;flex:0 0 150px;width:150px}.brand-logo img{display:block;width:100%;max-height:44px;object-fit:contain}@media(max-width:760px){.head{align-items:flex-start;gap:12px;flex-wrap:wrap}.brand-logo{flex-basis:112px;width:112px}.head>.btn{margin-left:auto}.intro{align-items:flex-start;gap:12px;flex-wrap:wrap}.toolbar{display:flex;flex-wrap:wrap;gap:8px}.toolbar input[type=search]{flex:1 1 100%;min-width:0}.grid{grid-template-columns:1fr!important}.stats{grid-template-columns:1fr!important}.project-card{min-width:0;overflow-wrap:anywhere}main{padding-left:12px;padding-right:12px}}</style>
+</head>
+<body>
+<header><div class="head"><div class="brand"><a class="brand-logo" href="index.html" aria-label="QUEST Home"><img src="assets/quest-logo-v1.webp" alt="QUEST — Powered by TestPRO"></a><div><h1>Project Portfolio</h1><p>QUEST - TestPRO Test Analysis · v7.3.56</p></div></div><a class="btn secondary" href="analysis-suite.html">← Back to Test Analysis</a></div></header>
+<main>
+<section class="intro"><div><h2>Your projects</h2><p>Create, open, back up and manage your local Test Analysis projects.</p></div><button class="primary" id="newProjectBtn">＋ New Project</button></section>
+<div id="notice" class="notice" role="status" aria-live="polite"></div>
+<section class="stats"><div class="stat"><strong id="totalCount">0</strong><span>Saved projects</span></div><div class="stat"><strong id="activeName">—</strong><span>Active project</span></div><div class="stat"><strong>Local</strong><span>Storage location</span></div></section>
+<div class="toolbar"><input id="search" type="search" placeholder="Search projects by name or code…" aria-label="Search projects"><button class="secondary" id="importBtn">Import .quest</button><input id="fileInput" type="file" accept=".quest,application/json" hidden></div>
+<section id="projects" class="grid" aria-live="polite"></section>
+</main>
+<footer>QUEST - TestPRO · Test Analysis Suite · Project data stays in this browser.</footer>
+<dialog id="projectDialog"><form class="modal" id="projectForm"><h3>Create a project</h3><div class="field"><label for="projectName">Project name *</label><input id="projectName" required maxlength="120" placeholder="e.g. Mobile Banking Revamp"></div><div class="field"><label for="projectCode">Project code</label><input id="projectCode" maxlength="40" placeholder="e.g. MB-2027"></div><div class="field"><label for="projectDescription">Description</label><textarea id="projectDescription" rows="3" maxlength="500" placeholder="Optional project context"></textarea></div><div class="modal-actions"><button type="button" class="secondary" id="cancelBtn">Cancel</button><button class="primary" type="submit">Create Project</button></div></form></dialog>
+<script src="shared/project-repository.js"></script>
+<script>
+(function(){
+"use strict";
+const repo=window.QUESTTestAnalysisProjectRepository;
+const el=id=>document.getElementById(id);
+let projects=[];
+function notice(message,type="info"){const n=el("notice");n.textContent=message;n.className="notice show "+type;clearTimeout(notice.timer);notice.timer=setTimeout(()=>n.className="notice",4500)}
+function safeDate(value){if(!value)return "Not available";const d=new Date(value);return Number.isNaN(d.getTime())?"Not available":d.toLocaleString()}
+function render(){
+ const q=el("search").value.trim().toLowerCase();
+ const filtered=projects.filter(p=>(p.name+" "+(p.code||"")+" "+(p.description||"")).toLowerCase().includes(q));
+ el("totalCount").textContent=projects.length;
+ const activeId=window.__activeProjectId||null;
+ const active=projects.find(p=>p.id===activeId);
+ el("activeName").textContent=active?active.name:"None";
+ const host=el("projects");host.replaceChildren();
+ if(!filtered.length){const box=document.createElement("div");box.className="empty";const h=document.createElement("h3");h.textContent=projects.length?"No matching projects":"No projects yet";const p=document.createElement("p");p.textContent=projects.length?"Try another search term.":"Create your first project to start organizing Test Analysis work.";box.append(h,p);host.append(box);return}
+ filtered.forEach(project=>{
+  const card=document.createElement("article");card.className="project"+(project.id===activeId?" active":"");
+  const top=document.createElement("div");top.className="project-top";
+  const title=document.createElement("h3");title.textContent=project.name;
+  const badge=document.createElement("span");badge.className="pill"+(project.id===activeId?" active":"");badge.textContent=project.id===activeId?"Active":"Saved";
+  top.append(title,badge);
+  const desc=document.createElement("p");desc.textContent=project.description||"No description added.";
+  const meta=document.createElement("div");meta.className="meta";meta.textContent=(project.code?project.code+" · ":"")+"Updated "+safeDate(project.updatedAt);
+  const actions=document.createElement("div");actions.className="actions";
+  const open=document.createElement("button");open.className="navy";open.textContent=project.id===activeId?"Open Suite":"Set Active";open.addEventListener("click",()=>{if(project.id===activeId){window.location.href="analysis-suite.html"}else{activate(project.id)}});
+  const backup=document.createElement("button");backup.className="secondary";backup.textContent="Export";backup.addEventListener("click",()=>exportProject(project.id));
+  const remove=document.createElement("button");remove.className="danger";remove.textContent="Delete";remove.addEventListener("click",()=>deleteProject(project));
+  actions.append(open,backup,remove);card.append(top,desc,meta,actions);host.append(card);
+ });
+}
+async function refresh(){projects=await repo.listProjects();window.__activeProjectId=await repo.getActiveProjectId();render()}
+async function activate(id){try{await repo.setActiveProjectId(id);window.__activeProjectId=id;await refresh();notice("Active project updated.","ok");}catch(e){notice(e.message,"error")}}
+function download(name,text){const blob=new Blob([text],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+async function exportProject(id){try{const payload=await repo.exportProject(id,"QUEST - TestPRO v7.3.56");const p=projects.find(x=>x.id===id);download((p.code||p.name).replace(/[^a-z0-9_-]+/gi,"-")+".quest",JSON.stringify(payload,null,2));notice("Project backup exported.","ok")}catch(e){notice("Export failed: "+e.message,"error")}}
+async function deleteProject(project){if(!confirm('Delete project "'+project.name+'"? This removes its saved local project data. Export a backup first if you need one.'))return;try{await repo.deleteProject(project.id);await refresh();notice("Project deleted.","ok")}catch(e){notice("Delete failed: "+e.message,"error")}}
+el("newProjectBtn").addEventListener("click",()=>{el("projectForm").reset();el("projectDialog").showModal();el("projectName").focus()});
+el("cancelBtn").addEventListener("click",()=>el("projectDialog").close());
+el("projectForm").addEventListener("submit",async e=>{e.preventDefault();const button=e.submitter;button.disabled=true;try{const p=await repo.createProject({name:el("projectName").value,code:el("projectCode").value,description:el("projectDescription").value,data:{tools:{}}});await repo.setActiveProjectId(p.id);el("projectDialog").close();await refresh();notice("Project created and set as active.","ok")}catch(err){notice("Could not create project: "+err.message,"error")}finally{button.disabled=false}});
+el("search").addEventListener("input",render);
+el("importBtn").addEventListener("click",()=>el("fileInput").click());
+el("fileInput").addEventListener("change",async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;try{if(file.size>25*1024*1024)throw new Error("Backup exceeds the 25 MB limit.");const payload=JSON.parse(await file.text());const imported=await repo.importProject(payload);await repo.setActiveProjectId(imported.id);await refresh();notice("Project imported and set as active.","ok")}catch(err){notice("Import failed: "+err.message,"error")}finally{e.target.value=""}});
+refresh().catch(err=>{notice("Project storage is unavailable: "+err.message,"error");el("projects").textContent="Unable to load projects. Your existing data has not been changed."});
+})();
+</script>
+<script src="shared/global-header.js"></script>
+</body></html>

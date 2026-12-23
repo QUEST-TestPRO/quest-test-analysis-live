@@ -7,7 +7,7 @@
 <link href="../assets/favicon-64.png" rel="icon" sizes="64x64" type="image/png"/>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>QUEST - TestPRO TA v7.3.46 | Pairwise / All-Pairs Combinatorial</title>
+<title>QUEST - TestPRO v7.3.56 | Pairwise / All-Pairs Combinatorial</title>
 <style>
     :root {
       --tp-navy-950: #07111f;
@@ -1008,6 +1008,15 @@
         showToast(`Downloaded TestPRO_Combinatorial_${state.mode}_TestSuite.csv`);
       });
 
+      let projectId=null,projectRevision=null,projectTimer=null,projectReady=false,projectDirty=false,projectGeneration=0,projectQueue=Promise.resolve();
+      const projectSnapshot=()=>({state,nextId});
+      const projectSaveNow=async()=>{if(!projectId||!projectReady)throw Error('Open a project before saving this design.');clearTimeout(projectTimer);projectDirty=true;const generation=++projectGeneration,snapshot=JSON.parse(JSON.stringify(projectSnapshot()));projectQueue=projectQueue.catch(()=>{}).then(async()=>{const saved=await window.QUESTTestAnalysisProjectRepository.saveToolData(projectId,'pairwise',snapshot,{expectedRevision:projectRevision});projectRevision=saved.revision;if(generation===projectGeneration)projectDirty=false;window.dispatchEvent(new CustomEvent('quest:project-save-status',{detail:{message:projectDirty?'Unsaved changes':'Saved'}}));});await projectQueue;return true;};
+      const scheduleProjectSave=()=>{if(!projectReady||!projectId)return;clearTimeout(projectTimer);projectGeneration++;projectDirty=true;window.dispatchEvent(new CustomEvent('quest:project-save-status',{detail:{message:'Unsaved changes'}}));projectTimer=setTimeout(()=>projectSaveNow().catch(e=>window.dispatchEvent(new CustomEvent('quest:project-save-status',{detail:{message:'Save failed: '+e.message}}))),500);};
+      window.QUESTToolPersistence={initialize:async(repo)=>{projectId=await repo.getActiveProjectId();if(!projectId)return;const p=await repo.getProject(projectId);if(!p){projectId=null;return;}projectRevision=Number.isInteger(p.revision)?p.revision:0;const saved=await repo.getToolData(projectId,'pairwise');if(saved&&saved.state&&Array.isArray(saved.state.factors)&&Array.isArray(saved.state.rules)){state=saved.state;nextId=Number.isInteger(saved.nextId)?saved.nextId:nextId;renderAll();}projectReady=true;if(!saved)scheduleProjectSave();}};
+      document.querySelector('main')?.addEventListener('input',scheduleProjectSave);
+      document.querySelector('main')?.addEventListener('change',scheduleProjectSave);
+      document.querySelector('main')?.addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.closest('#btnCopyTsv,#btnCopyJson,#btnDownloadCsv'))setTimeout(scheduleProjectSave,0);});
+      window.addEventListener('beforeunload',e=>{if(projectDirty){e.preventDefault();e.returnValue='';}});
       renderAll();
     })();
   </script>
@@ -1041,7 +1050,7 @@
  const label=document.createElement('div');label.className='tp-toolbar-title';label.textContent=title;
  const actions=document.createElement('div');actions.className='tp-toolbar-actions';
  bar.append(label,actions);
- const versionTag=document.createElement('span');versionTag.className='tp-version-tag';versionTag.textContent='QUEST - TestPRO TA v7.3.46';actions.appendChild(versionTag);
+ const versionTag=document.createElement('span');versionTag.className='tp-version-tag';versionTag.textContent='QUEST - TestPRO v7.3.56';actions.appendChild(versionTag);
  if(header){header.insertAdjacentElement('afterend',bar);header.style.position='static';header.style.top='auto';header.style.zIndex='auto';header.style.background=header.style.background||'#fff';}
  else document.body.insertBefore(bar,document.body.firstChild);
  /* The parent QUEST suite header remains fixed above the iframe. Keep this tool action strip sticky at the iframe top, directly beneath it; do not reserve a second header-height offset. */
@@ -1089,4 +1098,5 @@
 })();
 </script>
 <script id="quest-back-to-top-v1-4">(()=>{if(document.getElementById('questBackToTop'))return;const b=document.createElement('button');b.id='questBackToTop';b.className='quest-back-to-top';b.type='button';b.textContent='↑ Back to top';b.setAttribute('aria-label','Back to top');b.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));document.body.appendChild(b);const update=()=>{b.style.display=(window.scrollY>420?'block':'none')};window.addEventListener('scroll',update,{passive:true});update();})();</script>
+<script src="../shared/global-header.js"></script>
 </html>

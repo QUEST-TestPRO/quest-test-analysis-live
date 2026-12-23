@@ -6,7 +6,7 @@
 <link href="../assets/favicon-64.png" rel="icon" sizes="64x64" type="image/png"/>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>QUEST - TestPRO TA v7.3.46 | CRUD Testing Matrix &amp; Lifecycle Analyzer v3.5</title>
+<title>QUEST - TestPRO v7.3.56 | CRUD Testing Matrix &amp; Lifecycle Analyzer v3.5</title>
 <style>
     :root {
       --tp-navy-950: #07111f;
@@ -604,7 +604,7 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
 <button class="btn btn-header" id="btnSampleUber" type="button">Ride-Hailing Preset</button>
 <button class="btn btn-header" id="btnSampleEvent" type="button">Event Management Preset</button>
 <button class="btn btn-rose-soft" id="btnResetEmpty" type="button">Reset Empty</button>
-<button class="btn btn-orange" id="btnSaveHtml" type="button">Save Tool (.html)</button>
+<button class="btn btn-orange" id="btnSaveHtml" type="button">Download Standalone HTML</button>
 </div></header>
 <main class="container">
 <!-- STEP 0: CLEAN USER STORIES EXTRACTOR -->
@@ -1597,7 +1597,7 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
  const label=document.createElement('div');label.className='tp-toolbar-title';label.textContent=title;
  const actions=document.createElement('div');actions.className='tp-toolbar-actions';
  bar.append(label,actions);
- const versionTag=document.createElement('span');versionTag.className='tp-version-tag';versionTag.textContent='QUEST - TestPRO TA v7.3.46';actions.appendChild(versionTag);
+ const versionTag=document.createElement('span');versionTag.className='tp-version-tag';versionTag.textContent='QUEST - TestPRO v7.3.56';actions.appendChild(versionTag);
  if(header){header.insertAdjacentElement('afterend',bar);header.style.position='static';header.style.top='auto';header.style.zIndex='auto';header.style.background=header.style.background||'#fff';}
  else document.body.insertBefore(bar,document.body.firstChild);
  /* The parent QUEST suite header remains fixed above the iframe. Keep this tool action strip sticky at the iframe top, directly beneath it; do not reserve a second header-height offset. */
@@ -1645,5 +1645,6 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
 })();
 </script>
 <script id="quest-back-to-top-v1-4">(()=>{if(document.getElementById('questBackToTop'))return;const b=document.createElement('button');b.id='questBackToTop';b.className='quest-back-to-top';b.type='button';b.textContent='↑ Back to top';b.setAttribute('aria-label','Back to top');b.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));document.body.appendChild(b);const update=()=>{b.style.display=(window.scrollY>420?'block':'none')};window.addEventListener('scroll',update,{passive:true});update();})();</script>
+<script src="../shared/global-header.js"></script>
 </body>
 </html>

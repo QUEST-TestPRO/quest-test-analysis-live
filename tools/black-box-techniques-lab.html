@@ -6,7 +6,7 @@
 <link href="../assets/favicon-64.png" rel="icon" sizes="64x64" type="image/png"/>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>QUEST - TestPRO TA v7.3.46 | EP, BVA and Domain Testing</title>
+<title>QUEST - TestPRO v7.3.56 | EP, BVA and Domain Testing</title>
 <style>
     :root {
       --tp-navy-950: #07111f;
@@ -1006,7 +1006,7 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
 <svg fill="none" height="16" stroke="currentColor" stroke-width="2.2" viewbox="0 0 24 24" width="16">
 <path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" stroke-linecap="round" stroke-linejoin="round"></path>
 </svg>
-          Save Tool (.html)
+          Download Standalone HTML
         </button>
 </div></header>
 <!-- Navigation Tabs Bar (3 Tabs) -->
@@ -3184,7 +3184,7 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
  const label=document.createElement('div');label.className='tp-toolbar-title';label.textContent=title;
  const actions=document.createElement('div');actions.className='tp-toolbar-actions';
  bar.append(label,actions);
- const versionTag=document.createElement('span');versionTag.className='tp-version-tag';versionTag.textContent='QUEST - TestPRO TA v7.3.46';actions.appendChild(versionTag);
+ const versionTag=document.createElement('span');versionTag.className='tp-version-tag';versionTag.textContent='QUEST - TestPRO v7.3.56';actions.appendChild(versionTag);
  if(header){header.insertAdjacentElement('afterend',bar);header.style.position='static';header.style.top='auto';header.style.zIndex='auto';header.style.background=header.style.background||'#fff';}
  else document.body.insertBefore(bar,document.body.firstChild);
  /* The parent QUEST suite header remains fixed above the iframe. Keep this tool action strip sticky at the iframe top, directly beneath it; do not reserve a second header-height offset. */
@@ -3231,5 +3231,6 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
  document.querySelectorAll('#btnSaveHtml,#btnSaveOffline').forEach(b=>{b.style.display='none';b.setAttribute('aria-hidden','true');});
 })();
 </script>
+<script src="../shared/global-header.js"></script>
 </body>
 </html>

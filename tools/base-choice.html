@@ -7,7 +7,7 @@
 <link href="../assets/favicon-64.png" rel="icon" sizes="64x64" type="image/png"/>
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>QUEST - TestPRO TA v7.3.46 | Base Choice Coverage Test Suite Generator</title>
+<title>QUEST - TestPRO v7.3.56 | Base Choice Coverage Test Suite Generator</title>
 <style>
     :root {
       --tp-navy-950: #07111f;
@@ -269,6 +269,7 @@
 </main>
 <div class="toast" id="toast"></div>
 <script defer="" src="../shared/testpro-export.js"></script>
+<script src="../shared/project-repository.js"></script>
 <script>
     (function () {
       let nextId = 1;
@@ -278,6 +279,130 @@
         factors: [],
         rules: []
       };
+      let activeProjectId = null;
+      let projectSaveTimer = null;
+      let projectSaveStatus = null;
+      let projectSaveRevision = null;
+      let projectSaveReady = false;
+      let projectSaveDirty = false;
+      let projectSaveGeneration = 0;
+      let projectSaveInFlight = Promise.resolve();
+
+      function setProjectSaveStatus(message, status) {
+        if (!projectSaveStatus) return;
+        projectSaveStatus.textContent = message;
+        projectSaveStatus.dataset.status = status || 'info';
+      }
+
+      function scheduleProjectSave() {
+        if (!projectSaveReady || !activeProjectId) return;
+        clearTimeout(projectSaveTimer);
+        projectSaveDirty = true;
+        const generation = ++projectSaveGeneration;
+        setProjectSaveStatus('Unsaved changes', 'pending');
+        projectSaveTimer = setTimeout(() => {
+          const snapshot = JSON.parse(JSON.stringify(state));
+          projectSaveInFlight = projectSaveInFlight.then(async () => {
+            setProjectSaveStatus('Saving…', 'saving');
+            try {
+              const saved = await window.QUESTTestAnalysisProjectRepository.saveToolData(
+                activeProjectId, 'base-choice', snapshot, { expectedRevision: projectSaveRevision }
+              );
+              projectSaveRevision = saved.revision;
+              if (activeNamedDesignId) {
+                const currentDesign = await window.QUESTTestAnalysisProjectRepository.getDesign(activeProjectId, activeNamedDesignId);
+                if (currentDesign) await window.QUESTTestAnalysisProjectRepository.saveDesign(activeProjectId, {
+                  id: activeNamedDesignId, toolKey: 'base-choice', name: currentDesign.name, data: snapshot
+                }, { updateOnly: true });
+              }
+              if (generation === projectSaveGeneration) projectSaveDirty = false;
+              setProjectSaveStatus(projectSaveDirty ? 'Unsaved changes' : 'Saved', projectSaveDirty ? 'pending' : 'saved');
+            } catch (error) {
+              setProjectSaveStatus(error && error.code === 'QUEST_PROJECT_CONFLICT' ? 'Save conflict — reload project' : 'Save failed — retry after checking storage', 'error');
+              showToast('Project save failed: ' + error.message);
+            }
+          });
+        }, 450);
+      }
+
+      let activeNamedDesignId = null;
+      window.QUESTToolPersistence = {
+        toolKey: 'base-choice',
+        listDesigns: async () => window.QUESTTestAnalysisProjectRepository.listDesigns(activeProjectId, 'base-choice'),
+        snapshot: () => JSON.parse(JSON.stringify(state)),
+        loadDesign: async (design) => {
+          if (!design || design.toolKey !== 'base-choice' || !design.data || !Array.isArray(design.data.factors) || !Array.isArray(design.data.rules)) throw new Error('This is not a valid Base Choice design.');
+          state = JSON.parse(JSON.stringify(design.data));
+          activeNamedDesignId = design.id;
+          const latestProject = await window.QUESTTestAnalysisProjectRepository.getProject(activeProjectId);
+          if (latestProject) projectSaveRevision = latestProject.revision;
+          const ids = [...state.factors.map(x => x.id), ...state.factors.flatMap(x => x.choices.map(c => c.id)), ...state.rules.map(x => x.id)];
+          nextId = Math.max(1, ...ids.map(id => Number(String(id).split('_').pop()) + 1).filter(Number.isFinite));
+          renderAll();
+          setProjectSaveStatus('Loaded design · ' + design.name, 'saved');
+        },
+        saveDesign: async (name, existingId) => {
+          if (!activeProjectId || !projectSaveReady) throw new Error('Open a project before saving this design.');
+          await window.QUESTToolPersistence.saveNow();
+          const saved = await window.QUESTTestAnalysisProjectRepository.saveDesign(activeProjectId, { id: existingId || undefined, toolKey: 'base-choice', name, data: JSON.parse(JSON.stringify(state)) }, existingId ? { updateOnly: true } : undefined);
+          const latestProject = await window.QUESTTestAnalysisProjectRepository.getProject(activeProjectId);
+          if (latestProject) projectSaveRevision = latestProject.revision;
+          activeNamedDesignId = saved.id;
+          return saved;
+        },
+        currentDesignId: () => activeNamedDesignId,
+        refreshRevision: async () => {
+          const latestProject = await window.QUESTTestAnalysisProjectRepository.getProject(activeProjectId);
+          if (latestProject) projectSaveRevision = latestProject.revision;
+          return projectSaveRevision;
+        },
+        saveNow: async function () {
+          if (!activeProjectId || !projectSaveReady) throw new Error('Open a project before saving this design.');
+          clearTimeout(projectSaveTimer);
+          projectSaveDirty = true;
+          const generation = ++projectSaveGeneration;
+          const snapshot = JSON.parse(JSON.stringify(state));
+          // Recover the serialized save queue after a previous rejected write so the
+          // user can retry without reloading the page. A failed attempt must never
+          // be presented as Saved; keep the dirty flag until all writes commit.
+          projectSaveInFlight = projectSaveInFlight.catch(() => {}).then(async () => {
+            setProjectSaveStatus('Saving…', 'saving');
+            try {
+              const saved = await window.QUESTTestAnalysisProjectRepository.saveToolData(
+                activeProjectId, 'base-choice', snapshot, { expectedRevision: projectSaveRevision }
+              );
+              projectSaveRevision = saved.revision;
+              if (activeNamedDesignId) {
+                const current = await window.QUESTTestAnalysisProjectRepository.getDesign(activeProjectId, activeNamedDesignId);
+                if (current) {
+                  await window.QUESTTestAnalysisProjectRepository.saveDesign(activeProjectId, {
+                    id: activeNamedDesignId, toolKey: 'base-choice', name: current.name,
+                    data: JSON.parse(JSON.stringify(state))
+                  }, { updateOnly: true });
+                  const latestProject = await window.QUESTTestAnalysisProjectRepository.getProject(activeProjectId);
+                  if (latestProject) projectSaveRevision = latestProject.revision;
+                }
+              }
+              if (generation === projectSaveGeneration) projectSaveDirty = false;
+              setProjectSaveStatus(projectSaveDirty ? 'Unsaved changes' : 'Saved', projectSaveDirty ? 'pending' : 'saved');
+            } catch (error) {
+              setProjectSaveStatus(error && error.code === 'QUEST_PROJECT_CONFLICT'
+                ? 'Save conflict — reload project'
+                : 'Save failed — retry after checking storage', 'error');
+              showToast('Project save failed: ' + error.message);
+              throw error;
+            }
+          });
+          await projectSaveInFlight;
+          return true;
+        }
+      };
+
+      window.addEventListener('beforeunload', (event) => {
+        if (!projectSaveDirty) return;
+        event.preventDefault();
+        event.returnValue = '';
+      });
 
       function showToast(msg) {
         const toastEl = document.getElementById('toast');
@@ -593,6 +718,7 @@
         syncRuleSelectors();
         renderRulesAndBaseVector();
         renderMetricsAndSuite();
+        scheduleProjectSave();
       }
 
       document.getElementById('btnAddFactor').addEventListener('click', () => {
@@ -621,6 +747,7 @@
           syncRuleSelectors();
           renderRulesAndBaseVector();
           renderMetricsAndSuite();
+          scheduleProjectSave();
         }
       });
 
@@ -690,6 +817,7 @@
         state.rules.push({ id: uid('r'), factorAId: fA, choiceAId: cA, factorBId: fB, choiceBId: cB });
         renderRulesAndBaseVector();
         renderMetricsAndSuite();
+        scheduleProjectSave();
         showToast('Added infeasible combination rule');
       });
 
@@ -699,6 +827,7 @@
         state.rules = state.rules.filter((r) => r.id !== ruleId);
         renderRulesAndBaseVector();
         renderMetricsAndSuite();
+        scheduleProjectSave();
       });
 
       document.getElementById('btnLoadHotelPreset').addEventListener('click', loadHotelPreset);
@@ -786,9 +915,70 @@
         showToast('Downloaded TestPRO_Base_Choice_TestSuite.csv');
       });
 
-      loadHotelPreset();
+      async function initializeProjectPersistence() {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        const toolbar = document.getElementById('testpro-sticky-toolbar');
+        if (toolbar) {
+          projectSaveStatus = document.createElement('span');
+          projectSaveStatus.className = 'tp-project-save-status';
+          projectSaveStatus.textContent = 'Project: loading…';
+          projectSaveStatus.style.cssText = 'font:700 11px/1.2 system-ui,sans-serif;color:#475569;padding:6px 9px;border:1px solid #dbe3ec;border-radius:7px;background:#f8fafc;white-space:nowrap;';
+          toolbar.querySelector('.tp-toolbar-actions')?.appendChild(projectSaveStatus);
+        }
+        const repository = window.QUESTTestAnalysisProjectRepository;
+        if (!repository) {
+          setProjectSaveStatus('Project storage unavailable', 'error');
+          loadHotelPreset();
+          return;
+        }
+        try {
+          activeProjectId = await repository.getActiveProjectId();
+          if (!activeProjectId) {
+            setProjectSaveStatus('No active project', 'info');
+            loadHotelPreset();
+            return;
+          }
+          const project = await repository.getProject(activeProjectId);
+          if (!project) {
+            activeProjectId = null;
+            setProjectSaveStatus('Active project not found', 'error');
+            loadHotelPreset();
+            return;
+          }
+          if (projectSaveStatus) projectSaveStatus.textContent = 'Project: ' + project.name;
+          projectSaveRevision = Number.isInteger(project.revision) ? project.revision : 0;
+          const savedState = await repository.getToolData(activeProjectId, 'base-choice');
+          if (savedState && Array.isArray(savedState.factors) && Array.isArray(savedState.rules)) {
+            state = {
+              factors: savedState.factors,
+              rules: savedState.rules
+            };
+            const ids = [...state.factors.map(x => x.id), ...state.factors.flatMap(x => x.choices.map(c => c.id)), ...state.rules.map(x => x.id)];
+            nextId = Math.max(1, ...ids.map(id => Number(String(id).split('_').pop()) + 1).filter(Number.isFinite));
+            renderAll();
+            setProjectSaveStatus('Loaded · ' + project.name, 'saved');
+          } else {
+            loadHotelPreset();
+            setProjectSaveStatus('New project data · ' + project.name, 'pending');
+          }
+          projectSaveReady = true;
+          if (!savedState) scheduleProjectSave();
+        } catch (error) {
+          setProjectSaveStatus('Project load failed', 'error');
+          showToast('Could not load project data: ' + error.message);
+          loadHotelPreset();
+        }
+      }
+
+      initializeProjectPersistence();
     })();
   </script>
+<style id="quest-project-save-status-style">
+#testpro-sticky-toolbar .tp-project-save-status[data-status="saved"]{color:#166534;background:#f0fdf4;border-color:#bbf7d0}
+#testpro-sticky-toolbar .tp-project-save-status[data-status="error"]{color:#991b1b;background:#fef2f2;border-color:#fecaca}
+#testpro-sticky-toolbar .tp-project-save-status[data-status="pending"],#testpro-sticky-toolbar .tp-project-save-status[data-status="saving"]{color:#92400e;background:#fff7ed;border-color:#fed7aa}
+@media(max-width:650px){#testpro-sticky-toolbar .tp-project-save-status{white-space:normal}}
+</style>
 <style id="testpro-global-toolbar-style">
 #testpro-sticky-toolbar{position:sticky;top:var(--tp-sticky-offset,0px);z-index:990;background:#fff;border-bottom:1px solid #d9e2ed;box-shadow:0 5px 16px rgba(15,35,60,.09);padding:9px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;font:600 13px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;color:#17365d}
 #testpro-sticky-toolbar .tp-version-tag{display:inline-flex;align-items:center;padding:7px 10px;border:1px solid #f3b27f;border-radius:999px;background:#fff7ed;color:#9a3412;font:800 11px/1.2 system-ui,-apple-system,\"Segoe UI\",sans-serif;letter-spacing:.04em;white-space:nowrap}\n#testpro-sticky-toolbar .tp-toolbar-title{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38%;}
@@ -819,7 +1009,7 @@
  const label=document.createElement('div');label.className='tp-toolbar-title';label.textContent=title;
  const actions=document.createElement('div');actions.className='tp-toolbar-actions';
  bar.append(label,actions);
- const versionTag=document.createElement('span');versionTag.className='tp-version-tag';versionTag.textContent='QUEST - TestPRO TA v7.3.46';actions.appendChild(versionTag);
+ const versionTag=document.createElement('span');versionTag.className='tp-version-tag';versionTag.textContent='QUEST - TestPRO v7.3.56';actions.appendChild(versionTag);
  if(header){header.insertAdjacentElement('afterend',bar);header.style.position='static';header.style.top='auto';header.style.zIndex='auto';header.style.background=header.style.background||'#fff';}
  else document.body.insertBefore(bar,document.body.firstChild);
  /* The parent QUEST suite header remains fixed above the iframe. Keep this tool action strip sticky at the iframe top, directly beneath it; do not reserve a second header-height offset. */
@@ -867,4 +1057,5 @@
 })();
 </script>
 <script id="quest-back-to-top-v1-4">(()=>{if(document.getElementById('questBackToTop'))return;const b=document.createElement('button');b.id='questBackToTop';b.className='quest-back-to-top';b.type='button';b.textContent='↑ Back to top';b.setAttribute('aria-label','Back to top');b.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));document.body.appendChild(b);const update=()=>{b.style.display=(window.scrollY>420?'block':'none')};window.addEventListener('scroll',update,{passive:true});update();})();</script>
+<script src="../shared/global-header.js"></script>
 </html>

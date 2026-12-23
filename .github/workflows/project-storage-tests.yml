@@ -1,0 +1,46 @@
+name: Project Storage Tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "shared/project-repository.js"
+      - "tests/storage/**"
+      - "tests/metamorphic/**"
+      - "tests/ui/**"
+      - "requirements-intelligence.html"
+      - "analysis-suite.html"
+      - "tools/**"
+      - "tests/metamorphic/**"
+      - "tools/metamorphic-testing.html"
+      - "requirements-intelligence.html"
+      - "analysis-suite.html"
+      - "tools/**"
+      - "tests/ui/**"
+      - "package.json"
+      - ".github/workflows/project-storage-tests.yml"
+  push:
+    branches: ["design/**"]
+    paths:
+      - "shared/project-repository.js"
+      - "tests/storage/**"
+      - "package.json"
+      - ".github/workflows/project-storage-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  storage-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install test dependency
+        run: npm install --no-audit --no-fund
+      - name: Run storage tests
+        run: npm test
