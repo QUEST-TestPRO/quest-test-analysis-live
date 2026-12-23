@@ -2,18 +2,21 @@ const { chromium } = require('playwright');
 (async()=>{
  const browser=await chromium.launch({headless:true}),context=await browser.newContext(),page=await context.newPage({viewport:{width:1440,height:900}});
  const failures=[],runtimeErrors=[];
+ const protocol=process.env.QUEST_TEST_PROTOCOL||'http';
+ const root=process.env.QUEST_PACKAGE_ROOT||'/tmp/quest-v7356-site';
+ const url=path=>protocol==='file'?'file://'+root+'/'+path:'http://127.0.0.1:4173/'+path;
  const check=(name,ok,detail='')=>{console.log(`${ok?'PASS':'FAIL'}: ${name}${detail?' — '+detail:''}`);if(!ok)failures.push(name)};
  page.on('pageerror',e=>runtimeErrors.push('pageerror: '+e.message));
  page.on('console',m=>{if(m.type()==='error')runtimeErrors.push('console: '+m.text())});
  try{
-  await page.goto('http://127.0.0.1:4173/project-portfolio.html',{waitUntil:'networkidle'});
+  await page.goto(url('project-portfolio.html'),{waitUntil:'networkidle'});
   await page.locator('#newProjectBtn').click();
   await page.locator('#projectName').fill('D08 Base Choice Reproduction');
   await page.locator('#projectCode').fill('D08-REPRO');
   await page.getByRole('button',{name:'Create Project'}).click();
   await page.locator('.notice.ok').waitFor({timeout:10000});
   await page.locator('.project').filter({hasText:'D08 Base Choice Reproduction'}).waitFor();
-  await page.goto('http://127.0.0.1:4173/tools/base-choice.html',{waitUntil:'networkidle'});
+  await page.goto(url('tools/base-choice.html'),{waitUntil:'networkidle'});
   await page.waitForSelector('#quest-suite-global-header');
   await page.waitForFunction(()=>{const e=document.querySelector('#testpro-sticky-toolbar .tp-project-save-status');return e&&/^(Loaded|New project data|Saved)/.test(e.textContent)});
   const state=await page.evaluate(async()=>{
@@ -43,5 +46,5 @@ const { chromium } = require('playwright');
  }catch(e){console.error(e);failures.push(e.message)}
  finally{await browser.close()}
  if(failures.length){console.error('D08/D09 exact-package reproduction failed: '+failures.join('; '));process.exit(1)}
- console.log('Exact v7.3.56 D08/D09 reproduction checks passed.');
+ console.log('Exact v7.3.56 D08/D09 reproduction checks passed for '+protocol+'.');
 })();
