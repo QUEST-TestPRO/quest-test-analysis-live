@@ -43,6 +43,27 @@ const { chromium } = require('playwright');
   await page.locator('#qsd-list').getByText('Room Reservation').waitFor({timeout:10000});
   check('Room Reservation remains available after reload',await page.locator('#qsd-list .qsd-item').count()===1);
   check('No browser runtime errors occurred',runtimeErrors.length===0,JSON.stringify(runtimeErrors));
+
+  // Fresh browser context: reproduce the no-active-project branch separately.
+  const emptyContext=await browser.newContext(),emptyPage=await emptyContext.newPage();
+  const emptyErrors=[];
+  emptyPage.on('pageerror',e=>emptyErrors.push(e.message));
+  await emptyPage.goto(url('tools/base-choice.html'),{waitUntil:'networkidle'});
+  await emptyPage.waitForSelector('#quest-suite-global-header');
+  const emptyState=await emptyPage.evaluate(async()=>({activeProjectId:await window.QUESTTestAnalysisProjectRepository?.getActiveProjectId(),adapter:!!window.QUESTToolPersistence,saveDesign:typeof window.QUESTToolPersistence?.saveDesign}));
+  console.log('v7.3.56 no-project runtime state: '+JSON.stringify(emptyState));
+  check('No-project scenario still has Base Choice named-design adapter',emptyState.adapter&&emptyState.saveDesign==='function',JSON.stringify(emptyState));
+  await emptyPage.locator('#quest-suite-global-header button',{hasText:'Saved Designs'}).click();
+  const emptyDialogMessage=await emptyPage.locator('#qsd-message').innerText();
+  check('Saved Designs dialog clearly asks for a project when none is active',emptyDialogMessage==='Open or create a project before managing designs.',emptyDialogMessage);
+  await emptyPage.locator('#qsd-name').fill('Room Reservation');
+  await emptyPage.locator('#qsd-save-new').click();
+  await emptyPage.waitForTimeout(200);
+  const noProjectSaveMessage=await emptyPage.locator('#qsd-message').innerText();
+  console.log('v7.3.56 no-project Save Design result: '+noProjectSaveMessage);
+  check('Reported readiness message is triggered specifically when no project is active',noProjectSaveMessage==='This tool is not ready for named designs.',noProjectSaveMessage);
+  check('No-project scenario has no runtime exceptions',emptyErrors.length===0,JSON.stringify(emptyErrors));
+  await emptyContext.close();
  }catch(e){console.error(e);failures.push(e.message)}
  finally{await browser.close()}
  if(failures.length){console.error('D08/D09 exact-package reproduction failed: '+failures.join('; '));process.exit(1)}
