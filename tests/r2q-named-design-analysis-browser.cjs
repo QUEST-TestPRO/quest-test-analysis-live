@@ -50,8 +50,8 @@ const { chromium } = require("playwright");
 
     // Save As creates a second independent design while preserving Design A.
     await page.locator("#quest-saved-designs-dialog").getByRole("button", { name: "Close" }).click();
-    await page.locator("#clearButton").click();
-    await page.waitForTimeout(650);
+    // Replace the editor contents without waiting for autosave; Save As must
+    // create an independent second design and cancel the pending debounce.
     await page.locator("#requirementsInput").fill(storyB);
     await page.locator("#analyzeButton").click();
     await waitForReport("track my order delivery");
