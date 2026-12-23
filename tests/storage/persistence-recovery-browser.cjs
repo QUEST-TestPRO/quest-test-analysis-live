@@ -92,22 +92,19 @@ const { chromium } = require("playwright");
       window.__originalSaveToolData = repo.saveToolData.bind(repo);
       window.__failNextSave = true;
       window.__saveFailureAttempted = false;
-      window.QUESTTestAnalysisProjectRepository = new Proxy(repo, {
-        get(target, property) {
-          if (property === "saveToolData") {
-            return async (...args) => {
-              if (window.__failNextSave) {
-                window.__failNextSave = false;
-                window.__saveFailureAttempted = true;
-                throw new Error("Simulated IndexedDB write failure");
-              }
-              return window.__originalSaveToolData(...args);
-            };
-          }
-          const value = Reflect.get(target, property, target);
-          return typeof value === "function" ? value.bind(target) : value;
+      const wrappedRepo = {};
+      for (const [property, value] of Object.entries(repo)) {
+        wrappedRepo[property] = typeof value === "function" ? value.bind(repo) : value;
+      }
+      wrappedRepo.saveToolData = async (...args) => {
+        if (window.__failNextSave) {
+          window.__failNextSave = false;
+          window.__saveFailureAttempted = true;
+          throw new Error("Simulated IndexedDB write failure");
         }
-      });
+        return window.__originalSaveToolData(...args);
+      };
+      window.QUESTTestAnalysisProjectRepository = wrappedRepo;
     });
     await addFactor("Retry After Storage Failure");
     const patchedState = await page.evaluate(() => ({
@@ -129,18 +126,15 @@ const { chromium } = require("playwright");
 
     await page.evaluate(() => {
       window.__saveGate = new Promise(resolve => { window.__releaseSaveGate = resolve; });
-      window.QUESTTestAnalysisProjectRepository = new Proxy(window.__originalRepo, {
-        get(target, property) {
-          if (property === "saveToolData") {
-            return async (...args) => {
-              await window.__saveGate;
-              return window.__originalSaveToolData(...args);
-            };
-          }
-          const value = Reflect.get(target, property, target);
-          return typeof value === "function" ? value.bind(target) : value;
-        }
-      });
+      const wrappedRepo = {};
+      for (const [property, value] of Object.entries(window.__originalRepo)) {
+        wrappedRepo[property] = typeof value === "function" ? value.bind(window.__originalRepo) : value;
+      }
+      wrappedRepo.saveToolData = async (...args) => {
+        await window.__saveGate;
+        return window.__originalSaveToolData(...args);
+      };
+      window.QUESTTestAnalysisProjectRepository = wrappedRepo;
     });
     await page.locator("#quest-suite-global-header button", { hasText: "Save Now" }).click();
     await page.waitForFunction(() => [...document.querySelectorAll("#quest-suite-global-header .qsg-project:not([hidden])")].some(el => el.textContent.trim() === "Saving…"), null, { timeout: 10000 });
