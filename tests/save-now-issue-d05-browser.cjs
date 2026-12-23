@@ -64,7 +64,9 @@ const { chromium } = require("playwright");
     check("Editing a factor updates the active workspace state", inMemory.includes("D05 Updated Factor"), JSON.stringify(inMemory));
 
     await page.locator("#quest-suite-global-header button", { hasText: "Save Now" }).click();
-    await page.waitForFunction(() => [...document.querySelectorAll("#quest-suite-global-header .qsg-project:not([hidden])")].some(e => e.textContent === "Saved"), null, { timeout: 15000 });
+    await page.waitForFunction(() => [...document.querySelectorAll("#quest-suite-global-header .qsg-project:not([hidden])")].some(e => ["Saved", "Save failed", "Save conflict — reload project"].includes(e.textContent)), null, { timeout: 15000 });
+    const explicitSaveStatus = await page.evaluate(() => [...document.querySelectorAll("#quest-suite-global-header .qsg-project:not([hidden])")].map(e => e.textContent).find(t => ["Saved", "Save failed", "Save conflict — reload project"].includes(t)) || "");
+    check("Explicit Save Now succeeds after a named-design autosave", explicitSaveStatus === "Saved", explicitSaveStatus);
     const afterUpdate = await page.evaluate(async () => {
       const id = window.QUESTToolPersistence.currentDesignId();
       const designs = await window.QUESTToolPersistence.listDesigns();
