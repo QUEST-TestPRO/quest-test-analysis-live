@@ -1,0 +1,46 @@
+name: QUEST Issue B - R2Q named-design Analyze regression
+on:
+  push:
+    branches:
+      - design/stage3-acceptance-findings
+    paths:
+      - "requirements-intelligence.html"
+      - "shared/global-header.js"
+      - "shared/project-repository.js"
+      - "tests/r2q-named-design-analysis-browser.cjs"
+      - "tests/ui/**"
+      - "package.json"
+      - ".github/workflows/issue-b-r2q-named-design.yml"
+  pull_request:
+    branches:
+      - design/project-persistence-contract
+permissions:
+  contents: read
+jobs:
+  r2q-named-design-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        run: npm install
+      - name: Run automated regression suite
+        run: npm test
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run R2Q named-design browser regression
+        run: |
+          python3 -m http.server 4173 > /tmp/quest-r2q-http.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/requirements-intelligence.html >/dev/null; then break; fi
+            sleep 1
+          done
+          node tests/r2q-named-design-analysis-browser.cjs
