@@ -182,3 +182,14 @@ Only record facts verified against GitHub, CI logs, package contents or actual b
 - Project Portfolio lifecycle and backup/restore browser checks already passed in Stage 1; repeat only for a specific regression concern.
 - Deferred all-tools project persistence and named-design support: [GitHub Issue #18](https://github.com/QUEST-TestPRO/quest-test-analysis-live/issues/18).
 - Keep PR #17 open/draft/unmerged/undeployed; Test Management separate; preserve Test Charter LocalStorage; no cloud sync/authentication.
+
+## Stage 2 active — backlog update (2026-12-23 08:54 Cairo, UTC+02:00)
+
+- Stage 1 remains PASSED for validated application source `b9283375d6b82661005fe0643402d80aeea8a27f`; Stage 1 evidence remains 42/42 automated tests passed and the full browser/package workflow passed.
+- Development branch: `design/project-persistence-contract`; latest documentation commit: `03ceabd7c436c415312ba6ed57f35051940e0049`.
+- PR #17 remains open, draft, unmerged and undeployed. No merge/deployment approval has been given.
+- Stage 2 checkpoints remain active: exact Metamorphic browser example; persistence conflict/failed-save recovery; physical-device smoke test.
+- New EP/BVA/Domain parser defect: [Issue #19](https://github.com/QUEST-TestPRO/quest-test-analysis-live/issues/19). It captures the bank transfer story and expected semantic model, including account/verification categories, conditional transaction limits, 150,000 EGP daily cap, balance constraint and two-decimal precision. Tracked as backlog; not yet fixed or validated.
+- All-tools project persistence remains deferred under [Issue #18](https://github.com/QUEST-TestPRO/quest-test-analysis-live/issues/18).
+- Additional user-reported defects should be recorded as backlog issues and triaged; continue Stage 2 checkpoints without silently expanding scope.
+- Test Management remains separate; preserve Test Charter LocalStorage; no cloud sync/authentication.
