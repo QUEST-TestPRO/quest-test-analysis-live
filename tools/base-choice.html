@@ -362,24 +362,38 @@
           projectSaveDirty = true;
           const generation = ++projectSaveGeneration;
           const snapshot = JSON.parse(JSON.stringify(state));
-          projectSaveInFlight = projectSaveInFlight.then(async () => {
+          // Recover the serialized save queue after a previous rejected write so the
+          // user can retry without reloading the page. A failed attempt must never
+          // be presented as Saved; keep the dirty flag until all writes commit.
+          projectSaveInFlight = projectSaveInFlight.catch(() => {}).then(async () => {
             setProjectSaveStatus('Saving…', 'saving');
-            const saved = await window.QUESTTestAnalysisProjectRepository.saveToolData(
-              activeProjectId, 'base-choice', snapshot, { expectedRevision: projectSaveRevision }
-            );
-            projectSaveRevision = saved.revision;
-            if (generation === projectSaveGeneration) projectSaveDirty = false;
-            setProjectSaveStatus(projectSaveDirty ? 'Unsaved changes' : 'Saved', projectSaveDirty ? 'pending' : 'saved');
+            try {
+              const saved = await window.QUESTTestAnalysisProjectRepository.saveToolData(
+                activeProjectId, 'base-choice', snapshot, { expectedRevision: projectSaveRevision }
+              );
+              projectSaveRevision = saved.revision;
+              if (activeNamedDesignId) {
+                const current = await window.QUESTTestAnalysisProjectRepository.getDesign(activeProjectId, activeNamedDesignId);
+                if (current) {
+                  await window.QUESTTestAnalysisProjectRepository.saveDesign(activeProjectId, {
+                    id: activeNamedDesignId, toolKey: 'base-choice', name: current.name,
+                    data: JSON.parse(JSON.stringify(state))
+                  }, { updateOnly: true });
+                  const latestProject = await window.QUESTTestAnalysisProjectRepository.getProject(activeProjectId);
+                  if (latestProject) projectSaveRevision = latestProject.revision;
+                }
+              }
+              if (generation === projectSaveGeneration) projectSaveDirty = false;
+              setProjectSaveStatus(projectSaveDirty ? 'Unsaved changes' : 'Saved', projectSaveDirty ? 'pending' : 'saved');
+            } catch (error) {
+              setProjectSaveStatus(error && error.code === 'QUEST_PROJECT_CONFLICT'
+                ? 'Save conflict — reload project'
+                : 'Save failed — retry after checking storage', 'error');
+              showToast('Project save failed: ' + error.message);
+              throw error;
+            }
           });
           await projectSaveInFlight;
-          if (activeNamedDesignId) {
-            const current = await window.QUESTTestAnalysisProjectRepository.getDesign(activeProjectId, activeNamedDesignId);
-            if (current) {
-              await window.QUESTTestAnalysisProjectRepository.saveDesign(activeProjectId, { id: activeNamedDesignId, toolKey: 'base-choice', name: current.name, data: JSON.parse(JSON.stringify(state)) }, { updateOnly: true });
-              const latestProject = await window.QUESTTestAnalysisProjectRepository.getProject(activeProjectId);
-              if (latestProject) projectSaveRevision = latestProject.revision;
-            }
-          }
           return true;
         }
       };
