@@ -204,3 +204,13 @@ Only record facts verified against GitHub, CI logs, package contents or actual b
 - Stage 1 validated application source `b9283375d6b82661005fe0643402d80aeea8a27f` is unchanged; current modifications are test harness/workflow/docs only.
 - Banking EP/BVA/Domain parser defect is recorded in [Issue #19](https://github.com/QUEST-TestPRO/quest-test-analysis-live/issues/19), deferred to backlog while Stage 2 continues. All-tools project persistence remains deferred in [Issue #18](https://github.com/QUEST-TestPRO/quest-test-analysis-live/issues/18).
 - Next: confirm corrected Metamorphic browser workflow; then execute persistence conflict and failed-save recovery checks. Real-device smoke test remains pending.
+
+## Stage 2 persistence recovery — 2026-12-23 08:58 Cairo (UTC+02:00)
+
+- Metamorphic browser checkpoint PASSED. Latest repeat run `51270979668` on commit `7b889468206b0366d174330d32f6e057aeb0341b` passed the expected scaling example, pass diagnostic, and intentional index-1 mismatch.
+- Added browser regression `tests/storage/persistence-recovery-browser.cjs` plus `.github/workflows/stage2-persistence-recovery.yml`. It covers stale revision conflict messaging, preservation of last committed data, reload/recovery, simulated write failure, retry, and delayed commit feedback.
+- Persistence recovery browser run `51270971569` was in progress at this update; result pending.
+- Latest CI on test-only commit `7b889468206b0366d174330d32f6e057aeb0341b`: Stage 1 workflow `51270979819` success; Project Storage Tests `51270979910` success; Score Parser Regression `51270979674` success; Metamorphic browser `51270979668` success.
+- No application source changes since Stage 1 validated source `b9283375d6b82661005fe0643402d80aeea8a27f`.
+- Banking parser defect is deferred in [Issue #19](https://github.com/QUEST-TestPRO/quest-test-analysis-live/issues/19); cross-tool project persistence remains deferred in [Issue #18](https://github.com/QUEST-TestPRO/quest-test-analysis-live/issues/18).
+- Physical-device smoke test remains pending. PR #17 remains open/draft/unmerged/undeployed; Test Management stays separate; preserve Test Charter LocalStorage.
