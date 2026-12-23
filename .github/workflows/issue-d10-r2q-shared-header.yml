@@ -1,0 +1,44 @@
+name: QUEST Issue D10 - R2Q shared header validation on v7.3.56
+on:
+  pull_request:
+    branches:
+      - design/project-persistence-contract
+permissions:
+  contents: read
+  actions: read
+jobs:
+  r2q-header:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout validation harness
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Download exact v7.3.56 evaluation artifact
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 51195344987
+          name: QUEST-TestPRO-TA-v7.3.56-evaluation
+          path: /tmp/quest-v7356-artifact
+      - name: Install Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run exact package browser validation
+        run: |
+          mkdir -p /tmp/quest-v7356-site
+          unzip -q "/tmp/quest-v7356-artifact/QUEST - TestPRO v7.3.56.zip" -d /tmp/quest-v7356-site
+          cd /tmp/quest-v7356-site
+          python3 -m http.server 4173 > /tmp/quest-d10-http.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/requirements-intelligence.html >/dev/null; then break; fi
+            sleep 1
+          done
+          cd "$GITHUB_WORKSPACE"
+          node tests/r2q-shared-header-d10.cjs
