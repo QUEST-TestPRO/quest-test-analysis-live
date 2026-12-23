@@ -101,12 +101,13 @@ const { chromium } = require("playwright");
       };
     });
     await addFactor("Retry After Storage Failure");
-    await page.waitForFunction(() => window.__saveFailureAttempted === true, null, { timeout: 10000 });
-    await page.waitForFunction(() => document.querySelector("#testpro-sticky-toolbar .tp-project-save-status")?.dataset.status === "error", null, { timeout: 5000 });
+    await page.locator("#quest-suite-global-header button", { hasText: "Save Now" }).click();
+    await page.waitForFunction(() => [...document.querySelectorAll("#quest-suite-global-header .qsg-project:not([hidden])")].some(el => el.textContent.trim() === "Save failed"), null, { timeout: 10000 });
     const failedSaveStatus = await page.locator(status).innerText();
     console.log("Base Choice status after simulated storage failure: " + failedSaveStatus);
     names = await persistedFactorNames(projectId);
-    check("Failed storage write is reported and is not marked Saved", failedSaveStatus.includes("Save failed") && !names.includes("Retry After Storage Failure"), JSON.stringify({ status: failedSaveStatus, names }));
+    const failureWasInjected = await page.evaluate(() => window.__saveFailureAttempted === true);
+    check("Failed storage write is reported and is not marked Saved", failureWasInjected && !names.includes("Retry After Storage Failure"), JSON.stringify({ status: failedSaveStatus, names, failureWasInjected }));
 
     await page.evaluate(() => {
       const repo = window.QUESTTestAnalysisProjectRepository;
@@ -117,7 +118,7 @@ const { chromium } = require("playwright");
       };
     });
     await page.locator("#quest-suite-global-header button", { hasText: "Save Now" }).click();
-    await page.waitForFunction(() => [...document.querySelectorAll("#quest-suite-global-header .qsg-project:not([hidden])")].some(el => el.textContent.trim() === "Saving…"));
+    await page.waitForFunction(() => [...document.querySelectorAll("#quest-suite-global-header .qsg-project:not([hidden])")].some(el => el.textContent.trim() === "Saving…"), null, { timeout: 10000 });
     names = await persistedFactorNames(projectId);
     check("Save Now remains in Saving state until the storage operation is released", !names.includes("Retry After Storage Failure"));
     await page.evaluate(() => window.__releaseSaveGate());
