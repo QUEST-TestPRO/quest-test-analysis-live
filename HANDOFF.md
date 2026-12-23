@@ -220,3 +220,13 @@ Stage 1 is accepted for validated source commit `b9283375d6b82661005fe0643402d80
 - Regression workflows on the prior test commit `916036623236f13e55d8af14dadad54ade9601ce`: Project Storage Tests passed; Score Parser Regression passed. Stage 1 workflow rerun is still in progress.
 - Latest application source remains unchanged from Stage 1 validated source `b9283375d6b82661005fe0643402d80aeea8a27f`. Current branch changes are test harness/workflow and documentation only.
 - Continue with persistence conflict/failed-save recovery after the Metamorphic browser checkpoint. Physical-device smoke test remains pending. Issue #18 remains deferred.
+
+## Stage 2 persistence recovery — 2026-12-23 08:58 (Cairo, UTC+02:00)
+
+- Stage 2 Metamorphic browser checkpoint: **PASSED**. Latest repeat run `51270979668` on commit `7b889468206b0366d174330d32f6e057aeb0341b` passed; it checks the specified scaling example and a deliberate mismatch diagnostic.
+- Added `tests/storage/persistence-recovery-browser.cjs` and workflow `.github/workflows/stage2-persistence-recovery.yml`. The browser scenario checks stale-revision conflict visibility, preservation of last committed data, reload recovery, simulated storage failure, and delayed commit feedback (must remain Saving until the save promise resolves after commit).
+- Persistence recovery browser run `51270971569` is in progress at this update. Do not mark this checkpoint passed until its final conclusion is success.
+- Stage 1 workflow rerun `51270979819`: success on the test-only branch head. Project Storage Tests `51270979910`: success. Score Parser Regression `51270979674`: success. No application source changes were included.
+- Stage 1 validated application source remains `b9283375d6b82661005fe0643402d80aeea8a27f`. Current branch additions are tests, workflows and documentation only.
+- Banking parser issue: [Issue #19](https://github.com/QUEST-TestPRO/quest-test-analysis-live/issues/19), deferred backlog. All-tools persistence issue: [Issue #18](https://github.com/QUEST-TestPRO/quest-test-analysis-live/issues/18), deferred backlog.
+- Remaining Stage 2 checkpoint after persistence recovery: physical-device smoke test (real phone/tablet, not viewport emulation). No merge/deployment approval; PR #17 stays open/draft.
