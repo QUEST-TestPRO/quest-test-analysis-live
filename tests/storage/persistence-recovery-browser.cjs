@@ -101,13 +101,22 @@ const { chromium } = require("playwright");
       };
     });
     await addFactor("Retry After Storage Failure");
+    const patchedState = await page.evaluate(() => ({
+      failNext: window.__failNextSave,
+      wrapperInstalled: window.QUESTTestAnalysisProjectRepository.saveToolData.toString().includes("Simulated IndexedDB write failure"),
+      hasSaveNow: typeof window.QUESTToolPersistence?.saveNow === "function"
+    }));
+    console.log("Failure injection setup: " + JSON.stringify(patchedState));
     await page.locator("#quest-suite-global-header button", { hasText: "Save Now" }).click();
-    await page.waitForFunction(() => [...document.querySelectorAll("#quest-suite-global-header .qsg-project:not([hidden])")].some(el => el.textContent.trim() === "Save failed"), null, { timeout: 10000 });
+    await page.waitForFunction(() => [...document.querySelectorAll("#quest-suite-global-header .qsg-project:not([hidden])")].some(el => el.textContent.trim() === "Saving…"));
+    await page.waitForFunction(() => [...document.querySelectorAll("#quest-suite-global-header .qsg-project:not([hidden])")].some(el => ["Save failed", "Saved"].includes(el.textContent.trim())), null, { timeout: 10000 });
+    const headerFailureStatus = await page.locator("#quest-suite-global-header .qsg-project:not([hidden])").allTextContents();
     const failedSaveStatus = await page.locator(status).innerText();
-    console.log("Base Choice status after simulated storage failure: " + failedSaveStatus);
+    console.log("Base Choice status after simulated storage failure: " + failedSaveStatus + "; header: " + JSON.stringify(headerFailureStatus));
     names = await persistedFactorNames(projectId);
     const failureWasInjected = await page.evaluate(() => window.__saveFailureAttempted === true);
-    check("Failed storage write is reported and is not marked Saved", failureWasInjected && !names.includes("Retry After Storage Failure"), JSON.stringify({ status: failedSaveStatus, names, failureWasInjected }));
+    check("Failed storage write is reported and is not marked Saved", failureWasInjected && headerFailureStatus.includes("Save failed") && !names.includes("Retry After Storage Failure"), JSON.stringify({ status: failedSaveStatus, header: headerFailureStatus, names, failureWasInjected }));
+    if (!failureWasInjected || !headerFailureStatus.includes("Save failed")) throw new Error("Simulated storage failure did not reach the Save Now handler.");
 
     await page.evaluate(() => {
       const repo = window.QUESTTestAnalysisProjectRepository;
