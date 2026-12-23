@@ -214,3 +214,15 @@ Only record facts verified against GitHub, CI logs, package contents or actual b
 - No application source changes since Stage 1 validated source `b9283375d6b82661005fe0643402d80aeea8a27f`.
 - Banking parser defect is deferred in [Issue #19](https://github.com/QUEST-TestPRO/quest-test-analysis-live/issues/19); cross-tool project persistence remains deferred in [Issue #18](https://github.com/QUEST-TestPRO/quest-test-analysis-live/issues/18).
 - Physical-device smoke test remains pending. PR #17 remains open/draft/unmerged/undeployed; Test Management stays separate; preserve Test Charter LocalStorage.
+
+## Stage 2 update — 2026-12-23 09:11 Cairo (UTC+02:00)
+
+- Metamorphic browser checkpoint: **PASSED** — run `51273033000`.
+- Persistence recovery browser checkpoint: **PASSED** — run `51273022350`.
+- The persistence browser test confirms: stale revision conflict is visible; the last committed Base Choice data is not overwritten; reload recovers it; a simulated failed write is reported as failed rather than Saved; Save Now retry remains in Saving until the delayed repository write completes; persisted data is readable only after success.
+- A real Base Choice Save Now retry defect was found and fixed in `tools/base-choice.html`, commit `cceefb016cdb9200c903ae1f9aeabd8157df497d`. The save queue now recovers after a rejected write, failure/conflict status is explicit, and dirty state is retained until commit.
+- Regression evidence on the Stage 2 fix: Stage 1 workflow `51273022301` success; Project Storage `51273033089` success; Score Parser `51273033027` success; Metamorphic browser `51273033000` success; Persistence Recovery browser `51273022350` success.
+- Stage 1 validated source remains `b9283375d6b82661005fe0643402d80aeea8a27f`; Stage 2 includes the targeted Base Choice save-retry fix. No deployment or merge.
+- Banking EP/BVA/Domain parser defect is captured in [Issue #19](https://github.com/QUEST-TestPRO/quest-test-analysis-live/issues/19), backlog only. Cross-tool project persistence remains deferred in [Issue #18](https://github.com/QUEST-TestPRO/quest-test-analysis-live/issues/18).
+- Physical-device smoke test is the remaining Stage 2 checkpoint. Real phone/tablet validation is pending; viewport emulation is insufficient.
+- PR #17 remains open, draft, unmerged and undeployed. Test Management remains separate; preserve Test Charter LocalStorage; no cloud sync/authentication.
