@@ -241,3 +241,18 @@ Stage 1 is accepted for validated source commit `b9283375d6b82661005fe0643402d80
 - Banking EP/BVA/Domain parser defect is tracked in [Issue #19](https://github.com/QUEST-TestPRO/quest-test-analysis-live/issues/19), backlog only; no parser implementation change yet. Cross-tool project persistence remains deferred in [Issue #18](https://github.com/QUEST-TestPRO/quest-test-analysis-live/issues/18).
 - Remaining Stage 2 checkpoint: physical-device smoke test on a real phone/tablet. Chromium viewport emulation is not a substitute.
 - PR #17 remains open/draft/unmerged/undeployed. Do not merge or deploy without explicit approval. Test Management remains separate; preserve Test Charter LocalStorage.
+
+
+## Stage 2 continuation and traceability backlog — 2026-12-23 09:42 Cairo (UTC+02:00)
+
+- Created [Issue #20 — R2Q story-to-design traceability and standalone design handling](https://github.com/QUEST-TestPRO/quest-test-analysis-live/issues/20). Backlog only; no implementation started.
+- Story linking is manual through a Traceability action after saving; one design may link to multiple stories in the active project; links can be managed later.
+- Saving a design does not require a story. Designs remain standalone and can be found using an Unlinked filter; exact presentation/order is deferred to implementation.
+- Loading a project restores each tool's last saved state, including the latest story and its associated designs/relationships.
+- Deleting a linked story retains the design and changes its relationship status to Unlinked; no automatic replacement link.
+- Traceability and coverage reports must distinguish linked coverage from acceptance-criteria, design, execution and pass coverage. Stable IDs and source-version context are required.
+- Rechecked Stage 2 workflow runs on the current documented checkpoint: Stage 1 browser/package run 51273453814 success; Project Storage 51273453867 success; Score Parser 51273453937 success; Metamorphic browser 51273453970 success. Earlier persistence recovery run 51273022350 also passed.
+- Remaining Stage 2 gate: real phone/tablet smoke testing. Desktop Chromium viewport emulation is not a substitute. Do not declare Stage 2 fully complete until this is performed.
+- Existing backlog items remain open: #18 cross-tool persistence, #19 conditional banking transfer parser, and #20 story/design traceability.
+- PR #17 remains open, draft, unmerged and undeployed. No production changes. Preserve Test Charter LocalStorage; keep Test Management separate; no cloud sync/authentication.
+- Immediate next action: complete real-device smoke testing, record device/browser/viewport and observed issues, then prepare the Stage 2 consolidated evaluation.
