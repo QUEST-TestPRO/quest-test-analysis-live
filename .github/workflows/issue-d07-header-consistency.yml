@@ -1,0 +1,41 @@
+name: QUEST Issue D07 - cross-tool sticky header consistency
+on:
+  push:
+    branches:
+      - design/stage3-acceptance-findings
+    paths:
+      - "shared/global-header.js"
+      - "tests/sticky-header-consistency-d07.cjs"
+      - ".github/workflows/issue-d07-header-consistency.yml"
+      - "analysis-suite.html"
+      - "project-portfolio.html"
+      - "tools/*.html"
+  pull_request:
+    branches:
+      - design/project-persistence-contract
+permissions:
+  contents: read
+jobs:
+  d07-browser-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install browser
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run local site
+        run: |
+          python3 -m http.server 4173 > /tmp/quest-d07-http.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/analysis-suite.html >/dev/null; then break; fi
+            sleep 1
+          done
+          node tests/sticky-header-consistency-d07.cjs

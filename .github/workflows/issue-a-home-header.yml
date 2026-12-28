@@ -1,0 +1,68 @@
+name: QUEST Issue A - production Home header validation
+on:
+  push:
+    branches:
+      - design/stage3-acceptance-findings
+    paths:
+      - "index.html"
+      - "tests/ui/stage3-acceptance.test.cjs"
+      - "tests/home-header-issue-a.cjs"
+      - ".github/workflows/issue-a-home-header.yml"
+  pull_request:
+    branches:
+      - design/project-persistence-contract
+permissions:
+  contents: read
+jobs:
+  issue-a-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install project dependencies
+        run: npm install
+      - name: Run automated regression tests
+        run: npm test
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run local Home header browser checks
+        run: |
+          python3 -m http.server 4173 > /tmp/quest-home-http.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill $SERVER_PID || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/index.html >/dev/null; then break; fi
+            sleep 1
+          done
+          node tests/home-header-issue-a.cjs
+      - name: Package Issue A evaluation build
+        run: |
+          mkdir -p dist
+          zip -qr "dist/QUEST-TestPRO-TA-v7.3.57-Issue-A-evaluation.zip" . \
+            -x ".git/*" "dist/*" ".github/*" "tests/*" "node_modules/*"
+      - name: Verify evaluation ZIP
+        run: |
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          p = "dist/QUEST-TestPRO-TA-v7.3.57-Issue-A-evaluation.zip"
+          with ZipFile(p) as z:
+              assert z.testzip() is None
+              names = set(z.namelist())
+              required = {"index.html", "analysis-suite.html", "requirements-intelligence.html", "project-portfolio.html"}
+              assert required <= names, f"Missing files: {sorted(required - names)}"
+              assert not any(n.lower().endswith(".zip") for n in names), "Nested ZIP detected"
+          print("PASS: Issue A evaluation ZIP integrity and entry points verified")
+          PY
+      - name: Upload Issue A evaluation ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: QUEST-TestPRO-TA-v7.3.57-Issue-A-evaluation
+          path: dist/QUEST-TestPRO-TA-v7.3.57-Issue-A-evaluation.zip
+          if-no-files-found: error
+          retention-days: 14
