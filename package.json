@@ -1,0 +1,13 @@
+{
+  "name": "quest-testpro-browser-validation",
+  "private": true,
+  "version": "7.3.54",
+  "description": "Browser regression tests for the QUEST Test Analysis Suite",
+  "scripts": {
+    "test:browser": "playwright test",
+    "test:browser:report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0"
+  }
+}
