@@ -1696,7 +1696,12 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
             const expressionPart = part.replace(/^.*(?:defined\s+as|when|if)\s*:?\s*/i, '').replace(/^[\s(:]+|[\s).;]+$/g, '');
             let m = expressionPart.match(/(-?\d[\d,]*(?:\.\d+)?)\s*(<=|<)\s*([A-Za-z][A-Za-z0-9_ ]*?)\s*(<=|<)\s*(-?\d[\d,]*(?:\.\d+)?)/);
             let varName, min, max, operator, threshold, unit = '';
-            if (m) {
+            const named = expressionPart.match(/^([A-Za-z][A-Za-z0-9_ ]*?)\s+(?:(?:must\s+be|should\s+be|is)\s+)?(?:between|from)\s+(-?\d[\d,]*(?:\.\d+)?)(?:\s*([A-Za-z%$€£]+))??\s+(?:to|through)\s+(-?\d[\d,]*(?:\.\d+)?)(?:\s*([A-Za-z%$€£]+))??(?:\s+(inclusive|exclusive))?$/i);
+            if (named) {
+              varName = named[1].trim().replace(/_/g,' ');
+              min = Number(named[2].replace(/,/g,'')); max = Number(named[4].replace(/,/g,''));
+              operator = 'between'; threshold = [min,max]; unit = named[3] || named[5] || '';
+            } else if (m) {
               const low = Number(m[1].replace(/,/g,''));
               const high = Number(m[5].replace(/,/g,''));
               varName = m[3].trim().replace(/_/g,' ');
@@ -1728,22 +1733,43 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
             if (operator === '>') min = Number((threshold + step).toFixed(getDecimals(step)));
             if (operator === '<') max = Number((threshold - step).toFixed(getDecimals(step)));
             if (operator === '=') { min = threshold; max = threshold; }
+            if (named && /^exclusive$/i.test(named[6] || '')) {
+              min = Number((min + step).toFixed(getDecimals(step)));
+              max = Number((max - step).toFixed(getDecimals(step)));
+              threshold = [min,max];
+            }
             if (operator === 'between') {
               if (part.match(/\b\d[\d,]*(?:\.\d+)?\s*<\s*[A-Za-z]/)) min = Number((threshold[0] + step).toFixed(getDecimals(step)));
               if (part.match(/[A-Za-z][A-Za-z0-9_]*\s*<\s*\d/)) max = Number((threshold[1] - step).toFixed(getDecimals(step)));
             }
             const unitMatch = expressionPart.match(/(?:\d[\d,]*(?:\.\d+)?)\s*([A-Za-z%$€£]+)\s*$/);
-            if (!unit && unitMatch) unit = unitMatch[1] === 'C' ? '°C' : unitMatch[1];
+            if (!unit && unitMatch && !/^(inclusive|exclusive)$/i.test(unitMatch[1])) unit = unitMatch[1] === 'C' ? '°C' : unitMatch[1];
             const output = `Condition satisfied: ${part}`;
             const rules = [{ min, max, output }];
             dimensions.push({ varName, unit, step, rules, predicate: { operator, threshold, step, source: part } });
             conditions.push({ varName, unit, operator, threshold, step, source: part });
           }
+          for (let i = 0; i < dimensions.length; i++) {
+            for (let j = dimensions.length - 1; j > i; j--) {
+              const a = dimensions[i], b = dimensions[j];
+              if (a.parseError || b.parseError || a.varName.toLowerCase() !== b.varName.toLowerCase()) continue;
+              const x = a.rules[0], y = b.rules[0];
+              const min = x.min === null ? y.min : (y.min === null ? x.min : Math.max(x.min, y.min));
+              const max = x.max === null ? y.max : (y.max === null ? x.max : Math.min(x.max, y.max));
+              if (min !== null && max !== null && min > max) continue;
+              x.min = min; x.max = max; x.output = `${x.output} AND ${b.predicate.source}`;
+              dimensions.splice(j, 1);
+              conditions.splice(j, 1);
+              const c = conditions[i];
+              c.operator = min !== null && max !== null ? 'between' : (min !== null ? '>=' : '<=');
+              c.threshold = c.operator === 'between' ? [min,max] : (min !== null ? min : max);
+            }
+          }
           if (dimensions.some(d => d.parseError)) {
             const errors = dimensions.filter(d => d.parseError).map(d => d.parseError);
             return { rules: [], dimensions: [], metaUpdates, andRule: null, parseError: errors.join('; ') };
           }
-          if (dimensions.length >= 2 && conditions.length === andParts.length) {
+          if (dimensions.length >= 1 && conditions.length === dimensions.length) {
             const firstDim = dimensions[0];
             metaUpdates.varName = firstDim.varName; metaUpdates.unit = firstDim.unit; metaUpdates.step = firstDim.step;
             return { rules: firstDim.rules, dimensions, metaUpdates, andRule: { conditions, expression: andParts.join(' AND ') } };
