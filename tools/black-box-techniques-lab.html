@@ -997,6 +997,13 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
 <script src="../shared/quest-intelligence-ep-baseline.js"></script>
 
 <style id="quest-shared-header-spacing-v2">header .quest-home-logo-link,header .brand-group,header .brand{margin-left:calc(clamp(12px,3.5vw,35px) + 8px)!important}header .quest-master-actions,header .header-actions{margin-right:10px!important}@media(max-width:760px){header .quest-home-logo-link,header .brand-group,header .brand{margin-left:0!important}header .quest-master-actions,header .header-actions{margin-right:0!important}}</style>
+<style>
+.md-switch{display:flex;gap:8px;margin:16px 0 4px}
+body:not(.md-mode) #multiView{display:none}
+body.md-mode main > .tab-panel, body.md-mode #andRuleResults{display:none !important}
+#multiView input[type=text],#multiView textarea{width:100%;min-width:64px}
+#multiView h3{font-size:.95rem;margin:0 0 6px}
+</style>
 </head>
 <body>
 <!-- Unified TestPRO Header -->
@@ -1027,6 +1034,41 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
 </div>
 </nav>
 <main class="container">
+<div class="md-switch" role="group" aria-label="Domain mode">
+<button class="btn btn-navy" id="btnModeSingle" type="button" aria-pressed="true">Single Domain</button>
+<button class="btn btn-outline" id="btnModeMulti" type="button" aria-pressed="false">Multiple Domains</button>
+</div>
+<div id="multiView">
+<div class="card">
+<div class="card-header"><div>
+<h2 class="card-title">Domains (all inputs of one test)</h2>
+<p class="card-subtitle">One row per variable. Leave Min or Max empty for an open end. Repeat a name for a second valid range. Paste rows from Excel (Variable, Min, Max, Unit, Step). All variables must be valid for the input to be accepted.</p>
+</div><button class="btn btn-outline" id="btnMdAdd" type="button">+ Add Variable</button></div>
+<textarea id="mdText" rows="2" aria-label="Requirement sentence" placeholder="Optional: Age must be between 18 and 60 and Weight between 60 and 80"></textarea>
+<div class="action-row"><span></span><button class="btn btn-outline" id="btnMdFill" type="button">Fill Table from Sentence</button></div>
+<div class="table-wrap"><table>
+<thead><tr><th>Variable</th><th>Min (inclusive)</th><th>Max (inclusive)</th><th>Unit</th><th>Step</th><th>Action</th></tr></thead>
+<tbody id="mdBody"></tbody></table></div>
+<div class="action-row"><span></span><button class="btn btn-orange" id="btnMdRun" type="button">Generate Test Cases</button></div>
+<div id="mdError" role="alert" style="display:none;margin-top:8px;color:#991b1b;font-size:.82rem"></div>
+</div>
+<div class="card" id="mdResult" style="display:none">
+<div class="card-header"><div>
+<h2 class="card-title" id="mdTitle"></h2>
+<p class="card-subtitle" id="mdNote"></p>
+</div></div>
+<div class="action-row">
+<span>
+<select id="mdBvaMode" aria-label="BVA values"><option value="2">2-Value BVA</option><option value="3">3-Value BVA</option></select>
+<select id="mdDomMode" aria-label="Domain coverage"><option value="1x1">Simplified Domain Coverage</option><option value="Nx1">Reliable Domain Coverage</option></select>
+</span>
+<span><button class="btn btn-outline" id="btnMdCopy" type="button">Copy</button> <button class="btn btn-outline" id="btnMdCsv" type="button">Export CSV</button></span>
+</div>
+<div class="table-wrap"><table><thead id="mdTestHead"></thead><tbody id="mdTests"></tbody></table></div>
+<h3 style="margin-top:14px">Domains</h3>
+<div class="table-wrap"><table><thead><tr><th>Variable</th><th>Invalid values</th><th>Valid values</th></tr></thead><tbody id="mdSummary"></tbody></table></div>
+</div>
+</div>
 <!-- ===================================================================== -->
 <!-- TAB 1: EQUIVALENCE PARTITIONING (EP) WORKBENCH                        -->
 <!-- ===================================================================== -->
@@ -1096,34 +1138,6 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
 </div>
 <div id="specIntelligencePanel" class="card" style="display:none;border-left:4px solid #d97706;margin-top:12px" aria-live="polite"></div>
 <div id="classificationAssumptionPanel" class="card" style="display:none;border-left:4px solid #0d9488;margin-top:12px" aria-live="polite"></div>
-<div class="card" id="multiDomainCard">
-<div class="card-header">
-<div>
-<h2 class="card-title">Multiple Domain Entry</h2>
-<p class="card-subtitle">One row per variable. Leave Min or Max empty for an open end. Repeat a name to give it more than one valid range. You can paste rows from Excel (Variable, Min, Max, Unit, Step).</p>
-</div>
-<button class="btn btn-outline" id="btnMdAdd" type="button">+ Add Variable</button>
-</div>
-<div class="table-wrap"><table>
-<thead><tr><th>Variable</th><th>Min (inclusive)</th><th>Max (inclusive)</th><th>Unit</th><th>Step</th><th>Action</th></tr></thead>
-<tbody id="mdBody"></tbody>
-</table></div>
-<div class="action-row">
-<label style="font-size:.82rem"><input type="checkbox" id="mdCombined" checked/> Also build combined tests (all variables must be valid)</label>
-<button class="btn btn-orange" id="btnMdRun" type="button">Analyze All Domains</button>
-</div>
-<div id="mdError" role="alert" style="display:none;margin-top:8px;color:#991b1b;font-size:.82rem"></div>
-<div id="mdResult" style="display:none;margin-top:12px">
-<h3 style="font-size:.95rem;margin:0 0 6px">All domains</h3>
-<div class="table-wrap"><table><thead><tr><th>Variable</th><th>Invalid values</th><th>Valid values</th><th id="mdBvaHead">Boundary values</th></tr></thead><tbody id="mdSummary"></tbody></table></div>
-<div id="mdCombinedBlock">
-<h3 style="font-size:.95rem;margin:12px 0 6px">Combined tests: <span id="mdCount"></span></h3>
-<p style="font-size:.8rem;margin:0 0 6px;color:#475569">One variable is at a boundary in each test and the others stay at a typical valid value.</p>
-<div class="table-wrap"><table><thead id="mdTestHead"></thead><tbody id="mdTests"></tbody></table></div>
-</div>
-<div class="action-row"><button class="btn btn-outline" id="btnMdCsv" type="button">Export CSV</button></div>
-</div>
-</div>
 <!-- Step 2: Extracted Valid Ranges Editor -->
 <div class="card">
 <div class="card-header">
@@ -3012,6 +3026,12 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
 
         const currentStep = Number(document.getElementById('inputStep').value) || 1;
         const parsed = parseCaseStudyText(rawText, currentStep);
+        if (!parsed.parseError && parsed.andRule && parsed.dimensions && parsed.dimensions.length > 1) {
+          document.getElementById('mdText').value = rawText;
+          mdLoad(parsed.dimensions);
+          showToast('Several variables found: switched to Multiple Domains');
+          return;
+        }
         renderAndRuleCases(parsed.andRule || null);
         renderClassificationAssumptions(parsed.classificationModel || null);
 
@@ -3048,17 +3068,36 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
         }
       }
 
-      // Multiple domain entry: manual rows feed the same engines as the case-study parser.
+      // Multiple Domains mode: every test case carries a value for all variables.
       const mdBody = document.getElementById('mdBody');
-      let mdExport = null;
+      const mdTechniques = {
+        tabEp: { name: 'Equivalence Partitioning', pill: 'pillEpCount' },
+        tabBva: { name: 'Boundary Value Analysis', pill: 'pillBvaCount' },
+        tabDomain: { name: 'Domain Testing', pill: 'pillDomainCount' }
+      };
+      let mdSets = null, mdTab = 'tabEp', mdPills = null;
       function mdRow(v = []) {
         const tr = document.createElement('tr');
         const names = ['Variable', 'Min', 'Max', 'Unit', 'Step'];
-        tr.innerHTML = names.map((n, i) => `<td><input type="text" aria-label="${n}" value="${escapeHtml(v[i] || (i === 4 ? '1' : ''))}" style="width:100%;min-width:64px"/></td>`).join('') +
+        tr.innerHTML = names.map((n, i) => `<td><input type="text" aria-label="${n}" value="${escapeHtml(v[i] ?? (i === 4 ? '1' : ''))}"/></td>`).join('') +
           '<td><button type="button" class="btn btn-outline" aria-label="Remove row">✕</button></td>';
-        tr.querySelector('button').addEventListener('click', () => tr.remove());
+        tr.querySelector('button').addEventListener('click', () => { tr.remove(); mdClear(); });
         mdBody.appendChild(tr);
-        return tr;
+      }
+      function mdDropEmpty() {
+        [...mdBody.rows].forEach(tr => { if ([...tr.querySelectorAll('input')].slice(0, 3).every(i => !i.value.trim())) tr.remove(); });
+      }
+      function mdError(text) {
+        const box = document.getElementById('mdError');
+        box.style.display = text ? 'block' : 'none';
+        box.textContent = text;
+      }
+      // Any edit makes the shown test cases stale, so remove them.
+      function mdClear() {
+        mdSets = null;
+        mdError('');
+        document.getElementById('mdResult').style.display = 'none';
+        if (document.body.classList.contains('md-mode')) Object.values(mdTechniques).forEach(t => { document.getElementById(t.pill).textContent = '0 Tests'; });
       }
       function mdRead() {
         const map = new Map(), errors = [];
@@ -3076,7 +3115,7 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
         });
         const dimensions = [...map.values()];
         if (!errors.length) errors.push(...validateParsedDimensions(dimensions).errors);
-        if (!errors.length && !dimensions.length) errors.push('Enter at least one variable');
+        if (!errors.length && dimensions.length < 2) errors.push('Enter at least two variables (use Single Domain for one)');
         return { dimensions, errors };
       }
       function mdRange(p, unit) {
@@ -3085,84 +3124,131 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
         if (p.max === null) return `${p.min}${u} or more`;
         return p.min === p.max ? `${p.min}${u}` : `${p.min} to ${p.max}${u}`;
       }
+      // One variable changes per test; the others stay at a typical valid value.
+      function mdBuild(items, pointsOf) {
+        const nominal = items.map(it => it.partitions.find(p => p.type === 'Valid').recValue);
+        const tests = [{ values: nominal, note: 'All typical valid values', ok: true }];
+        const seen = new Set([JSON.stringify(nominal)]);
+        items.forEach((it, i) => pointsOf(it).forEach(pt => {
+          const values = nominal.slice(); values[i] = pt.val;
+          const key = JSON.stringify(values);
+          if (seen.has(key)) return;
+          seen.add(key);
+          tests.push({ values, note: `${it.d.varName} = ${pt.val} (${pt.role})`, ok: pt.validity === 'Valid' });
+        }));
+        return tests;
+      }
       function mdRun() {
         const { dimensions, errors } = mdRead();
-        const box = document.getElementById('mdError');
-        box.style.display = errors.length ? 'block' : 'none';
-        box.textContent = errors.join('. ');
-        document.getElementById('mdResult').style.display = errors.length ? 'none' : 'block';
-        if (errors.length) return;
-
-        const results = dimensions.map(d => {
-          const partitions = buildPartitionsFromRules(d.rules, d.step, d.varName, d.unit);
-          return { d, partitions, points: buildBvaCases(partitions, state.bvaMode, true, d.step) };
+        mdClear();
+        if (errors.length) return mdError(errors.join('. '));
+        const items = dimensions.map(d => ({ d, partitions: buildPartitionsFromRules(d.rules, d.step, d.varName, d.unit) }));
+        const bvaMode = Number(document.getElementById('mdBvaMode').value);
+        const domMode = document.getElementById('mdDomMode').value;
+        mdSets = {
+          head: items.map(it => it.d.unit ? `${it.d.varName} (${it.d.unit})` : it.d.varName),
+          tabEp: mdBuild(items, it => it.partitions.map(p => ({ val: p.recValue, validity: p.type, role: `${p.type.toLowerCase()} partition` }))),
+          tabBva: mdBuild(items, it => buildBvaCases(it.partitions, bvaMode, true, it.d.step)),
+          tabDomain: mdBuild(items, it => buildDomainCases(it.partitions, domMode, true, it.d.step))
+        };
+        document.getElementById('mdSummary').innerHTML = items.map(it => {
+          const pick = type => it.partitions.filter(p => p.type === type).map(p => mdRange(p, it.d.unit)).join('; ');
+          return `<tr><td>${escapeHtml(it.d.varName)}</td><td>${escapeHtml(pick('Invalid'))}</td><td>${escapeHtml(pick('Valid'))}</td></tr>`;
+        }).join('');
+        mdRender();
+      }
+      function mdTable() {
+        const prefix = { tabEp: 'EP', tabBva: 'BVA', tabDomain: 'DOM' }[mdTab];
+        return {
+          headers: ['Test ID', ...mdSets.head, 'Input under test', 'Expected'],
+          rows: mdSets[mdTab].map((t, i) => [`${prefix}-${String(i + 1).padStart(2, '0')}`, ...t.values, t.note, t.ok ? 'Accept' : 'Reject'])
+        };
+      }
+      function mdRender() {
+        if (!mdSets) return;
+        Object.entries(mdTechniques).forEach(([key, t]) => { document.getElementById(t.pill).textContent = `${mdSets[key].length} Tests`; });
+        const { headers, rows } = mdTable();
+        document.getElementById('mdResult').style.display = 'block';
+        document.getElementById('mdTitle').textContent = `${mdTechniques[mdTab].name}: ${rows.length} test cases`;
+        document.getElementById('mdNote').textContent = 'One input changes in each test and the others stay at a typical valid value.';
+        document.getElementById('mdBvaMode').style.display = mdTab === 'tabBva' ? '' : 'none';
+        document.getElementById('mdDomMode').style.display = mdTab === 'tabDomain' ? '' : 'none';
+        document.getElementById('mdTestHead').innerHTML = `<tr>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr>`;
+        document.getElementById('mdTests').innerHTML = rows.map(r => `<tr>${r.map(c => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('');
+      }
+      function mdExportCsv() {
+        if (!mdSets) return showToast('Generate test cases first');
+        const { headers, rows } = mdTable();
+        downloadCsvFile(`multi-domain-${mdTab.slice(3).toLowerCase()}-tests.csv`, headers, rows);
+      }
+      function mdSetMode(multi) {
+        if (multi === document.body.classList.contains('md-mode')) return;
+        const ids = Object.values(mdTechniques).map(t => t.pill);
+        if (multi) mdPills = ids.map(id => document.getElementById(id).textContent);
+        document.body.classList.toggle('md-mode', multi);
+        [['btnModeSingle', !multi], ['btnModeMulti', multi]].forEach(([id, on]) => {
+          const b = document.getElementById(id);
+          b.className = `btn ${on ? 'btn-navy' : 'btn-outline'}`;
+          b.setAttribute('aria-pressed', on);
         });
-        const pick = (r, type) => r.partitions.filter(p => p.type === type).map(p => mdRange(p, r.d.unit)).join('; ');
-        const summary = results.map(r => [r.d.varName, pick(r, 'Invalid'), pick(r, 'Valid'), r.points.map(p => p.val).join(', ')]);
-        document.getElementById('mdBvaHead').textContent = `Boundary values (${state.bvaMode}-value BVA)`;
-        document.getElementById('mdSummary').innerHTML = summary.map(row => `<tr>${row.map(c => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('');
-
-        const combined = document.getElementById('mdCombined').checked && results.length > 1;
-        document.getElementById('mdCombinedBlock').style.display = combined ? 'block' : 'none';
-        let tests = [];
-        if (combined) {
-          const nominal = results.map(r => {
-            const v = r.partitions.find(p => p.type === 'Valid');
-            if (v.min === null) return addStep(v.max, -1, r.d.step);
-            if (v.max === null) return addStep(v.min, 1, r.d.step);
-            return addStep(v.min, Math.floor((v.max - v.min) / r.d.step / 2), r.d.step);
-          });
-          tests.push({ values: nominal, note: 'All typical values', ok: true });
-          results.forEach((r, i) => r.points.forEach(p => {
-            const values = nominal.slice(); values[i] = p.val;
-            const ok = p.validity === 'Valid';
-            tests.push({ values, note: `${r.d.varName} = ${p.val}`, ok });
-          }));
-          const head = results.map(r => r.d.unit ? `${r.d.varName} (${r.d.unit})` : r.d.varName);
-          tests = tests.map((t, i) => [`MD-${String(i + 1).padStart(2, '0')}`, ...t.values, t.note, t.ok ? 'Accept' : 'Reject']);
-          const headers = ['Test ID', ...head, 'Boundary checked', 'Expected'];
-          document.getElementById('mdTestHead').innerHTML = `<tr>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr>`;
-          document.getElementById('mdTests').innerHTML = tests.map(row => `<tr>${row.map(c => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`).join('');
-          document.getElementById('mdCount').textContent = `${tests.length} cases`;
-          mdExport = { headers, rows: tests, name: 'multi-domain-tests.csv' };
+        if (multi) {
+          ids.forEach(id => { document.getElementById(id).textContent = '0 Tests'; });
+          mdTab = document.querySelector('.tab-btn.active').getAttribute('data-tab');
+          mdRender();
         } else {
-          mdExport = { headers: ['Variable', 'Invalid values', 'Valid values', 'Boundary values'], rows: summary, name: 'multi-domain-summary.csv' };
+          ids.forEach((id, i) => { document.getElementById(id).textContent = mdPills[i]; });
         }
-
-        // Load the same variables into the editor and the EP / BVA / Domain tabs.
-        renderAndRuleCases(null);
-        renderClassificationAssumptions(null);
-        const first = dimensions[0];
-        state.dimensions = dimensions;
-        state.activeDimIndex = 0;
-        state.rules = first.rules.map(r => ({ ...r }));
-        document.getElementById('inputVarName').value = first.varName;
-        document.getElementById('inputUnit').value = first.unit;
-        syncStepDropdown(first.step);
-        renderDimensionSwitcher();
-        renderRulesEditor();
-        recomputeAndRenderAll();
-        showToast(`Analyzed ${dimensions.length} domain(s)`);
+      }
+      // A sentence or case study with several AND-ed variables belongs to Multiple Domains.
+      function mdLoad(dimensions) {
+        mdBody.innerHTML = '';
+        dimensions.forEach(d => d.rules.forEach(r => mdRow([d.varName, r.min ?? '', r.max ?? '', d.unit || '', d.step || 1])));
+        mdSetMode(true);
+        mdRun();
       }
       mdRow(); mdRow();
-      document.getElementById('btnMdAdd').addEventListener('click', () => mdRow());
+      document.getElementById('btnModeSingle').addEventListener('click', () => mdSetMode(false));
+      document.getElementById('btnModeMulti').addEventListener('click', () => mdSetMode(true));
+      document.getElementById('btnMdAdd').addEventListener('click', () => { mdRow(); mdClear(); });
       document.getElementById('btnMdRun').addEventListener('click', mdRun);
-      document.getElementById('btnMdCsv').addEventListener('click', () => { if (mdExport) downloadCsvFile(mdExport.name, mdExport.headers, mdExport.rows); });
-      document.getElementById('btnResetLab').addEventListener('click', () => {
-        mdBody.innerHTML = ''; mdRow(); mdRow(); mdExport = null;
-        document.getElementById('mdResult').style.display = 'none';
-        document.getElementById('mdError').style.display = 'none';
+      document.getElementById('btnMdCsv').addEventListener('click', mdExportCsv);
+      document.getElementById('btnMdCopy').addEventListener('click', () => {
+        if (!mdSets) return;
+        const { headers, rows } = mdTable();
+        copyTextToClipboard([headers, ...rows].map(r => r.join('\t')).join('\n'), 'Test cases copied');
       });
+      document.getElementById('btnMdFill').addEventListener('click', () => {
+        const parsed = parseCaseStudyText(document.getElementById('mdText').value.trim(), 1);
+        if (parsed.parseError || !parsed.andRule || !parsed.dimensions || parsed.dimensions.length < 2) {
+          return mdError('Could not read two or more AND-ed variables from this sentence. Enter them in the table.');
+        }
+        mdLoad(parsed.dimensions);
+      });
+      ['mdBvaMode', 'mdDomMode'].forEach(id => document.getElementById(id).addEventListener('change', mdRun));
+      mdBody.addEventListener('input', mdClear);
       mdBody.addEventListener('paste', e => {
         const text = (e.clipboardData || window.clipboardData).getData('text');
         if (!/[\t\n]/.test(text)) return;
         e.preventDefault();
-        [...mdBody.rows].forEach(tr => { if ([...tr.querySelectorAll('input')].slice(0, 3).every(i => !i.value.trim())) tr.remove(); });
+        mdDropEmpty();
         text.split(/\r?\n/).filter(l => l.trim()).forEach(l => {
           const cells = l.split(l.includes('\t') ? '\t' : ',').map(c => c.trim());
           if (!/^variable$/i.test(cells[0])) mdRow(cells);
         });
+        mdClear();
       });
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
+        mdTab = btn.getAttribute('data-tab');
+        if (document.body.classList.contains('md-mode')) mdRender();
+      }));
+      // In this mode the page's own export buttons export the multiple-domain cases.
+      document.addEventListener('click', e => {
+        if (!document.body.classList.contains('md-mode')) return;
+        const b = e.target.closest && e.target.closest('#btnExportEpCsv,#btnExportBvaCsv,#btnExportDomCsv');
+        if (!b) return;
+        e.stopImmediatePropagation();
+        if (b.id === 'btnExport' + { tabEp: 'Ep', tabBva: 'Bva', tabDomain: 'Dom' }[mdTab] + 'Csv') mdExportCsv();
+      }, true);
 
       /* ===================================================================== */
       /* EVENT LISTENERS                                                       */
@@ -3294,6 +3380,8 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
       // Reset & Offline Save
       document.getElementById('btnResetLab').addEventListener('click', () => {
         if (!confirm('Reset the lab and clear the current dimensions, rules and inputs?')) return;
+        document.getElementById('mdText').value = '';
+        mdBody.innerHTML = ''; mdRow(); mdRow(); mdClear();
         document.getElementById('caseText').value = '';
         document.getElementById('inputVarName').value = '';
         document.getElementById('inputUnit').value = '';
