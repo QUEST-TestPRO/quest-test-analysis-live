@@ -12,7 +12,7 @@ const {chromium}=require('playwright');
   check('R2Q standalone page injects the shared QUEST header',standalone.topLevel&&standalone.header,JSON.stringify(standalone));
   check('R2Q work-product heading is visible below the shared suite header',!!standalone.pageHeading&&/R2Q Wizard/i.test(standalone.pageHeading),JSON.stringify(standalone));
   check('R2Q shared header contains Home, Tools and Projects navigation',['Home','Tools','Projects'].every(x=>standalone.links.includes(x)),JSON.stringify(standalone.links));
-  check('R2Q version label is aligned to the package build',standalone.version==='QUEST - TestPRO v7.3.56',standalone.version||'missing');
+  check('R2Q version label is aligned to the package build',standalone.version==='QUEST - TestPRO v7.3.57',standalone.version||'missing');
   await page.evaluate(()=>window.scrollTo(0,700));await page.waitForTimeout(150);
   const sticky=await page.locator('#quest-suite-global-header').evaluate(e=>({top:e.getBoundingClientRect().top,position:getComputedStyle(e).position}));
   check('R2Q shared header remains sticky during scrolling',sticky.position==='sticky'&&Math.abs(sticky.top)<=1,JSON.stringify(sticky));

@@ -23,7 +23,7 @@ const { chromium } = require('playwright');
     }));
     check('R2Q page heading is freshly rebuilt and non-sticky', initial.position !== 'sticky' && initial.position !== 'fixed', JSON.stringify(initial));
     check('R2Q page heading contains approved QUEST logo and identity', initial.logo === 'assets/quest-logo-v1.webp' && initial.title === 'R2Q Wizard');
-    check('R2Q page heading shows v7.3.56', initial.version.includes('v7.3.56'));
+    check('R2Q page heading shows v7.3.57', initial.version.includes('v7.3.57'));
     check('R2Q shared suite header remains the only sticky navigation header', await suite.evaluate(el => getComputedStyle(el).position === 'sticky'));
     check('R2Q has no legacy quest-master-header element', await page.locator('.quest-master-header').count() === 0);
     const actions = page.locator('main');

@@ -86,6 +86,13 @@ const { chromium } = require("playwright");
     names = await persistedFactorNames(projectId);
     check("Saving works again after reloading the latest project revision", names.includes("Last Known Good") && names.includes("Recovered After Reload"));
 
+    // Save Now only saves a named design; without one it asks for a name.
+    await page.locator("#quest-suite-global-header button", { hasText: "Saved Designs" }).click();
+    await page.locator("#qsd-name").fill("Recovery Design");
+    await page.locator("#qsd-save-new").click();
+    await page.getByText("Design saved: Recovery Design").waitFor();
+    await page.locator("#quest-saved-designs-dialog").getByRole("button", { name: "Close" }).click();
+
     await page.evaluate(() => {
       const repo = window.QUESTTestAnalysisProjectRepository;
       window.__originalRepo = repo;

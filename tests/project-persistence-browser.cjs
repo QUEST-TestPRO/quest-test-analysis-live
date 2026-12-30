@@ -49,7 +49,8 @@ const fs = require("node:fs");
     await openBaseChoiceAndWaitForSave();
     check("Base Choice displays the shared suite header and active project", await page.locator("#quest-suite-global-header").count() === 1 && await page.locator("#quest-suite-global-header .qsg-project:not([hidden])").innerText() === "Project: Persistence Project A");
     await page.locator("#quest-suite-global-header button", { hasText: "Save Now" }).click();
-    await page.waitForFunction(() => [...document.querySelectorAll("#quest-suite-global-header .qsg-project:not([hidden])")].some(e => e.textContent === "Saved"));
+    check("Save Now with no named design asks for a name", await page.locator("#quest-saved-designs-dialog").isVisible());
+    await page.locator("#quest-saved-designs-dialog").getByRole("button", { name: "Close" }).click();
     check("Base Choice exposes an explicit Save Now action", await page.locator("#quest-suite-global-header button", { hasText: "Save Now" }).count() === 1);
 
     await page.locator("#newFactorNameInput").fill("A Only Factor");
