@@ -1042,14 +1042,14 @@ body.md-mode main > .tab-panel, body.md-mode #andRuleResults{display:none !impor
 <div class="card">
 <div class="card-header"><div>
 <h2 class="card-title">Domains (all inputs of one test)</h2>
-<p class="card-subtitle">One row per variable. Leave Min or Max empty for an open end. Repeat a name for a second valid range. Paste rows from Excel (Variable, Min, Max, Unit, Step). All variables must be valid for the input to be accepted.</p>
+<p class="card-subtitle">One row per variable. Leave Min or Max empty for an open end. Repeat a name for a second valid range. Paste rows from Excel (Variable, Min, Max, Unit, Step). For a limit that depends on another variable, add one row per band, for example Weight 60 to 80 only when Age is from 18 to 40.</p>
 </div><button class="btn btn-outline" id="btnMdAdd" type="button">+ Add Variable</button></div>
 <textarea id="mdText" rows="2" aria-label="Requirement sentence" placeholder="Optional: Age must be between 18 and 60 and Weight between 60 and 80"></textarea>
 <div class="action-row"><span></span><button class="btn btn-outline" id="btnMdFill" type="button">Fill Table from Sentence</button></div>
 <div class="table-wrap"><table>
-<thead><tr><th>Variable</th><th>Min (inclusive)</th><th>Max (inclusive)</th><th>Unit</th><th>Step</th><th>Action</th></tr></thead>
+<thead><tr><th>Variable</th><th>Min (inclusive)</th><th>Max (inclusive)</th><th>Unit</th><th>Step</th><th>Only when (variable)</th><th>is from</th><th>to</th><th>Action</th></tr></thead>
 <tbody id="mdBody"></tbody></table></div>
-<div class="action-row"><span></span><button class="btn btn-orange" id="btnMdRun" type="button">Generate Test Cases</button></div>
+<div class="action-row"><label style="font-size:.82rem">The input is accepted when <select id="mdRule"><option value="and">all variables are valid (AND)</option><option value="or">at least one variable is valid (OR)</option></select></label><button class="btn btn-orange" id="btnMdRun" type="button">Generate Test Cases</button></div>
 <div id="mdError" role="alert" style="display:none;margin-top:8px;color:#991b1b;font-size:.82rem"></div>
 </div>
 <div class="card" id="mdResult" style="display:none">
@@ -3078,7 +3078,7 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
       let mdSets = null, mdTab = 'tabEp', mdPills = null;
       function mdRow(v = []) {
         const tr = document.createElement('tr');
-        const names = ['Variable', 'Min', 'Max', 'Unit', 'Step'];
+        const names = ['Variable', 'Min', 'Max', 'Unit', 'Step', 'Only when variable', 'When from', 'When to'];
         tr.innerHTML = names.map((n, i) => `<td><input type="text" aria-label="${n}" value="${escapeHtml(v[i] ?? (i === 4 ? '1' : ''))}"/></td>`).join('') +
           '<td><button type="button" class="btn btn-outline" aria-label="Remove row">✕</button></td>';
         tr.querySelector('button').addEventListener('click', () => { tr.remove(); mdClear(); });
@@ -3099,24 +3099,72 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
         document.getElementById('mdResult').style.display = 'none';
         if (document.body.classList.contains('md-mode')) Object.values(mdTechniques).forEach(t => { document.getElementById(t.pill).textContent = '0 Tests'; });
       }
+      function mdNumber(t) { return t === '' ? null : Number(t.replace(/,/g, '')); }
+      function mdContains(r, v) { return (r.min === null || v >= r.min) && (r.max === null || v <= r.max); }
+      function mdBandText(b) { return `${b.on} ${mdRange(b, '')}`; }
       function mdRead() {
         const map = new Map(), errors = [];
         [...mdBody.rows].forEach((tr, r) => {
-          const [name, lo, hi, unit, stepText] = [...tr.querySelectorAll('input')].map(e => e.value.trim());
+          const [name, lo, hi, unit, stepText, on, from, to] = [...tr.querySelectorAll('input')].map(e => e.value.trim());
           if (!name && !lo && !hi) return;
-          const num = t => t === '' ? null : Number(t.replace(/,/g, ''));
-          const min = num(lo), max = num(hi), step = Number(stepText || 1);
+          const min = mdNumber(lo), max = mdNumber(hi), step = Number(stepText || 1), cMin = mdNumber(from), cMax = mdNumber(to);
           if (!name) errors.push(`Row ${r + 1}: enter a variable name`);
           else if (min === null && max === null) errors.push(`Row ${r + 1}: enter Min, Max or both`);
-          else if (Number.isNaN(min) || Number.isNaN(max)) errors.push(`Row ${r + 1}: Min and Max must be numbers`);
+          else if ([min, max, cMin, cMax].some(Number.isNaN)) errors.push(`Row ${r + 1}: limits must be numbers`);
+          else if (on && cMin === null && cMax === null) errors.push(`Row ${r + 1}: enter the "from" and/or "to" value for ${on}`);
+          else if (!on && (cMin !== null || cMax !== null)) errors.push(`Row ${r + 1}: enter which variable "from" and "to" refer to`);
           const key = name.toLowerCase();
-          if (!map.has(key)) map.set(key, { varName: name, unit, step, rules: [] });
-          map.get(key).rules.push({ min, max, output: 'Accepted' });
+          if (!map.has(key)) map.set(key, { varName: name, unit, step, rows: [] });
+          map.get(key).rows.push({ min, max, output: 'Accepted', on, cMin, cMax });
         });
         const dimensions = [...map.values()];
-        if (!errors.length) errors.push(...validateParsedDimensions(dimensions).errors);
         if (!errors.length && dimensions.length < 2) errors.push('Enter at least two variables (use Single Domain for one)');
+        if (!errors.length) mdLink(dimensions, errors);
         return { dimensions, errors };
+      }
+      // Turns rows into bands: an independent variable has one band; a dependent one has a band per condition.
+      function mdLink(dimensions, errors) {
+        dimensions.forEach((d, i) => {
+          const names = new Set(d.rows.map(r => r.on.toLowerCase()));
+          if (names.size > 1) return errors.push(`${d.varName}: every row must depend on the same variable, or none`);
+          const on = d.rows[0].on.toLowerCase();
+          if (!on) return;
+          const c = dimensions.findIndex(x => x.varName.toLowerCase() === on);
+          if (c < 0) return errors.push(`${d.varName}: "${d.rows[0].on}" is not one of the variables`);
+          if (c === i) return errors.push(`${d.varName} cannot depend on itself`);
+          if (dimensions[c].rows.some(r => r.on)) return errors.push(`${d.varName}: ${dimensions[c].varName} is itself dependent; only one level is supported`);
+          d.dependsOn = c;
+        });
+        if (errors.length) return;
+        dimensions.forEach(d => {
+          const bands = new Map();
+          d.rows.forEach(r => {
+            const key = JSON.stringify([r.cMin, r.cMax]);
+            if (!bands.has(key)) bands.set(key, { on: d.dependsOn === undefined ? '' : dimensions[d.dependsOn].varName, min: r.cMin, max: r.cMax, rules: [] });
+            bands.get(key).rules.push({ min: r.min, max: r.max, output: r.output });
+          });
+          d.bands = [...bands.values()].sort((a, b) => (a.min ?? -Infinity) - (b.min ?? -Infinity));
+          d.bands.forEach(b => errors.push(...validateRules(b.rules, d.step, d.varName).errors));
+        });
+        if (errors.length) return;
+        dimensions.filter(d => d.dependsOn !== undefined).forEach(d => {
+          const c = dimensions[d.dependsOn];
+          d.bands.forEach((b, i) => {
+            if (b.min !== null && b.max !== null && b.min > b.max) errors.push(`${d.varName}: "from" is larger than "to"`);
+            const prev = d.bands[i - 1];
+            if (prev && (prev.max === null || b.min === null || b.min <= prev.max)) errors.push(`${d.varName}: the ${c.varName} bands overlap`);
+          });
+          // Every valid value of the other variable needs a limit.
+          c.bands[0].rules.forEach(valid => {
+            let next = valid.min ?? -Infinity;
+            const end = valid.max ?? Infinity;
+            d.bands.forEach(b => {
+              const lo = b.min ?? -Infinity, hi = b.max ?? Infinity;
+              if (lo <= next && hi >= next) next = hi === Infinity ? Infinity : addStep(hi, 1, c.step);
+            });
+            if (next <= end && !(next === Infinity && end === Infinity)) errors.push(`${d.varName}: no limit is given for ${c.varName} = ${next === -Infinity ? 'the lowest values' : next}`);
+          });
+        });
       }
       function mdRange(p, unit) {
         const u = unit ? ` ${unit}` : '';
@@ -3124,37 +3172,97 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
         if (p.max === null) return `${p.min}${u} or more`;
         return p.min === p.max ? `${p.min}${u}` : `${p.min} to ${p.max}${u}`;
       }
-      // One variable changes per test; the others stay at a typical valid value.
-      function mdBuild(items, pointsOf) {
-        const nominal = items.map(it => it.partitions.find(p => p.type === 'Valid').recValue);
-        const tests = [{ values: nominal, note: 'All typical valid values', ok: true }];
-        const seen = new Set([JSON.stringify(nominal)]);
-        items.forEach((it, i) => pointsOf(it).forEach(pt => {
-          const values = nominal.slice(); values[i] = pt.val;
+      function mdTypical(range, step) {
+        if (range.min === null) return addStep(range.max, -1, step);
+        if (range.max === null) return addStep(range.min, 1, step);
+        return addStep(range.min, Math.floor((range.max - range.min) / step / 2), step);
+      }
+      // The oracle: decides Accept or Reject for any set of values.
+      function mdAccepts(dimensions, values, rule) {
+        const results = dimensions.map((d, i) => {
+          const band = d.dependsOn === undefined ? d.bands[0] : d.bands.find(b => mdContains(b, values[d.dependsOn]));
+          return !!band && band.rules.some(r => mdContains(r, values[i]));
+        });
+        return rule === 'or' ? results.some(Boolean) : results.every(Boolean);
+      }
+      // Partitions per band. A variable that others depend on is split at their band edges.
+      function mdPrepare(dimensions) {
+        dimensions.forEach((d, i) => {
+          let rules = d.bands[0].rules;
+          dimensions.filter(x => x.dependsOn === i).forEach(x => {
+            rules = rules.flatMap(r => x.bands.map(b => ({
+              ...r,
+              min: r.min === null ? b.min : (b.min === null ? r.min : Math.max(r.min, b.min)),
+              max: r.max === null ? b.max : (b.max === null ? r.max : Math.min(r.max, b.max))
+            })).filter(p => p.min === null || p.max === null || p.min <= p.max));
+          });
+          if (d.dependsOn === undefined) d.bands = [{ ...d.bands[0], rules }];
+          d.bands.forEach(b => {
+            b.partitions = buildPartitionsFromRules(b.rules, d.step, d.varName, d.unit);
+            b.typical = mdTypical(b.partitions.find(p => p.type === 'Valid'), d.step);
+            b.invalid = b.partitions.find(p => p.type === 'Invalid')?.recValue;
+          });
+        });
+      }
+      // One variable changes per test. AND: the others stay valid. OR: the others stay invalid.
+      function mdBuild(dimensions, rule, pointsOf) {
+        const tests = [], seen = new Set();
+        const add = (values, note) => {
           const key = JSON.stringify(values);
           if (seen.has(key)) return;
           seen.add(key);
-          tests.push({ values, note: `${it.d.varName} = ${pt.val} (${pt.role})`, ok: pt.validity === 'Valid' });
+          tests.push({ values, note, ok: mdAccepts(dimensions, values, rule) });
+        };
+        // Fill the dependent variables to match the value chosen for the one they depend on.
+        const settle = (values, fixed) => values.map((v, i) => {
+          const d = dimensions[i];
+          if (d.dependsOn === undefined || i === fixed) return v;
+          return (d.bands.find(b => mdContains(b, values[d.dependsOn])) || d.bands[0]).typical;
+        });
+        const typical = settle(dimensions.map(d => d.bands[0].typical), -1);
+        const others = rule === 'or' ? dimensions.map(d => d.bands[0].invalid) : typical;
+        add(typical, 'All typical valid values');
+        if (rule === 'or') add(others, 'All values invalid');
+        dimensions.forEach((d, i) => d.bands.forEach(band => {
+          pointsOf(d, band).forEach(pt => {
+            let values = others.slice();
+            values[i] = pt.val;
+            if (d.dependsOn !== undefined) {
+              const c = dimensions[d.dependsOn];
+              values[d.dependsOn] = mdTypical(c.bands[0].rules.map(r => ({
+                min: band.min === null ? r.min : (r.min === null ? band.min : Math.max(r.min, band.min)),
+                max: band.max === null ? r.max : (r.max === null ? band.max : Math.min(r.max, band.max))
+              })).find(r => r.min === null || r.max === null || r.min <= r.max) || band, c.step);
+            }
+            values = settle(values, i);
+            const when = d.dependsOn === undefined ? '' : `, when ${mdBandText(band)}`;
+            add(values, `${d.varName} = ${pt.val} (${pt.role})${when}`);
+          });
         }));
         return tests;
       }
       function mdRun() {
         const { dimensions, errors } = mdRead();
+        const rule = document.getElementById('mdRule').value;
+        if (!errors.length && rule === 'or' && dimensions.some(d => d.dependsOn !== undefined)) errors.push('Dependent limits work with the AND rule only');
         mdClear();
-        if (errors.length) return mdError(errors.join('. '));
-        const items = dimensions.map(d => ({ d, partitions: buildPartitionsFromRules(d.rules, d.step, d.varName, d.unit) }));
+        if (errors.length) return mdError([...new Set(errors)].join('. '));
+        mdPrepare(dimensions);
+        if (rule === 'or' && dimensions.some(d => d.bands[0].invalid === undefined)) return mdError('OR needs an invalid value for every variable');
         const bvaMode = Number(document.getElementById('mdBvaMode').value);
         const domMode = document.getElementById('mdDomMode').value;
         mdSets = {
-          head: items.map(it => it.d.unit ? `${it.d.varName} (${it.d.unit})` : it.d.varName),
-          tabEp: mdBuild(items, it => it.partitions.map(p => ({ val: p.recValue, validity: p.type, role: `${p.type.toLowerCase()} partition` }))),
-          tabBva: mdBuild(items, it => buildBvaCases(it.partitions, bvaMode, true, it.d.step)),
-          tabDomain: mdBuild(items, it => buildDomainCases(it.partitions, domMode, true, it.d.step))
+          rule,
+          head: dimensions.map(d => d.unit ? `${d.varName} (${d.unit})` : d.varName),
+          tabEp: mdBuild(dimensions, rule, (d, b) => b.partitions.map(p => ({ val: p.recValue, role: `${p.type.toLowerCase()} partition` }))),
+          tabBva: mdBuild(dimensions, rule, (d, b) => buildBvaCases(b.partitions, bvaMode, true, d.step)),
+          tabDomain: mdBuild(dimensions, rule, (d, b) => buildDomainCases(b.partitions, domMode, true, d.step))
         };
-        document.getElementById('mdSummary').innerHTML = items.map(it => {
-          const pick = type => it.partitions.filter(p => p.type === type).map(p => mdRange(p, it.d.unit)).join('; ');
-          return `<tr><td>${escapeHtml(it.d.varName)}</td><td>${escapeHtml(pick('Invalid'))}</td><td>${escapeHtml(pick('Valid'))}</td></tr>`;
-        }).join('');
+        document.getElementById('mdSummary').innerHTML = dimensions.flatMap(d => d.bands.map(b => {
+          const pick = type => b.partitions.filter(p => p.type === type).map(p => mdRange(p, d.unit)).join('; ');
+          const name = d.dependsOn === undefined ? d.varName : `${d.varName} (when ${mdBandText(b)})`;
+          return `<tr><td>${escapeHtml(name)}</td><td>${escapeHtml(pick('Invalid'))}</td><td>${escapeHtml(pick('Valid'))}</td></tr>`;
+        })).join('');
         mdRender();
       }
       function mdTable() {
@@ -3170,7 +3278,9 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
         const { headers, rows } = mdTable();
         document.getElementById('mdResult').style.display = 'block';
         document.getElementById('mdTitle').textContent = `${mdTechniques[mdTab].name}: ${rows.length} test cases`;
-        document.getElementById('mdNote').textContent = 'One input changes in each test and the others stay at a typical valid value.';
+        document.getElementById('mdNote').textContent = mdSets.rule === 'or'
+          ? 'OR rule: one input changes in each test and the others stay invalid, so it alone decides the result.'
+          : 'AND rule: one input changes in each test and the others stay at a typical valid value for it.';
         document.getElementById('mdBvaMode').style.display = mdTab === 'tabBva' ? '' : 'none';
         document.getElementById('mdDomMode').style.display = mdTab === 'tabDomain' ? '' : 'none';
         document.getElementById('mdTestHead').innerHTML = `<tr>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr>`;
@@ -3202,6 +3312,7 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
       // A sentence or case study with several AND-ed variables belongs to Multiple Domains.
       function mdLoad(dimensions) {
         mdBody.innerHTML = '';
+        document.getElementById('mdRule').value = 'and';
         dimensions.forEach(d => d.rules.forEach(r => mdRow([d.varName, r.min ?? '', r.max ?? '', d.unit || '', d.step || 1])));
         mdSetMode(true);
         mdRun();
@@ -3225,6 +3336,7 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
         mdLoad(parsed.dimensions);
       });
       ['mdBvaMode', 'mdDomMode'].forEach(id => document.getElementById(id).addEventListener('change', mdRun));
+      document.getElementById('mdRule').addEventListener('change', mdClear);
       mdBody.addEventListener('input', mdClear);
       mdBody.addEventListener('paste', e => {
         const text = (e.clipboardData || window.clipboardData).getData('text');
@@ -3381,7 +3493,7 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
       document.getElementById('btnResetLab').addEventListener('click', () => {
         if (!confirm('Reset the lab and clear the current dimensions, rules and inputs?')) return;
         document.getElementById('mdText').value = '';
-        mdBody.innerHTML = ''; mdRow(); mdRow(); mdClear();
+        mdBody.innerHTML = ''; mdRow(); mdRow(); document.getElementById('mdRule').value = 'and'; mdClear();
         document.getElementById('caseText').value = '';
         document.getElementById('inputVarName').value = '';
         document.getElementById('inputUnit').value = '';
