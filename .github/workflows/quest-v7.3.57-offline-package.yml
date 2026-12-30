@@ -1,0 +1,63 @@
+name: QUEST v7.3.57 offline evaluation package
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - design/stage3-acceptance-findings
+    paths:
+      - ".github/workflows/quest-v7.3.57-offline-package.yml"
+      - "index.html"
+      - "analysis-suite.html"
+      - "requirements-intelligence.html"
+      - "project-portfolio.html"
+      - "shared/**"
+      - "tools/**"
+      - "assets/**"
+      - "styles/**"
+      - "scripts/**"
+      - "package.json"
+permissions:
+  contents: read
+jobs:
+  package-offline-evaluation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout exact branch commit
+        uses: actions/checkout@v4
+      - name: Confirm build identity
+        run: |
+          echo "Branch: $GITHUB_REF_NAME"
+          echo "Commit: $GITHUB_SHA"
+          test "$GITHUB_REF_NAME" = "design/stage3-acceptance-findings"
+          grep -R -q "v7.3.57" index.html analysis-suite.html requirements-intelligence.html
+      - name: Package offline application
+        run: |
+          mkdir -p dist
+          zip -qr "dist/QUEST-TestPRO-TA-v7.3.57-offline.zip" . \
+            -x ".git/*" "dist/*" ".github/*" "tests/*" "node_modules/*"
+      - name: Verify ZIP integrity and entry points
+        run: |
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          from pathlib import Path
+          p = Path("dist/QUEST-TestPRO-TA-v7.3.57-offline.zip")
+          assert p.is_file() and p.stat().st_size > 0, "Package missing or empty"
+          with ZipFile(p) as z:
+              assert z.testzip() is None, "ZIP integrity failure"
+              names = set(z.namelist())
+              required = {"index.html", "analysis-suite.html", "requirements-intelligence.html", "project-portfolio.html"}
+              missing = required - names
+              assert not missing, f"Missing required entry points: {sorted(missing)}"
+              assert not any(n.lower().endswith(".zip") for n in names), "Nested ZIP detected"
+              for name in required:
+                  assert z.getinfo(name).file_size > 0, f"Empty entry point: {name}"
+          print(f"PASS: {p.name} ({p.stat().st_size} bytes)")
+          print("PASS: ZIP integrity, required entry points, no nested ZIP")
+          PY
+      - name: Upload v7.3.57 evaluation ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: QUEST-TestPRO-TA-v7.3.57-offline-evaluation
+          path: dist/QUEST-TestPRO-TA-v7.3.57-offline.zip
+          if-no-files-found: error
+          retention-days: 14

@@ -4,9 +4,6 @@ on:
   push:
     branches:
       - ux/header-global-shell-v7.3.50
-  pull_request:
-    branches:
-      - main
 
 permissions:
   contents: read

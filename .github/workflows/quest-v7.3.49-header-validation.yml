@@ -4,9 +4,6 @@ on:
   push:
     branches:
       - ux/header-standardization-v7.3.49
-  pull_request:
-    branches:
-      - main
 
 permissions:
   contents: read
