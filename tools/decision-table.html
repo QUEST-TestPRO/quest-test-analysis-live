@@ -6,7 +6,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="../assets/favicon-64.png"/>
 
 <meta charset="utf-8"/>
-<title>QUEST - TestPRO TA v7.3.46 | Decision Table Testing Workbench</title>
+<title>QUEST - TestPRO TA v7.3.53 | Decision Table Testing Workbench</title>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <style>
     :root {
@@ -984,15 +984,86 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
         showToast("Loaded Extended-Entry E-Commerce Preset (6 rules)");
       }
 
+      // Reads "band -> outcome" sentences. Uses only numbers that are in the text.
+      function parseBandRules(raw) {
+        var N = '(-?\\d+(?:\\.\\d+)?)';
+        var U = '(?:\\s*(?:years?(?:\\s+old)?|USD|EGP|EUR|GBP|SAR|AED|km\\/h|kg|days?|hours?|points?|items?)\\b)?';
+        var forms = [
+          ['(?:between|from)\\s+' + N + U + '\\s+(?:and|to)\\s+' + N, '>=', '<='],
+          [N + U + '\\s*(?:to|-|–)\\s*' + N, '>=', '<='],
+          ['(?:at least|minimum of|>=|≥)\\s*' + N, '>=', null],
+          [N + U + '\\s+(?:or more|and above|and over)', '>=', null],
+          ['(?:up to|at most|no more than|not more than|<=|≤)\\s*' + N, null, '<='],
+          [N + U + '\\s+(?:or less|and below|and under)', null, '<='],
+          ['(?:less than|below|under|<)\\s*' + N, null, '<'],
+          ['(?:more than|greater than|faster than|above|over|exceeds?|exceeding|>)\\s*' + N, '>', null]
+        ].map(function (f) { return { re: new RegExp(f[0] + U, 'i'), lo: f[1], hi: f[2] }; });
+        var clauses = raw.replace(/(\d),(?=\d{3}\b)/g, '$1').split(/;|\n|\.(?!\d)/)
+          .map(function (c) { return c.trim(); }).filter(function (c) { return /\d/.test(c); });
+        var bands = [], unit = '';
+        for (var i = 0; i < clauses.length; i++) {
+          var clause = clauses[i], hit = null, form = null;
+          for (var j = 0; j < forms.length && !hit; j++) { hit = clause.match(forms[j].re); form = forms[j]; }
+          if (!hit) return null;
+          var before = clause.slice(0, hit.index), after = clause.slice(hit.index + hit[0].length);
+          // A second limit in the same sentence means more than one condition: do not guess.
+          if (forms.some(function (f) { return f.re.test(before) || f.re.test(after); })) return null;
+          var outcome = after.replace(/^[\s,:=→>-]+/, '')
+            .replace(/^(then\s+|(the\s+)?(customer|user|system|application|request|order|driver)s?\s+|it\s+|they\s+)+/i, '')
+            .replace(/^(is|are|will be|should be|must be|gets?|receives?|will get|will receive)\s+/i, '').trim();
+          if (!outcome) {
+            var lead = before.match(/^(.+?)\s+(?:if|when)\b/i);
+            outcome = lead ? lead[1].trim() : '';
+          }
+          if (!outcome) return null;
+          var u = hit[0].match(/(years?|USD|EGP|EUR|GBP|SAR|AED|km\/h|kg|days?|hours?|points?|items?)\b/i);
+          if (u && !unit) unit = u[1];
+          var lo = form.lo ? Number(hit[1]) : null;
+          var hi = form.hi ? Number(form.lo ? hit[2] : hit[1]) : null;
+          if (lo !== null && hi !== null && lo > hi) return null;
+          bands.push({ lo: lo, loOp: form.lo, hi: hi, hiOp: form.hi, outcome: outcome, evidence: clause });
+        }
+        if (bands.length < 2) return null;
+        var subject = raw.match(/\b(age|aged|speed|amount|total|score|weight|salary|price|quantity|temperature|duration|height|balance|distance)\b/i);
+        var name = subject ? (subject[1].charAt(0).toUpperCase() + subject[1].slice(1).toLowerCase()).replace(/^Aged$/, 'Age') : 'Input value';
+        var suffix = unit ? ' ' + unit : '';
+        var values = bands.map(function (b) {
+          return [b.lo === null ? '' : b.loOp + ' ' + b.lo + suffix, b.hi === null ? '' : b.hiOp + ' ' + b.hi + suffix].filter(Boolean).join(' and ');
+        });
+        var sorted = bands.slice().sort(function (a, b) { return (a.lo === null ? -Infinity : a.lo) - (b.lo === null ? -Infinity : b.lo); });
+        var warnings = [];
+        for (var k = 1; k < sorted.length; k++) {
+          var p = sorted[k - 1], q = sorted[k];
+          var end = p.hi === null ? Infinity : p.hi, start = q.lo === null ? -Infinity : q.lo;
+          if (start < end || (start === end && p.hiOp === '<=' && q.loOp === '>=')) warnings.push('some ranges overlap');
+          else if (start - end > 1 || (start === end && p.hiOp === '<' && q.loOp === '>')) warnings.push('there is a gap between ranges');
+        }
+        if (new Set(values).size !== values.length) return null;
+        return {
+          status: 'ready', sourceDomain: name, condition: { name: name, values: values },
+          actions: Array.from(new Set(bands.map(function (b) { return b.outcome; }))),
+          rules: bands.map(function (b, n) { return { conditionValue: values[n], outcome: b.outcome, evidence: b.evidence }; }),
+          warnings: Array.from(new Set(warnings))
+        };
+      }
+      // Accept the shared engine's proposal only if every number in it is in the text.
+      function onlyStatedNumbers(candidate, raw) {
+        var stated = raw.replace(/(\d),(?=\d{3}\b)/g, '$1').match(/\d+(?:\.\d+)?/g) || [];
+        return candidate.condition.values.join(' ').match(/\d+(?:\.\d+)?/g)?.every(function (n) { return stated.indexOf(n) >= 0; });
+      }
       function importSemanticRequirement() {
         var input = document.getElementById('semanticRequirementInput');
         var status = document.getElementById('semanticImportStatus');
         var raw = input ? input.value.trim() : '';
         if (!raw) { if (status) status.textContent = 'Paste a requirement first.'; return; }
-        var engine = window.QUEST_SEMANTIC_ENGINE;
-        if (!engine || typeof engine.analyze !== 'function') { if (status) status.textContent = 'Shared semantic engine is unavailable.'; return; }
-        var model = engine.analyze(raw);
-        var candidate = model && model.testDesign ? model.testDesign.decisionTable : null;
+        var candidate = parseBandRules(raw);
+        if (!candidate) {
+          var engine = window.QUEST_SEMANTIC_ENGINE;
+          if (!engine || typeof engine.analyze !== 'function') { if (status) status.textContent = 'Shared semantic engine is unavailable.'; return; }
+          var model = engine.analyze(raw);
+          candidate = model && model.testDesign ? model.testDesign.decisionTable : null;
+          if (candidate && candidate.status === 'ready' && !onlyStatedNumbers(candidate, raw)) candidate = null;
+        }
         if (!candidate || candidate.status !== 'ready') {
           if (status) status.textContent = candidate && candidate.reason ? candidate.reason : 'No complete condition-to-outcome bands were identified. Define or clarify the rules manually.';
           showToast('No safe decision-table import was generated; no rules were invented.');
@@ -1008,7 +1079,7 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
         });
         executedMap = {}; rules.forEach(function (r) { executedMap[r.id] = false; });
         renderAll();
-        if (status) status.textContent = 'Imported ' + rules.length + ' candidate rules from ' + candidate.sourceDomain + '. Verify precision, completeness and evidence.';
+        if (status) status.textContent = 'Imported ' + rules.length + ' candidate rules from ' + candidate.sourceDomain + '.' + (candidate.warnings && candidate.warnings.length ? ' Check: ' + candidate.warnings.join('; ') + '.' : ' Verify precision, completeness and evidence.');
         showToast('Imported ' + rules.length + ' semantic candidate rules. Review before use.');
       }
 
@@ -1831,7 +1902,7 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
  const label=document.createElement('div');label.className='tp-toolbar-title';label.textContent=title;
  const actions=document.createElement('div');actions.className='tp-toolbar-actions';
  bar.append(label,actions);
- const versionTag=document.createElement('span');versionTag.className='tp-version-tag';versionTag.textContent='QUEST - TestPRO TA v7.3.46';actions.appendChild(versionTag);
+ const versionTag=document.createElement('span');versionTag.className='tp-version-tag';versionTag.textContent='QUEST - TestPRO TA v7.3.53';actions.appendChild(versionTag);
  if(header){header.insertAdjacentElement('afterend',bar);header.style.position='static';header.style.top='auto';header.style.zIndex='auto';header.style.background=header.style.background||'#fff';}
  else document.body.insertBefore(bar,document.body.firstChild);
  /* The parent QUEST suite header remains fixed above the iframe. Keep this tool action strip sticky at the iframe top, directly beneath it; do not reserve a second header-height offset. */
@@ -1882,3 +1953,5 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
 </html>
 
 <style id="phase37-hide-reset-empty">#btnResetEmpty{display:none!important}</style>
+
+<script src="../shared/quest-field-labels.js"></script>

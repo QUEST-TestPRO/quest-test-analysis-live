@@ -126,7 +126,7 @@
    if(alarmConditions.length!==2){d.reviewStatus='Review required: incomplete outside-range conditions';d.confidence=0.78;}
    results.push(d);
   }
-  const isSpeed=/\b(speed|drive|km\/h)\b/.test(low)&&/(warn|fine|suspend|nothing will happen)/.test(low);
+  const isSpeed=['50','55','60'].every(n=>new RegExp('\\b'+n+'\\b').test(low))&&/\b(speed|drive|km\/h)\b/.test(low)&&/(warn|fine|suspend|nothing will happen)/.test(low);
   if(isSpeed){
    const d=mk('Speed','measurement-range','measurement','km/h',raw,{id:1});
    d.ranges=[
