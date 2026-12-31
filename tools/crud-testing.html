@@ -592,6 +592,7 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
 <script defer="" src="../shared/testpro-export.js"></script>
 <script src="../shared/quest-intelligence.js"></script>
 <script src="../shared/quest-semantic-engine.js"></script>
+<script src="../shared/tool-project-save.js"></script>
 <style id="phase37-hide-reset-empty">
 #btnResetEmpty{display:none!important}
 </style>
@@ -1077,11 +1078,13 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
       });
 
       function loadSample(key) {
+        projectSave.detach();
         document.getElementById('txtUserStories').value = SAMPLES[key] || '';
         extractFromStories();
       }
 
       function resetAllEmpty() {
+        projectSave.detach();
         document.getElementById('txtUserStories').value = '';
         extractedEntities = [];
         extractedFunctions = [];
@@ -1561,6 +1564,29 @@ Example: As a rider, I want to request a trip, update my destination, and cancel
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
         showToast('Saved TestPRO_CRUD_Testing_Tool_v3.5.html!');
+      });
+
+      const textList = x => Array.isArray(x) && x.every(v => typeof v === 'string');
+      const plainObject = x => !!x && typeof x === 'object' && !Array.isArray(x);
+      const isMatrix = x => plainObject(x) && Object.values(x).every(row => plainObject(row) && Object.values(row).every(ops => Array.isArray(ops) && ops.every(op => OPS.includes(op))));
+      const projectSave = window.QUESTProjectSave({
+        toolKey: 'crud-testing',
+        snapshot: () => ({
+          format: 'TestPRO-CRUD', version: 1, stories: document.getElementById('txtUserStories').value,
+          extractedEntities, extractedFunctions, extractedSuggestions, entities, functions, matrix,
+          executed: Object.keys(executedMap).filter(id => executedMap[id])
+        }),
+        // Saved data can come from an imported project file, so every field is checked.
+        valid: d => plainObject(d) && d.format === 'TestPRO-CRUD' && typeof d.stories === 'string' &&
+          [d.extractedEntities, d.extractedFunctions, d.entities, d.functions, d.executed].every(textList) && isMatrix(d.matrix) && isMatrix(d.extractedSuggestions),
+        restore: d => {
+          resetAllEmpty();
+          document.getElementById('txtUserStories').value = d.stories;
+          ({ extractedEntities, extractedFunctions, extractedSuggestions, entities, functions, matrix } = d);
+          executedMap = Object.fromEntries(d.executed.map(id => [id, true]));
+          renderExtractorTags();
+          renderAll();
+        }
       });
 
       // Open clean & empty on initial load

@@ -266,6 +266,7 @@ function pdSchedule(){
 function loadDraft(){try{const d=JSON.parse(localStorage.getItem(DRAFT));if(pdValid(d))pdRestore(d)}catch(e){}}
 window.QUESTToolPersistence={
   toolKey:PD_KEY,
+  keepsDraft:true, // without a project the list is kept in this browser
   initialize:async repo=>{
     pdProject=await repo.getActiveProjectId();
     const project=pdProject&&await repo.getProject(pdProject);

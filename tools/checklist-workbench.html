@@ -1003,6 +1003,7 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
 @media(max-width:760px){.quest-home-logo-link{width:125px;max-width:30vw}}
 </style>
 <script defer="" src="../shared/testpro-export.js"></script>
+<script src="../shared/tool-project-save.js"></script>
 <style id="quest-global-ux-v1-4">.quest-analysis-disclaimer{display:inline-flex;align-items:center;max-width:520px;padding:7px 10px;border:1px solid #f3d19c;border-radius:8px;background:#fff8e8;color:#80520b;font-size:11px;line-height:1.35}.quest-back-to-top{position:fixed;right:22px;bottom:22px;z-index:99999;display:none;border:0;border-radius:999px;background:#0b192c;color:#fff;padding:11px 15px;font:700 13px/1.2 system-ui,sans-serif;box-shadow:0 5px 18px #07111f45;cursor:pointer}.quest-back-to-top:hover{background:#ea580c}.quest-back-to-top:focus-visible{outline:3px solid #f97316;outline-offset:3px}@media(max-width:640px){.quest-back-to-top{right:12px;bottom:12px}.quest-analysis-disclaimer{width:100%}}</style>
 
 <style id="quest-shared-header-spacing-v2">
@@ -1535,6 +1536,7 @@ header .header-actions {
 
     function clearCustomChecklist() {
       if (!confirm('Clear the current custom checklist and all its items?')) return;
+      projectSave.detach();
       customState = {
         name: '',
         mode: 'Read-Do',
@@ -1820,6 +1822,7 @@ header .header-actions {
     function cloneLibraryToCustom(id) {
       const chk = libraryChecklists.find(c => c.id === id);
       if (!chk) return;
+      projectSave.detach();
 
       customState = {
         name: `${chk.title} (Custom Copy)`,
@@ -1946,6 +1949,41 @@ header .header-actions {
       URL.revokeObjectURL(url);
       showToast(`Downloaded ${a.download}`);
     }
+
+    // Project save: the custom checklist, and the answers and notes given in the library checklists.
+    const CHECK_STATUSES = ['Pending', 'Yes', 'No', 'N/A'];
+    const projectSave = window.QUESTProjectSave({
+      toolKey: 'checklist-workbench',
+      snapshot: () => {
+        updateCustomMeta();
+        return {
+          format: 'TestPRO-Checklist', version: 1, custom: customState, activeLibraryId,
+          library: libraryChecklists.flatMap(chk => chk.items.filter(i => i.status !== 'Pending' || i.note)
+            .map(i => ({ checklist: chk.id, question: i.question, status: i.status, note: i.note || '' })))
+        };
+      },
+      // Saved data can come from an imported project file, so every field is checked.
+      valid: d => {
+        const text = (o, keys) => !!o && keys.every(k => typeof o[k] === 'string');
+        return !!d && d.format === 'TestPRO-Checklist' && text(d.custom, ['name', 'scope']) && ['Read-Do', 'Do-Confirm'].includes(d.custom.mode) &&
+          Array.isArray(d.custom.items) && d.custom.items.every(i => text(i, ['question', 'category', 'note']) && ['High', 'Medium', 'Low'].includes(i.priority) && CHECK_STATUSES.includes(i.status)) &&
+          Array.isArray(d.library) && d.library.every(i => text(i, ['checklist', 'question', 'note']) && CHECK_STATUSES.includes(i.status));
+      },
+      restore: d => {
+        customState = d.custom;
+        document.getElementById('custom-name').value = customState.name;
+        document.getElementById('custom-scope').value = customState.scope;
+        setCustomMode(customState.mode);
+        libraryChecklists.forEach(chk => chk.items.forEach(item => {
+          const saved = d.library.find(i => i.checklist === chk.id && i.question === item.question);
+          item.status = saved ? saved.status : 'Pending';
+          item.note = saved ? saved.note : '';
+        }));
+        if (libraryChecklists.some(chk => chk.id === d.activeLibraryId)) activeLibraryId = d.activeLibraryId;
+        renderCustomChecklist();
+        renderLibrary();
+      }
+    });
 
     // Initialize Workbench
     window.addEventListener('DOMContentLoaded', () => {

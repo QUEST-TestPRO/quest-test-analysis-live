@@ -481,67 +481,159 @@
             if (!violatesConstraints(current, factors)) walk(idx + 1);
             if (truncated) return;
           }
+          // A value left here would be checked against the rules of the next branch.
+          current[idx] = undefined;
         }
         walk(0);
         return { rows, truncated };
       }
 
+      // Works from the rules instead of listing every combination, so large models stay responsive.
+      function buildConstraintModel(factors) {
+        const blocked = factors.map((f) => f.values.map(() => []));
+        const linked = factors.map(() => new Set());
+        state.rules.forEach((rule) => {
+          const a = factors.findIndex((f) => f.id === rule.factorAId);
+          const b = factors.findIndex((f) => f.id === rule.factorBId);
+          if (a < 0 || b < 0 || a === b) return;
+          factors[a].values.forEach((va, i) => factors[b].values.forEach((vb, j) => {
+            if (va !== rule.valueA || vb !== rule.valueB) return;
+            blocked[a][i].push([b, j]);
+            blocked[b][j].push([a, i]);
+            linked[a].add(b);
+            linked[b].add(a);
+          }));
+        });
+        const allowed = (row, f, v) => blocked[f][v].every(([other, value]) => row[other] !== value);
+        const choices = (row, f) => factors[f].values.map((_, v) => v).filter((v) => allowed(row, f, v));
+
+        // Fills the factors that have rules; false when the partial row cannot become a valid test.
+        function canComplete(row) {
+          let next = -1, options = null;
+          for (let f = 0; f < factors.length; f++) {
+            if (row[f] !== undefined || !linked[f].size) continue;
+            const open = choices(row, f);
+            if (!open.length) return false;
+            if (!options || open.length < options.length) { next = f; options = open; }
+          }
+          if (next < 0) return true;
+          for (const v of options) {
+            row[next] = v;
+            const ok = canComplete(row);
+            row[next] = undefined;
+            if (ok) return true;
+          }
+          return false;
+        }
+        function fits(row, f, v) {
+          if (!allowed(row, f, v)) return false;
+          if (!linked[f].size) return true;
+          row[f] = v;
+          const ok = canComplete(row);
+          row[f] = undefined;
+          return ok;
+        }
+
+        // Number of valid full combinations, or null when counting would take too long.
+        function countRows() {
+          let steps = 0;
+          const row = new Array(factors.length).fill(undefined);
+          function count() {
+            if (++steps > 50000) return null;
+            const open = factors.map((_, f) => f).filter((f) => row[f] === undefined);
+            let next = -1, links = 0;
+            open.forEach((f) => {
+              const n = open.filter((other) => linked[f].has(other)).length;
+              if (n > links) { next = f; links = n; }
+            });
+            if (next < 0) return open.reduce((total, f) => total * choices(row, f).length, 1);
+            let total = 0;
+            for (const v of choices(row, next)) {
+              row[next] = v;
+              const part = count();
+              row[next] = undefined;
+              if (part === null) return null;
+              total += part;
+            }
+            return total;
+          }
+          return count();
+        }
+        return { fits, countRows };
+      }
+
       function generateConstrainedSuite(factors, mode) {
-        const enumeration = enumerateFeasibleRows(factors);
-        const feasibleRows = enumeration.rows;
-        if (!feasibleRows.length) return { rows: [], feasibleRows, truncated: enumeration.truncated, feasiblePairs: [] };
+        const model = buildConstraintModel(factors);
+        const emptyRow = () => new Array(factors.length).fill(undefined);
+        const feasibleValues = getAllSingleValues(factors).map((v) => v.key).filter((key) => {
+          const [f, v] = key.split(':').map(Number);
+          return model.fits(emptyRow(), f, v);
+        });
+        const feasibleCount = feasibleValues.length ? model.countRows() : 0;
+        const result = { rows: [], feasibleValues, feasibleCount, truncated: false, feasiblePairs: [] };
+        if (!feasibleValues.length) return result;
 
         if (mode === 'All') {
-          return { rows: feasibleRows, feasibleRows, truncated: enumeration.truncated, feasiblePairs: [] };
+          const enumeration = enumerateFeasibleRows(factors);
+          return { ...result, rows: enumeration.rows, truncated: enumeration.truncated };
         }
+
+        // Fills a partial row, each time with the allowed value that covers the most new targets.
+        const fillRow = (row, gain) => {
+          let total = 0;
+          const open = factors.map((_, f) => f).filter((f) => row[f] === undefined)
+            .sort((a, b) => factors[b].values.length - factors[a].values.length);
+          open.forEach((f) => {
+            const scored = factors[f].values.map((_, v) => ({ v, score: gain(row, f, v) })).sort((a, b) => b.score - a.score || a.v - b.v);
+            const pick = scored.find((option) => model.fits(row, f, option.v));
+            row[f] = pick.v;
+            total += pick.score;
+          });
+          return total;
+        };
 
         if (mode === '1-wise') {
-          const uncoveredValues = new Set(getAllSingleValues(factors).map((v) => v.key));
-          const selected = [];
-          while (uncoveredValues.size) {
-            let best = null, bestScore = -1;
-            for (const candidate of feasibleRows) {
-              const score = candidate.reduce((n, v, i) => n + (uncoveredValues.has(`${i}:${v}`) ? 1 : 0), 0);
-              if (score > bestScore) { best = candidate; bestScore = score; }
-            }
-            if (!best || bestScore <= 0) break;
-            selected.push(best);
-            best.forEach((v, i) => uncoveredValues.delete(`${i}:${v}`));
+          const uncovered = new Set(feasibleValues);
+          while (uncovered.size) {
+            const row = emptyRow();
+            const [f, v] = uncovered.values().next().value.split(':').map(Number);
+            row[f] = v;
+            fillRow(row, (_, fi, vi) => (uncovered.has(`${fi}:${vi}`) ? 1 : 0));
+            row.forEach((value, i) => uncovered.delete(`${i}:${value}`));
+            result.rows.push(row);
           }
-          return { rows: selected, feasibleRows, truncated: enumeration.truncated, feasiblePairs: [] };
+          return result;
         }
 
-        const feasiblePairSet = new Set();
-        feasibleRows.forEach((row) => {
-          for (let i = 0; i < factors.length; i++) {
-            for (let j = i + 1; j < factors.length; j++) {
-              feasiblePairSet.add(`${i}:${row[i]}|${j}:${row[j]}`);
-            }
-          }
+        const usable = new Set(feasibleValues);
+        const uncovered = new Map();
+        getAllPairs(factors).forEach((p) => {
+          const pair = p.key.split('|').map((side) => side.split(':').map(Number));
+          if (!usable.has(pair[0].join(':')) || !usable.has(pair[1].join(':'))) return;
+          const row = emptyRow();
+          row[pair[0][0]] = pair[0][1];
+          if (model.fits(row, pair[1][0], pair[1][1])) uncovered.set(p.key, pair);
         });
-        const uncovered = new Set(feasiblePairSet);
-        const selected = [];
-        const remaining = [...feasibleRows];
+        result.feasiblePairs = [...uncovered.keys()];
+        const gain = (row, f, v) => row.reduce((n, value, other) => {
+          if (value === undefined || other === f) return n;
+          return n + (uncovered.has(other < f ? `${other}:${value}|${f}:${v}` : `${f}:${v}|${other}:${value}`) ? 1 : 0);
+        }, 0);
+        const attempts = factors.length <= 12 ? 12 : 2;
         while (uncovered.size) {
-          let bestIndex = -1, bestScore = -1;
-          for (let r = 0; r < remaining.length; r++) {
-            const row = remaining[r];
-            let score = 0;
-            for (let i = 0; i < factors.length; i++) {
-              for (let j = i + 1; j < factors.length; j++) {
-                if (uncovered.has(`${i}:${row[i]}|${j}:${row[j]}`)) score++;
-              }
-            }
-            if (score > bestScore) { bestScore = score; bestIndex = r; }
+          let best = null, bestScore = -1, tried = 0;
+          for (const [[fi, vi], [fj, vj]] of uncovered.values()) {
+            if (tried++ >= attempts) break;
+            const row = emptyRow();
+            row[fi] = vi;
+            row[fj] = vj;
+            const score = fillRow(row, gain);
+            if (score > bestScore) { best = row; bestScore = score; }
           }
-          if (bestIndex < 0 || bestScore <= 0) break;
-          const [row] = remaining.splice(bestIndex, 1);
-          selected.push(row);
-          for (let i = 0; i < factors.length; i++) {
-            for (let j = i + 1; j < factors.length; j++) uncovered.delete(`${i}:${row[i]}|${j}:${row[j]}`);
-          }
+          best.forEach((v, i) => { for (let j = i + 1; j < best.length; j++) uncovered.delete(`${i}:${v}|${j}:${best[j]}`); });
+          result.rows.push(best);
         }
-        return { rows: selected, feasibleRows, truncated: enumeration.truncated, feasiblePairs: [...feasiblePairSet] };
+        return result;
       }
 
       function renderConstraintSelectors() {
@@ -591,14 +683,16 @@
         const allValues = getAllSingleValues(validFactors);
         const hasConstraints = state.rules.length > 0;
         let rawRows = [];
-        let feasibleRows = [];
+        let feasibleValues = [];
+        let feasibleCount = null;
         let feasiblePairs = [];
         let truncated = false;
 
         if (hasConstraints) {
           const constrained = generateConstrainedSuite(validFactors, state.mode);
           rawRows = constrained.rows;
-          feasibleRows = constrained.feasibleRows;
+          feasibleValues = constrained.feasibleValues;
+          feasibleCount = constrained.feasibleCount;
           feasiblePairs = constrained.feasiblePairs;
           truncated = constrained.truncated;
         } else {
@@ -638,7 +732,7 @@
 
         const allPairs = hasConstraints ? feasiblePairs : getAllPairs(validFactors).map((p) => p.key);
         const feasibleValueKeys = hasConstraints
-          ? new Set(feasibleRows.flatMap((row) => row.map((v, i) => `${i}:${v}`)))
+          ? new Set(feasibleValues)
           : new Set(allValues.map((v) => v.key));
         let targetCoveredCount = 0, targetTotalCount = 0, targetLabel = '';
         if (state.mode === '1-wise') {
@@ -647,7 +741,7 @@
           targetLabel = '1-wise Feasible Value Coverage';
         } else if (state.mode === 'All') {
           targetCoveredCount = seenCombos.size;
-          targetTotalCount = hasConstraints ? feasibleRows.length : totalSpace;
+          targetTotalCount = hasConstraints ? (feasibleCount ?? rawRows.length) : totalSpace;
           targetLabel = 'All Feasible Combinations Coverage';
         } else {
           targetCoveredCount = seenPairs.size;
@@ -661,7 +755,7 @@
           validFactors, rows: rawRows, rowDetails, totalSpace, allValues,
           coveredValuesCount: [...seenValues].filter((k) => feasibleValueKeys.has(k)).length,
           targetCoveredCount, targetTotalCount, targetLabel,
-          infeasibleCount: hasConstraints && !truncated ? Math.max(0, totalSpace - feasibleRows.length) : null,
+          infeasibleCount: hasConstraints && feasibleCount !== null ? Math.max(0, totalSpace - feasibleCount) : null,
           truncated
         };
       }
@@ -738,7 +832,7 @@
         const valPct = allValues.length > 0 ? ((coveredValuesCount / allValues.length) * 100).toFixed(0) : '0';
         document.getElementById('metricEachChoicePct').textContent = `${valPct}%`;
         document.getElementById('metricEachChoiceRatio').textContent = `${coveredValuesCount} / ${allValues.length} values`;
-        document.getElementById('metricFactorSummary').textContent = `${validFactors.length} active factor${validFactors.length === 1 ? '' : 's'}${state.rules.length ? ` • ${data.truncated ? 'infeasible count unknown' : `${data.infeasibleCount.toLocaleString()} infeasible`}` : ''}`;
+        document.getElementById('metricFactorSummary').textContent = `${validFactors.length} active factor${validFactors.length === 1 ? '' : 's'}${state.rules.length ? ` • ${data.infeasibleCount === null ? 'infeasible count unknown' : `${data.infeasibleCount.toLocaleString()} infeasible`}` : ''}`;
 
         const thead = document.getElementById('pairwiseHead');
         const tbody = document.getElementById('pairwiseBody');
