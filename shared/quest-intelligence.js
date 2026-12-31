@@ -75,14 +75,15 @@
   p=p.replace(/\bmy\s+/gi,'').replace(/\b(?:the|a|an)\s+/gi,'').replace(/\s+/g,' ');
   return p;
  }
- function canonicalBusinessOperation(goal){
+ function canonicalBusinessOperation(goal,knownOnly){
   let p=cleanOperationPhrase(goal); if(!p)return null;
   const known=[
    [/^change .*subscription plan/i,'Change Subscription Plan'],[/^activate international roaming/i,'Activate Roaming'],[/^purchase .*data package/i,'Purchase Data Package'],[/^suspend .*sim card/i,'Suspend SIM Card'],[/^replace .*sim card/i,'Replace SIM Card'],[/^view .*call .*history/i,'View Call History'],[/^set .*data usage alert/i,'Set Data Usage Alert'],[/^transfer .*mobile credit/i,'Transfer Mobile Credit'],[/^report .*coverage problem/i,'Report Coverage Problem'],[/^activate .*esim/i,'Activate eSIM'],[/^renew .*data package/i,'Configure Auto-Renewal'],[/^block .*premium/i,'Configure Premium Call Blocking'],[/^subscribe .*roaming/i,'Subscribe to Roaming Pass'],[/^check whether .*port/i,'Check Number Portability'],[/^schedule .*technician/i,'Schedule Technician Visit'],[/^request .*refund/i,'Request Recharge Refund'],[/^download .*statement/i,'Download Account Statement'],[/^pay .*credit card bill/i,'Pay Credit Card Bill'],[/^deposit .*cheque/i,'Deposit Cheque'],[/^set .*spending limit/i,'Set Card Spending Limit'],[/^add .*beneficiary/i,'Add Transfer Beneficiary'],[/^schedule .*standing order/i,'Create Standing Order'],[/^redeem .*loyalty points/i,'Redeem Loyalty Points'],[/^request .*personal loan/i,'Apply for Personal Loan'],[/^enable .*notifications/i,'Configure Transaction Alerts'],[/^withdraw .*without .*card/i,'Make Cardless Withdrawal'],[/^exchange currency/i,'Exchange Currency'],[/^temporarily increase .*card limit/i,'Request Temporary Card Limit'],[/^open .*fixed deposit/i,'Open Fixed Deposit'],[/^request replacement .*card/i,'Request Card Replacement'],[/^pay .*clinic invoice/i,'Pay Clinic Invoice'],[/^register .*lab(?:oratory)? sample/i,'Register Lab Sample'],[/^filter products by price/i,'Filter Products by Price'],[/^cancel .*appointment/i,'Cancel Appointment'],[/^register .*vaccination/i,'Book Vaccination'],[/^refer .*specialist/i,'Create Specialist Referral'],[/^download .*laboratory results/i,'Download Lab Results'],[/^request .*home healthcare visit/i,'Request Home Visit'],[/^manage consent/i,'Manage Data Consent'],[/^register .*doctor/i,'Register Doctor'],[/^check in .*appointment/i,'Check In Appointment'],[/^request .*pre.authorisation/i,'Request Pre-authorisation'],[/^rate .*clinic visit/i,'Rate Clinic Visit'],[/^add .*product .*cart/i,'Add Product to Cart'],[/^track .*order/i,'Track Order'],[/^return .*item/i,'Return Order Item'],[/^save .*wishlist/i,'Manage Wishlist'],[/^choose .*delivery slot/i,'Select Delivery Slot'],[/^subscribe .*stock/i,'Subscribe to Stock Alert'],[/^change .*quantity/i,'Update Cart Quantity'],[/^use .*gift card/i,'Redeem Gift Card'],[/^process .*refund/i,'Process Refund'],[/^check out .*guest/i,'Guest Checkout'],[/^mark .*order .*dispatched/i,'Dispatch Order'],[/^review .*product/i,'Review Product'],[/^import .*user stories/i,'Import User Stories'],[/^create .*base choice/i,'Generate Base Choice Tests'],[/^define .*metamorphic relation/i,'Define Metamorphic Relation'],
    [/^apply .*coupon/i,'Apply Coupon'],[/^transfer (?:money|funds)/i,'Transfer Money'],[/^transfer mobile credit/i,'Transfer Mobile Credit'],[/^view .*data balance/i,'View Data Balance'],[/^view .*account balance/i,'View Account Balance'],[/^view .*medical record/i,'View Medical Record'],[/^view .*call .*history/i,'View Call History'],[/^recharge/i,'Recharge Prepaid Line'],[/^book .*appointment/i,'Book Appointment'],[/^schedule .*appointment/i,'Schedule Appointment'],[/^pay .*order/i,'Pay for Order'],[/^pay .*bill/i,'Pay Bill'],[/^pay .*invoice/i,'Pay Invoice'],[/^update .*email/i,'Update Contact Email'],[/^update .*address/i,'Update Mailing Address'],[/^update .*allergy/i,'Update Allergy Record'],[/^update .*price/i,'Update Product Price'],[/^change .*password/i,'Change Wi-Fi Password'],[/^create .*listing/i,'Create Product Listing'],[/^create .*decision table/i,'Create Decision Table'],[/^generate .*boundary/i,'Generate Boundary Tests'],[/^generate .*pairwise/i,'Generate Pairwise Tests'],[/^generate .*base choice/i,'Generate Base Choice Tests'],[/^generate .*random/i,'Generate Random Test Data'],[/^model .*state/i,'Model State Transitions'],[/^prioriti[sz]e .*test/i,'Prioritise Test Cases'],[/^execute .*checklist/i,'Execute Quality Checklist'],[/^assess .*testability/i,'Assess Requirement Testability'],[/^track .*defect/i,'Track Defects'],[/^assign .*test case/i,'Assign Test Cases'],[/^record .*test execution/i,'Record Test Execution'],[/^analyse .*coverage|^analyze .*coverage/i,'Analyse Requirements Coverage'],[/^compare .*test run/i,'Compare Test Runs'],[/^create .*test plan/i,'Create Test Plan'],[/^validate .*api/i,'Validate API Schema'],[/^review .*user story/i,'Review Failure Behaviour'],[/^approve .*environment/i,'Approve Test Environment']
   ];
   for(const [re,label] of known)if(re.test(p))return label;
-  p=p.replace(/\b(?:during checkout|using .*|on my .*|in my .*|for .*|from .*|between .*|without .*|as guest|automatically|to another .*|so that.*)$/i,'').trim();
+  if(knownOnly)return null;
+  p=p.replace(/\b(?:during checkout|using .*|on my .*|in my .*|for .*|from .*|between .*|without .*|as guest|automatically|to another .*|(?:before|after|when|if|unless|while|during|based|with|at) .*|so that.*)$/i,'').trim();
   const words=p.split(/\s+/); const verb=words.shift();
   const aliases={prioritize:'Prioritise',analyze:'Analyse',organize:'Organise',authorize:'Authorise',customize:'Customise'};
   const recognised=new Set('access add allocate apply approve assign analyse analyze borrow book browse calculate cancel change check choose close compare configure confirm control create detect delete deliver deposit dispatch download earn enable exchange execute extend filter find generate identify import inspect issue join list manage modify monitor notify open pay process purchase rate recharge record redeem refund register remove renew reorder replace report request reserve reset retake review save schedule search select send set share show sort submit subscribe suspend track transfer update validate verify view withdraw receive expire lock'.split(' '));
@@ -118,18 +119,71 @@
   if(cur.length){const block=cur.join('\n').trim();if(/\bas\s+(?:a|an)\s+/i.test(block))blocks.push(block);}
   return blocks;
  }
- function extractObject(phrase,verbMatch,context){let s=phrase.slice(verbMatch.index+verbMatch[0].length).trim();s=s.replace(/^(?:(?:for|the|a|an|my|their|our|its)\s+)+/i,'');s=s.split(/\b(?:so|because|when|if|before|after|while|by|with|using|through|from|to)\b/i)[0].trim();s=s.replace(/[.,;:!?]+$/,'').replace(/\b(?:easily|quickly|securely|automatically|successfully|conveniently)\b/gi,'').trim();for(const term of ENTITY_TERMS.slice().sort((a,b)=>b.length-a.length)){const rx=new RegExp('\\b'+term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+')+'s?\\b','i');if(rx.test(s))return titleCase(term.replace(/-/g,'-')).replace(/^Bank Accounts$/,'Bank Account');}const words=s.split(/\s+/).filter(Boolean);if(!words.length)return null;let val=words.slice(-4).join(' ');if(/\b(?:personal|profile) information\b/i.test(val)&&/\bprofile\b/i.test(context))return 'Profile';val=val.replace(/\b(details|quantity|status|fields|information)\b$/i,'').trim()||val;const bits=val.split(/\s+/);let last=bits[bits.length-1];if(last.length>3&&last.toLowerCase().endsWith('ies'))last=last.slice(0,-3)+'y';else if(last.length>3&&last.toLowerCase().endsWith('s')&&!last.toLowerCase().endsWith('ss'))last=last.slice(0,-1);bits[bits.length-1]=last;val=bits.join(' ');if(OBJECT_STOP.has(val.toLowerCase()))return null;return titleCase(val);}
+ // --- CRUD object reading -------------------------------------------------
+ const CRUD_LEAD='search(?:\\s+for)?|find|look\\s+up|browse|view|display|show|read|list|create|add|register|update|edit|modify|delete|remove|erase';
+ // Words that are always verbs before an object, and words that may also be nouns ("order status", "book title").
+ const CLEAR_VERBS='check\\s+in|check\\s+out|log\\s+in|sign\\s+(?:in|up)|find|browse|view|create|add|register|update|edit|modify|delete|remove|erase|cancel|approve|reject|submit|select|choose|assign|download|upload|import|export|share|send|pay|manage|confirm|save|track|filter|sort|receive|apply|renew|close|open|print|rename|reset|compare';
+ const NOUN_VERBS='search|display|show|read|list|request|book|order|report|record|review|rate|check|schedule|reserve|transfer|return|copy';
+ const DETERMINERS='the|a|an|my|our|their|its|his|her|your|new|existing|all|any|them|it|for';
+ const NEXT_ACTION='(?=(?:'+CLEAR_VERBS+')\\b|(?:'+NOUN_VERBS+')\\s+(?:(?:'+DETERMINERS+')\\b|(?!details\\b|items\\b|numbers\\b|lines\\b|dates\\b|totals\\b|entries\\b|records\\b|notes\\b)[a-z]+[^s\\W]s\\b))';
+ const CLAUSE_SPLIT=new RegExp('\\s*,?\\s+(?:and\\s+then|and|or|then)\\s+'+NEXT_ACTION+'|\\s*,\\s*'+NEXT_ACTION,'i');
+ const LEADING_ADVERBS=/^(?:(?:easily|quickly|securely|automatically|successfully|conveniently|directly|manually|also|then|to)\s+)+/i;
+ const OBJECT_END=/\s*(?:[,.;:!?]|\b(?:so|because|when|whenever|if|unless|before|after|while|during|until|based|by|with|without|using|through|via|from|to|into|for|on|in|at|that|which|who|where|as|online|once)\b)[\s\S]*$/i;
+ const QUALIFIERS=new Set('the a an my our their its his her your this that these those all any each every some other new old existing available active inactive past present previous current upcoming recent latest saved selected valid invalid expired personal own multiple several many different full complete detailed specific individual more interesting remaining outstanding unavailable completed forgotten'.split(' '));
+ const ATTRIBUTES=new Set('detail details information status history quantity quantities field fields list lists selection selections'.split(' '));
+ function singularWord(w){
+  const low=w.toLowerCase();
+  if(low.length<4||/(?:ss|us|is)$/.test(low)||/^(?:news|series|species|gps|sms|address|access|canvas|atlas|alias|bias|gas|lens|chaos)$/.test(low))return w;
+  if(/ies$/.test(low)&&low.length>4&&!/^(?:movies|cookies|ties|pies)$/.test(low))return w.slice(0,-3)+'y';
+  if(/(?:sses|shes|ches|xes|zzes|uses|oes)$/.test(low)&&!/(?:shoes|causes|houses|warehouses|clauses|excuses|expenses|caches)$/.test(low))return w.slice(0,-2);
+  return /s$/.test(low)?w.slice(0,-1):w;
+ }
+ function splitClauses(goal){return norm(goal).split(CLAUSE_SPLIT).map(x=>(x||'').trim().replace(LEADING_ADVERBS,'')).filter(Boolean);}
+ // Returns the things an action works on: "price and stock quantity of a product" -> Product; "phone number and email address" -> both.
+ function extractObjects(rest,context){
+  let s=norm(rest).replace(/^(?:for\s+)/i,'').replace(CLAUSE_SPLIT,'\u0000').split('\u0000')[0].replace(OBJECT_END,'').trim();
+  if(!s||/^(?:them|it)\b/i.test(s))return [];
+  if(/\b(?:personal|profile) information\b/i.test(s)&&/\bprofile\b/i.test(context))return ['Profile'];
+  if(/\bof\b/i.test(s)){const m=s.match(/^([\s\S]*?)\s+of\s+([\s\S]+)$/i);if(m)s=m[2];}
+  const out=[];
+  for(const part of s.split(/\s*(?:,|&|\/|\b(?:and|or)\b)\s*/i)){
+   let words=part.replace(/^[\s\S]*?\b[a-z]+['\u2019]s?\s+(?=[a-z])/i,'').replace(/[^A-Za-z0-9\u00C0-\u024F'\u2019\s-]/g,' ').split(/\s+/).filter(Boolean);
+   while(words.length&&(QUALIFIERS.has(words[0].toLowerCase())||/ly$/i.test(words[0])&&!/^(?:family|supply|reply|assembly|monthly|daily|weekly|yearly)$/i.test(words[0])))words.shift();
+   while(words.length>1&&/ly$/i.test(words[words.length-1])&&!/^(?:family|supply|reply|assembly)$/i.test(words[words.length-1]))words.pop();
+   while(words.length>1&&ATTRIBUTES.has(words[words.length-1].toLowerCase())&&!/al$/i.test(words[words.length-2]))words.pop();
+   if(!words.length||words.length>5)continue;
+   if(words.length===1&&(ATTRIBUTES.has(words[0].toLowerCase())||OBJECT_STOP.has(words[0].toLowerCase())||/^(?:them|both|one|ones|me|us|him|and|or)$/i.test(words[0])))continue;
+   words[words.length-1]=singularWord(words[words.length-1]);
+   const name=titleCase(words.join(' '));
+   if(!out.some(x=>x.toLowerCase()===name.toLowerCase()))out.push(name);
+  }
+  return out;
+ }
+ // One entry for each action in the goal. An action without its own object ("create, edit and delete assignments",
+ // "browse events and view their details") takes the object of the neighbouring action.
+ function readGoalActions(goal){
+  const lead=new RegExp('^('+CRUD_LEAD+'|'+CLEAR_VERBS+'|'+NOUN_VERBS+')\\b','i');
+  const actions=splitClauses(goal).map(text=>{const m=text.match(lead);if(!m)return {text,verb:null,op:null,objects:[]};
+   const crud=CRUD_VERBS.find(v=>new RegExp('^(?:'+v.re.source+')$','i').test(m[1].replace(/\s+/g,' ')));
+   const rest=text.slice(m[0].length);
+   return {text,verb:m[1].replace(/\s+for$/i,'').replace(/\s+/g,' ').replace(/^./,c=>c.toUpperCase()).replace(/^(\S)(.*)$/,(_,a,b)=>a+b.toLowerCase()),op:crud?crud.op:null,objects:extractObjects(rest,goal),bare:!rest.trim()};});
+  actions.forEach((a,i)=>{if(!a.verb||a.objects.length)return;const next=a.bare?actions.slice(i+1).find(x=>x.objects.length):null;const prev=actions.slice(0,i).reverse().find(x=>x.objects.length);const from=next||prev;if(from)a.objects=from.objects.slice();});
+  return actions;
+ }
  function parseCrudStories(raw){
   const blocks=splitStoryBlocks(raw),stories=[],entities=new Map(),functions=[],suggestions={},warnings=[],businessOperations=[],businessRules=[],acceptanceCriteria=[];
   blocks.forEach((block,idx)=>{
    const id=(block.match(/^\s*(?:#{1,6}\s*)?((?:US|REQ|FR|NFR|BR|STORY)[-_ ]?\d+[A-Z]?)/i)||[])[1]?.replace(/\s/g,'').toUpperCase()||`STORY-${idx+1}`;
    const lines=block.split('\n').map(x=>x.trim()).filter(Boolean),storyLine=lines.find(x=>/\bas\s+(?:a|an)\s+/i.test(x))||lines[0]||'';
    const actor=(storyLine.match(/\bas\s+(?:a|an)\s+([^,]+),?\s+i\s+(?:want|need|would\s+like)/i)||[])[1]?.trim()||null;
-   const goalMatch=storyLine.match(/\bi\s+(?:want|need|would\s+like)\s+(?:to\s+)?([\s\S]*?)(?:\s+so\s+(?:that|i|we)\b|$)/i);
-   const goal=goalMatch?goalMatch[1].trim():'';
+   const goalMatch=storyLine.match(/\bi\s+(?:want|need|would\s+like)\s+(?:to\s+)?([\s\S]*?)(?:[\s,]+so\s+(?:that|i|we|he|she|they|it|a|an|the|my|our|their|each|every)\b|[\s,]+so\s+\w+(?:\s+\w+){0,2}\s+(?:can|could|will|is|are|stays?)\b|$)/i);
+   const goal=goalMatch?goalMatch[1].trim().replace(/^be\s+able\s+to\s+/i,''):'';
+   const goalActions=readGoalActions(goal),knownOperation=canonicalBusinessOperation(goal,true);
    const operation=canonicalBusinessOperation(goal)||(/\b(?:hours?|amount|balance|total|fee|score|value|commission|overtime)\s+(?:calculated|computed|recalculated)\b/i.test(goal)?'Calculate '+titleCase(goal.replace(/\b(?:should\s+be\s+)?(?:calculated|computed|recalculated)\b/i,'').trim()):/\b(?:reminders?|alerts?|notifications?)\b/i.test(goal)?'Configure '+titleCase(goal):/\bcredits?\s+for\b/i.test(goal)?'Earn '+titleCase(goal):/\b(?:sessions?|accounts?)\s+(?:to\s+)?(?:expire|locked)\b/i.test(goal)?'Enforce '+titleCase(goal):null);
-   const storyEntities=extractStoryEntities(block,actor).filter(e=>!/^Requirement$/i.test(e));
-   const addEntity=(name,rx)=>{if(rx.test(block)&&!storyEntities.some(e=>e.toLowerCase()===name.toLowerCase()))storyEntities.push(name);};
+   // Entities come from what the user acts on, not from the reason ("so that ...") or a condition ("before payment").
+   const entityText=goal?block.replace(storyLine,()=>`As a ${actor||'user'}, I want to ${goal.replace(/\s+(?:before|after|when|whenever|if|unless|while|during|until)\b[\s\S]*$/i,'')}`):block;
+   const storyEntities=extractStoryEntities(entityText,actor).filter(e=>!/^Requirement$/i.test(e));
+   const addEntity=(name,rx)=>{if(rx.test(entityText)&&!storyEntities.some(e=>e.toLowerCase()===name.toLowerCase()))storyEntities.push(name);};
    addEntity('Withdrawal',/\bwithdrawals?\b/i);
    addEntity('Account',/\b(?:account|available balance)\b/i);
    addEntity('Transaction',/\btransactions?\b/i);
@@ -143,9 +197,21 @@
 
    addEntity('Examination Result',/\b(?:original|retake)\s+(?:examination\s+)?results?\b|\b(?:original|retake)\s+scores?\b/i);
    if(/\b(?:premium|vip|gold|platinum)\s+customers?\b/i.test(block)&&!storyEntities.some(e=>e.toLowerCase()==='customer'))storyEntities.push('Customer');
+   // "View trip receipt" is about Trip Receipt, so the shorter "Receipt" is not listed again; "ticket quantity" is a Ticket.
+   const goalObjects=uniq(goalActions.flatMap(a=>a.objects)),criteriaText=block.replace(storyLine,'');
+   for(let i=storyEntities.length-1;i>=0;i--){const e=storyEntities[i].toLowerCase();if(!criteriaText.trim()&&!goalObjects.some(o=>o.toLowerCase()===e)&&goalObjects.length&&(ATTRIBUTES.has(e)||goalObjects.some(o=>(' '+o.toLowerCase()+' ').includes(' '+e+' '))))storyEntities.splice(i,1);}
+   if(!knownOperation)goalActions.filter(a=>a.verb&&!a.op).forEach(a=>a.objects.forEach(o=>{if(!storyEntities.some(e=>o.toLowerCase().includes(e.toLowerCase())))storyEntities.push(o);}));
    storyEntities.forEach(e=>entities.set(e.toLowerCase(),e));
    const storyBusinessOps=[];
-   if(operation){const op={name:operation,source:goal||storyLine,classification:'Explicit business operation',crudMapping:'Not assigned',evidence:storyLine};storyBusinessOps.push(op);businessOperations.push(op);functions.push(operation);}
+   const pushOperation=(name,listed)=>{const op={name,source:goal||storyLine,classification:'Explicit business operation',crudMapping:'Not assigned',evidence:storyLine};storyBusinessOps.push(op);businessOperations.push(op);if(listed)functions.push(name);};
+   const actionsWithVerb=goalActions.filter(a=>a.verb);
+   if(operation&&(knownOperation||actionsWithVerb.length<2)){
+    // A plain CRUD goal is listed once, as the action on its entity below.
+    const only=actionsWithVerb[0],label=/^\w+$/.test(operation)&&only&&only.objects.length?`${only.verb}${/^\w+\s+for\b/i.test(only.text)?' For':''} ${only.objects.join(' And ')}`:operation;
+    pushOperation(label,!!knownOperation&&!actionsWithVerb.some(a=>a.op&&a.objects.length>1)||!actionsWithVerb.some(a=>a.op&&a.objects.length));
+   }else if(actionsWithVerb.length>1){
+    actionsWithVerb.filter(a=>!a.op||!a.objects.length).forEach(a=>{const name=a.objects.length?`${a.verb} ${a.objects.join(' And ')}`:canonicalBusinessOperation(a.text);if(name)pushOperation(name,true);});
+   }
    const candidates=[];
    lines.forEach(line=>{
     if(/^\s*(?:AC|CR|SC)?[-_ ]?\d+[.)-]?\s*/i.test(line)||/^\s*[-*•]\s+/.test(line)){
@@ -193,16 +259,18 @@
    ];
    for(const line of lines){if(!/^\s*(?:AC|CR|SC)?[-_ ]?\d+[.)-]?\s*/i.test(line))continue;const clean=line.replace(/^\s*(?:(?:AC|CR|SC)[-_ ]?\d+[:.)-]?|\d+[.)-]?|[-*•])\s*/i,'').trim();for(const [rx,label] of operationRules){if(rx.test(clean)){const subject=(clean.match(/\b(?:ages?|weights?|scores?|accounts?|payments?|cards?|wallets?|transfers?|tickets?|stays?|files?|loans?|income|distances?|GPA|vehicles?|coverage|premiums?|parcels?|bookings?|reservations?|documents?|quantit(?:y|ies)|amounts?|dates?|IDs?)\b/i)||[])[0];if(!subject)continue;const name=`${label}: ${titleCase(subject)}`;if(!criterionFunctions.some(f=>f.name.toLowerCase()===name.toLowerCase()))criterionFunctions.push({name,source:line,classification:'Business function candidate from acceptance criterion',crudMapping:'Not assigned',confidence:'Review candidate'});break;}}}
    criterionFunctions.forEach(f=>{storyBusinessOps.push(f);businessOperations.push(f);functions.push(f.name);});
+   const addCandidate=(verb,obj,op,evidence,contextual)=>{const name=`${verb} ${obj}`;if(!candidates.some(c=>c.operation===op&&c.name.toLowerCase()===name.toLowerCase()))candidates.push({name,entity:obj,operation:op,source:evidence,classification:contextual?'Inferred from story context':'Explicit action verb',confidence:contextual?'Review candidate':'Candidate'});};
+   const isProfile=(text,obj)=>/\b(?:personal|profile) information\b/i.test(text)&&obj==='Profile';
+   goalActions.forEach(a=>{if(a.op)a.objects.forEach(obj=>addCandidate(a.verb,obj,a.op,storyLine,isProfile(a.text,obj)));});
    CRUD_VERBS.forEach(v=>{
-    actionLines.forEach(item=>{
+    actionLines.forEach((item,index)=>{
+     if(index===0&&goalActions.some(a=>a.verb))return; // the goal was already read action by action
      const re=new RegExp(v.re.source,'ig'); let m;
      while((m=re.exec(item.text))!==null){
-      const obj=extractObject(item.text,m,block)||storyEntities[0];
-      if(!obj)continue;
+      if(/^list$/i.test(m[0])&&!/(?:^|\b(?:to|can|may|must|shall|should|will|and|or)|,)\s*$/i.test(item.text.slice(0,m.index)))continue; // "waiting list" is a noun
+      const found=extractObjects(item.text.slice(m.index+m[0].length),block),objects=found.length?found:storyEntities.slice(0,1);
       const action=m[0].replace(/\s+for$/i,'').replace(/^./,c=>c.toUpperCase());
-      const fn=`${action} ${obj}`;
-      const contextual=/\b(?:personal|profile) information\b/i.test(item.text)&&obj==='Profile';
-      if(!candidates.some(c=>c.operation===v.op&&c.name.toLowerCase()===fn.toLowerCase()))candidates.push({name:fn,entity:obj,operation:v.op,source:item.evidence,classification:contextual?'Inferred from story context':'Explicit action verb',confidence:contextual?'Review candidate':'Candidate'});
+      objects.forEach(obj=>addCandidate(action,obj,v.op,item.evidence,isProfile(item.text,obj)));
      }
     });
    });
