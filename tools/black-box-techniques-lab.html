@@ -1044,8 +1044,9 @@ body.md-mode main > .tab-panel, body.md-mode #andRuleResults{display:none !impor
 <h2 class="card-title">Domains (all inputs of one test)</h2>
 <p class="card-subtitle">One row per variable. Leave Min or Max empty for an open end. Repeat a name for a second range, and set Result to Rejected for a range that the requirement rejects. Paste rows from Excel (Variable, Min, Max, Unit, Step, then the three "Only when" columns and Result). For a limit that depends on another variable, add one row per band, for example Weight 60 to 80 only when Age is from 18 to 40.</p>
 </div><button class="btn btn-outline" id="btnMdAdd" type="button">+ Add Variable</button></div>
-<textarea id="mdText" rows="2" aria-label="Requirement sentence" placeholder="Optional: Age must be between 18 and 60 and Weight between 60 and 80"></textarea>
+<textarea id="mdText" rows="2" aria-label="Requirement sentence" placeholder="Optional, one variable per line. Example: sun: 1 to 2 accepted, 3 to 4 rejected"></textarea>
 <div class="action-row"><span></span><button class="btn btn-outline" id="btnMdFill" type="button">Fill Table from Sentence</button></div>
+<div id="mdFillError" role="alert" style="display:none;margin:8px 0;padding:8px 10px;border:1px solid #fecaca;border-radius:6px;background:#fef2f2;color:#991b1b;font-size:.82rem"></div>
 <div class="table-wrap"><table>
 <thead><tr><th>Variable</th><th>Min (inclusive)</th><th>Max (inclusive)</th><th>Unit</th><th>Step</th><th>Only when (variable)</th><th>is from</th><th>to</th><th>Result</th><th>Action</th></tr></thead>
 <tbody id="mdBody"></tbody></table></div>
@@ -1507,7 +1508,7 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
         collect(`(?:<=|\\bat\\s+most|\\bup\\s+to|\\b(?:no|not)\\s+more\\s+than|\\bless\\s+than\\s+or\\s+equal\\s+to)\\s*${number}`, 'upper', true);
         collect(`(?:>(?!=)|${plain}\\b(?:(?:greater|more|higher|older|faster)\\s+than|over|above|exceed(?:s|ing)?))\\s*${number}`, 'lower', false);
         collect(`(?:<(?![=])|${plain}\\b(?:(?:less|fewer|lower|younger|slower)\\s+than|under|below))\\s*${number}`, 'upper', false);
-        collect(`(?<![\\d.,-])${number}\\s*[A-Za-z%$€£/]*\\s*\\b(?:or|and)\\s+(?:more|above|greater|over)\\b(?!\\s+than)`, 'lower', true);
+        collect(`(?<![\\d.,-])${number}\\s*[A-Za-z%$€£/]*\\s*(?:\\b(?:or|and)\\s+(?:more|above|greater|over|higher|up)\\b(?!\\s+(?:than|to|-?\\d))|\\+(?!\\s*\\d))`, 'lower', true);
         collect(`(?<![\\d.,-])${number}\\s*[A-Za-z%$€£/]*\\s*\\b(?:or|and)\\s+(?:less|fewer|below|under)\\b(?!\\s+than)`, 'upper', true);
         return found.sort((a, b) => a.index - b.index);
       }
@@ -1517,7 +1518,7 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
       }
 
       // A part such as "100 to 500 EGP 5% discount": its limits, and the text after them as the outcome.
-      const BAND_LIMIT = /(?:(?:from|between)\s+)?-?\d[\d,]*(?:\.\d+)?\s*[A-Za-z%$€£°]*\s*(?:to|through|and|-)\s*-?\d[\d,]*(?:\.\d+)?|(?:<=|>=|<|>|at\s+least|at\s+most|up\s+to|no\s+(?:more|less)\s+than|(?:less|fewer|lower|more|greater|higher)\s+than(?:\s+or\s+equal\s+to)?|under|below|over|above)\s*-?\d[\d,]*(?:\.\d+)?|-?\d[\d,]*(?:\.\d+)?\s*[A-Za-z%$€£°]*\s*(?:or|and)\s+(?:more|less|above|below|over|under)/i;
+      const BAND_LIMIT = /(?:(?:from|between)\s+)?-?\d[\d,]*(?:\.\d+)?\s*[A-Za-z%$€£°]*\s*(?:to|through|and|-)\s*-?\d[\d,]*(?:\.\d+)?|(?:<=|>=|<|>|at\s+least|at\s+most|up\s+to|no\s+(?:more|less)\s+than|(?:less|fewer|lower|more|greater|higher)\s+than(?:\s+or\s+equal\s+to)?|under|below|over|above)\s*-?\d[\d,]*(?:\.\d+)?|-?\d[\d,]*(?:\.\d+)?\s*[A-Za-z%$€£°]*\s*(?:(?:or|and)\s+(?:more|less|above|below|over|under|greater|higher|lower|fewer|up)\b(?!\s+(?:than|-?\d))|\+(?!\s*\d))/i;
 
       // Splits "less than 100 no discount, 100 to 500 5% discount, above 500 10% discount" into one
       // segment per band. Limits of one range ("at least 8, at most 16") overlap, so they stay together.
@@ -1793,7 +1794,7 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
         // Generic conjunction parser: supports independent numeric dimensions joined by AND.
         // Example: Monthly_Salary > 10,000 EGP AND Credit_Score >= 650.
         const expressionText = cleanText.replace(/(\bbetween\s+-?\d[\d,]*(?:\.\d+)?(?:\s*[A-Za-z%$€£]+)?\s+)and(?=\s+-?\d)/gi, '$1to').replace(/(?:assume\s+)?[A-Za-z][A-Za-z0-9_ ]*?\s+precision\s+(?:is|=)\s*\d+(?:\.\d+)?\s*[A-Za-z%$€£]*/gi, ' ');
-        const andParts = expressionText.split(/\s+AND\s+(?!up\s+to\b|at\s+most\b|not\s+more\s+than\b|or\s+less\b)/i).map(x => x.trim().replace(/^\(+|\)+$/g, '').trim()).filter(Boolean);
+        const andParts = expressionText.split(/\s+AND\s+(?!up\s+to\b|at\s+most\b|not\s+more\s+than\b|or\s+less\b|(?:more|above|over|greater|higher|up|less|below|under|lower|fewer)\b(?!\s+(?:than|to|-?\d)))/i).map(x => x.trim().replace(/^\(+|\)+$/g, '').trim()).filter(Boolean);
         // "Salary > 3000 and <= 10000" is one range of one variable: the second part has no name.
         const oneVariable = andParts.length === 2 && /^(?:[<>]|at\s+least|(?:greater|more|higher|less|fewer|lower)\s+than|above|over|below|under)\s*=?\s*-?\d/i.test(andParts[1].replace(/\s+or\s+equal\s+to/i, ''));
         if (andParts.length >= 2 && !oneVariable) {
@@ -2137,7 +2138,104 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
         const word = '(?:reject(?:s|ed)?|refused?|denied|invalid|ineligible|not\\s+(?:accepted|allowed|eligible|valid|permitted))';
         if (/\b(?:otherwise|else|outside|unless|others?)\b/i.test(text)) return false;
         if (outcome) return new RegExp('\\b' + word + '\\b', 'i').test(outcome) && !/\bnot\s+(?:be\s+)?(?:rejected|refused|denied|invalid)\b/i.test(outcome);
-        return new RegExp('\\d\\s*[a-z%$€£°/]{0,10}\\s*[,-]?\\s*(?:(?:is|are|be|will\\s+be|must\\s+be|should\\s+be)\\s+)?' + word + '\\s*[.!]?$', 'i').test(text.trim());
+        return new RegExp('\\d\\s*[a-z%$€£°/]{0,10}\\s*(?:(?:or|and)\\s+[a-z]+\\s*|\\+\\s*)?[,-]?\\s*(?:(?:is|are|be|will\\s+be|must\\s+be|should\\s+be)\\s+)?' + word + '\\s*[.!]?$', 'i').test(text.trim());
+      }
+
+      const OUTCOME_WORD = '(?:accept(?:s|ed)?|valid|allowed|permitted|eligible|ok|pass(?:es|ed)?|reject(?:s|ed)?|refused?|denied|invalid|ineligible|fail(?:s|ed)?|not\\s+(?:accepted|allowed|eligible|valid|permitted|ok|rejected|refused|denied|invalid))';
+      const RANGE_UNIT = '(?:%|°?[cf]|\\$|€|£|usd|eur|gbp|egp|sar|aed|kg|g|grams?|lbs?|km/h|mph|km|m|cm|mm|meters?|metres?|ml|l|lit(?:er|re)s?|kwh?|w|watts?|volts?|v|bar|h|hrs?|hours?|mins?|minutes?|s|secs?|seconds?|years?|yrs?|months?|weeks?|days?|points?|marks?|questions?|characters?|chars?|items?|units?|pieces?|pcs)';
+      const RANGE_START = `(?:-?\\d|[<>]|(?:from|between|at\\s+least|at\\s+most|up\\s+to|no\\s+(?:more|less)\\s+than|(?:less|fewer|lower|more|greater|higher)\\s+than|under|below|over|above|max(?:imum)?|min(?:imum)?|${OUTCOME_WORD})\\b)`;
+
+      // Reads one range with its result: "3 to 4 rejected", "10 and more is rejected", "accepted from 1 to 2".
+      // Returns null when any word is left over, so that nothing is dropped silently.
+      function readRangeClause(clause, step) {
+        const text = clause.replace(/\bmax(?:imum)?(?:\s+(?:of|is))?\s+(?=-?\d)/gi, 'at most ').replace(/\bmin(?:imum)?(?:\s+(?:of|is))?\s+(?=-?\d)/gi, 'at least ');
+        const hits = [...text.matchAll(new RegExp(BAND_LIMIT.source, 'gi'))].map(m => m[0].trim());
+        let range = null, rest = text;
+        if (hits.length === 1) {
+          const pair = hits[0].match(/^(from\s+|between\s+)?(-?\d[\d,]*(?:\.\d+)?)\s*[A-Za-z%$€£°]*?\s*(to|through|and|-)\s*(-?\d[\d,]*(?:\.\d+)?)$/i);
+          if (pair && !pair[1] && /and/i.test(pair[3])) return null;
+          range = pair ? { min: parseFloat(pair[2].replace(/,/g, '')), max: parseFloat(pair[4].replace(/,/g, '')) } : parseConditionRange(hits[0], step, false);
+          rest = text.replace(hits[0], ' ');
+        } else if (hits.length === 2) {
+          const limits = statedLimits(text);
+          if (limits.length !== 2 || limits[0].side === limits[1].side) return null;
+          range = parseConditionRange(text, step, false);
+          if (!range || range.min === null || range.max === null) return null;
+          rest = hits.reduce((t, h) => t.replace(h, ' '), text).replace(/\b(?:and|but)\b/i, ' ');
+        } else if (!hits.length) {
+          const single = text.match(/(?:=\s*|\bequals?\s+(?:to\s+)?)?(-?\d[\d,]*(?:\.\d+)?)/i);
+          if (!single) return null;
+          const value = parseFloat(single[1].replace(/,/g, ''));
+          range = { min: value, max: value };
+          rest = text.replace(single[0], ' ');
+        }
+        const left = rest.match(new RegExp(`^\\s*(?:(${OUTCOME_WORD})\\b)?[\\s:=>,-]*(?:(?:if|when|for)\\b)?\\s*(${RANGE_UNIT}(?![a-z]))?[\\s:=>,-]*(?:${RANGE_UNIT}(?![a-z])\\s*)?(?:(?:is|are|will\\s+be|must\\s+be|should\\s+be|then)\\s+)*(${OUTCOME_WORD}\\b)?[\\s.!]*$`, 'i'));
+        if (!range || !left || (left[1] && left[3])) return null;
+        const outcome = left[1] || left[3] || '';
+        return { ...range, unit: left[2] || '', outcome, rejected: /^fail|^not\s+ok/i.test(outcome) || (!!outcome && isRejectedRange('', outcome)) };
+      }
+
+      // Notes on what was assumed while reading the ranges of one variable.
+      function readingNotes(varName, rules, clauses, step, outcomeStated) {
+        const notes = [];
+        rules.forEach((range, i) => {
+          if (/less than|below|under|greater than|more than|over|above|[<>](?!=)/i.test(clauses[i]) && !/\b(?:or|and)\s+(?:above|below|over|under)\b(?!\s+-?\d)/i.test(clauses[i])) {
+            notes.push(`${varName}: "${clauses[i]}" was read as ${mdRange(range, '')}, because the step is ${step}. If decimals are allowed, change the step and the limits.`);
+          }
+        });
+        if (!notes.length && step === 1) {
+          const sorted = [...rules].sort((a, b) => (a.min ?? -Infinity) - (b.min ?? -Infinity));
+          const i = sorted.findIndex((r, k) => k && sorted[k - 1].max !== null && r.min === sorted[k - 1].max + 1);
+          if (i > 0) notes.push(`${varName}: values were read as whole numbers. If decimals are allowed, no rule is given between ${sorted[i - 1].max} and ${sorted[i].min}; change the step and the limits.`);
+        }
+        if (!outcomeStated) notes.push(`${varName}: the text does not say whether these ranges are accepted or rejected, so they were read as Accepted.`);
+        return notes;
+      }
+
+      // Reads "sun: 1 to 2 accepted, 3 to 4 rejected", one or more variables, on one line or several.
+      // Returns the variables, and every part that could not be read.
+      function readNamedRanges(rawText) {
+        let text = normalizeNegatedLimits(normalizeUnicodeMath(rawText)).trim();
+        if ((text.match(/[()]/g) || []).length <= 2) text = text.replace(/^\(/, '').replace(/\)\s*[.;]?$/, '');
+        const variables = [], unread = [];
+        let current = null;
+        const parts = text.replace(new RegExp(`(\\b${OUTCOME_WORD})\\s+and\\s+`, 'gi'), '$1, ')
+          // "sun 1 to 2 and water 5 to 9": a new name and a range after "and" start a new part.
+          .replace(new RegExp(`\\s+and\\s+(?!${RANGE_START}|(?:more|greater|higher|up|less|fewer|lower)\\b)(?=[A-Za-z][A-Za-z0-9_ ]{0,40}?\\s*:?\\s*(?:(?:is|are|must\\s+be|should\\s+be)\\s+)?${RANGE_START})`, 'gi'), ', ')
+          .split(/[;\n\r]+|,(?!\d{3}(?!\d))|\.(?=\s|$)/)
+          .map(p => p.trim().replace(/^(?:[*•-]\s+|\d+[.)]\s+)/, '').replace(/^and\s+/i, '')).filter(Boolean);
+        const isName = name => !new RegExp(`^(?:${RANGE_START}|if|when|otherwise|else|others?)(?![a-z])`, 'i').test(name);
+        for (const part of parts) {
+          if (/^(?:otherwise|else|others?|anything else|all others?)\b[^\d]*\b(?:reject|refuse|denied|invalid|not)/i.test(part)) continue;
+          let clause = part, name = '', colon = false;
+          const withColon = part.match(/^([A-Za-z][A-Za-z0-9_ ]{0,40}?)\s*:\s*(.*)$/);
+          const plain = !withColon && part.match(new RegExp(`^([A-Za-z][A-Za-z0-9_ ]{0,40}?)\\s*(?:=\\s*|\\s-\\s+|\\s|(?=[<>]))\\s*(?:(?:is|are|must\\s+be|should\\s+be)\\s+)?(?=${RANGE_START})(.+)$`, 'i'));
+          const head = withColon || plain;
+          if (head && isName(head[1])) { name = head[1].trim().replace(/_/g, ' '); clause = head[2].trim(); colon = !!withColon; }
+          if (name) {
+            current = variables.find(v => v.varName.toLowerCase() === name.toLowerCase());
+            if (!current) variables.push(current = { varName: name, colon, clauses: [] });
+          }
+          if (current && /\b(?:must|should)\s+be\b/i.test(part)) {
+            current.required = true;
+            clause = clause.replace(/^(?:must|should)\s+be\s+/i, '');
+          }
+          if (name && !clause) continue;
+          if (!current || !readRangeClause(clause, 1)) unread.push(part);
+          else current.clauses.push(clause);
+        }
+        const empty = variables.filter(v => !v.clauses.length);
+        const dimensions = [], notes = [];
+        variables.filter(v => v.clauses.length).forEach(v => {
+          const step = inferPrecisionStep(v.clauses.join('; '), 1);
+          const read = v.clauses.map(c => readRangeClause(c, step));
+          const rules = read.map((x, i) => ({ min: x.min, max: x.max, ...(x.rejected ? { valid: false } : {}), output: `${x.rejected ? 'System rejects input' : 'System accepts input'}: ${v.clauses[i]}` }));
+          v.stated = read.every(x => x.outcome);
+          notes.push(...readingNotes(v.varName, rules, v.clauses, step, v.required || read.some(x => x.outcome)));
+          dimensions.push({ varName: v.varName, unit: read.map(x => x.unit).find(Boolean) || '', step, rules });
+        });
+        if (!unread.length) unread.push(...empty.map(v => v.varName));
+        return { dimensions, notes, unread, labelled: variables.every(v => v.colon && v.stated) };
       }
 
       // Reads "Name (range, range, ...)" for one or more variables, for example
@@ -2150,18 +2248,17 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
         const step = inferPrecisionStep(text, currentStep), dimensions = [], notes = [];
         for (const g of groups) {
           const varName = g[1].trim().replace(/^and\s+/i, '').replace(/_/g, ' ');
-          const rules = [];
+          const rules = [], clauses = [];
           for (const clause of g[2].split(/\s*[;\n]\s*|\s*,(?!\d{3}(?!\d))\s*/).map(c => c.trim()).filter(Boolean)) {
-            const range = parseConditionRange(clause, step, false);
+            const read = readRangeClause(clause, step);
+            const range = read ? { min: read.min, max: read.max } : parseConditionRange(clause, step, false);
             if (!range) return null;
-            const rejected = isRejectedRange(clause);
+            const rejected = read ? read.rejected : isRejectedRange(clause);
+            clauses.push(clause);
             rules.push({ ...range, ...(rejected ? { valid: false } : {}), output: `${rejected ? 'System rejects input' : 'System accepts input'}: ${clause}` });
-            if (/less than|below|under|greater than|more than|over|above|[<>](?!=)/i.test(clause)) {
-              notes.push(`${varName}: "${clause}" was read as ${mdRange(range, '')}, because the step is ${step}. If decimals are allowed, change the step and the limits.`);
-            }
           }
           if (!rules.length) return null;
-          if (!/accept|reject|valid|allow|eligible|refuse|denied|permit/i.test(g[2])) notes.push(`${varName}: the text does not say whether these ranges are accepted or rejected, so they were read as Accepted.`);
+          notes.push(...readingNotes(varName, rules, clauses, step, /accept|reject|valid|allow|eligible|refuse|denied|permit|pass|fail|\bok\b/i.test(g[2])));
           const same = dimensions.find(d => d.varName.toLowerCase() === varName.toLowerCase());
           if (same) same.rules.push(...rules);
           else dimensions.push({ varName, unit: '', step, rules });
@@ -2173,8 +2270,20 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
         };
       }
 
+      // "Gold: 1 to 5" can also be a label with its range, so outside Multiple Domains the
+      // "name: ranges" form is used only when every range says accepted or rejected.
+      function parseNamedRanges(rawText, named) {
+        if (named.unread.length || !named.dimensions.length || !named.labelled) return null;
+        const first = named.dimensions[0];
+        return {
+          rules: first.rules, dimensions: named.dimensions, notes: named.notes,
+          metaUpdates: { step: first.step, varName: first.varName, unit: first.unit },
+          andRule: named.dimensions.length > 1 ? { conditions: [], expression: rawText } : null
+        };
+      }
+
       function parseCaseStudyText(rawText, currentStep) {
-        const parsed = parseListedRanges(rawText, currentStep) || parseCaseStudyTextCore(rawText, currentStep);
+        const parsed = parseListedRanges(rawText, currentStep) || parseNamedRanges(rawText, readNamedRanges(rawText)) || parseCaseStudyTextCore(rawText, currentStep);
         if (window.QUEST_INTELLIGENCE && typeof window.QUEST_INTELLIGENCE.inspectBusinessRule === 'function') {
           parsed.intelligence = window.QUEST_INTELLIGENCE.inspectBusinessRule(rawText);
           renderSpecificationIntelligence(parsed.intelligence);
@@ -2278,7 +2387,7 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
         }
 
         // 6. Upper-bounded only: "<= 50", "50 or less", "at most 50", "not more than 50", "less than 50"
-        const upperIncl = s.match(/(?:<=|≤|at most|not more than|no more than|up to)\s*(-?\d[\d,]*(?:\.\d+)?)|(-?\d[\d,]*(?:\.\d+)?)\s*(?:[a-zA-Z/%$€£]*)\s*(?:or less|or fewer|or below)/i);
+        const upperIncl = s.match(/(?:<=|≤|at most|not more than|no more than|up to)\s*(-?\d[\d,]*(?:\.\d+)?)|(-?\d[\d,]*(?:\.\d+)?)\s*(?:[a-zA-Z/%$€£]*)\s*(?:or|and)\s+(?:less|fewer|below|under|lower)\b(?!\s+(?:than|-?\d))/i);
         if (upperIncl) {
           const val = parseFloat((upperIncl[1] || upperIncl[2]).replace(/,/g, ''));
           return { min: nonNegativeDomain && val >= 0 ? 0 : null, max: val };
@@ -2291,7 +2400,7 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
         }
 
         // 7. Lower-bounded only: ">= 60", "at least 60", "60 or more", "faster than 60", "> 60"
-        const lowerIncl = s.match(/(?:>=|≥|at least|no less than|not less than)\s*(-?\d[\d,]*(?:\.\d+)?)|(-?\d[\d,]*(?:\.\d+)?)\s*(?:[a-zA-Z/%$€£]*)\s*(?:or more|or above|or greater)/i);
+        const lowerIncl = s.match(/(?:>=|≥|at least|no less than|not less than)\s*(-?\d[\d,]*(?:\.\d+)?)|(-?\d[\d,]*(?:\.\d+)?)\s*(?:[a-zA-Z/%$€£]*)\s*(?:(?:or|and)\s+(?:more|above|greater|over|higher|up)\b(?!\s+(?:than|to|-?\d))|\+(?!\s*\d))/i);
         if (lowerIncl) {
           const val = parseFloat((lowerIncl[1] || lowerIncl[2]).replace(/,/g, ''));
           return { min: val, max: null };
@@ -3257,10 +3366,17 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
         box.style.display = text ? 'block' : 'none';
         box.textContent = text;
       }
+      // Shown next to the Fill button, because the box under the table can be off screen.
+      function mdFillError(text) {
+        const box = document.getElementById('mdFillError');
+        box.style.display = text ? 'block' : 'none';
+        box.textContent = text;
+      }
       // Any edit makes the shown test cases stale, so remove them.
       function mdClear() {
         mdSets = null;
         mdParseNotes = [];
+        mdFillError('');
         mdError('');
         document.getElementById('mdResult').style.display = 'none';
         if (document.body.classList.contains('md-mode')) Object.values(mdTechniques).forEach(t => { document.getElementById(t.pill).textContent = '0 Tests'; });
@@ -3511,11 +3627,31 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
         copyTextToClipboard([headers, ...rows].map(r => r.join('\t')).join('\n'), 'Test cases copied');
       });
       document.getElementById('btnMdFill').addEventListener('click', () => {
-        const parsed = parseCaseStudyText(document.getElementById('mdText').value.trim(), 1);
-        if (parsed.parseError || !parsed.andRule || !parsed.dimensions || parsed.dimensions.length < 2) {
-          return mdError('Could not read two or more AND-ed variables from this sentence. Enter them in the table.');
+        const text = document.getElementById('mdText').value.trim();
+        const example = 'Write one variable per line, for example "sun: 1 to 2 accepted, 3 to 4 rejected".';
+        if (!text) return mdFillError(`Type the requirement first. ${example}`);
+        const named = readNamedRanges(text);
+        const complete = parsed => parsed && !parsed.parseError && parsed.dimensions && parsed.dimensions.length > 1;
+        let parsed = parseListedRanges(text, 1);
+        if (!complete(parsed)) parsed = named.unread.length ? null : named;
+        if (!complete(parsed)) {
+          parsed = parseCaseStudyText(text, 1);
+          if (!parsed.andRule) parsed = { dimensions: [], parseError: parsed.parseError };
+          else {
+            // This reader skips lines it does not know, so name them.
+            const names = (parsed.dimensions || []).map(d => d.varName.toLowerCase());
+            const skipped = text.split(/\n+/).filter(l => /\d/.test(l) && !names.some(n => l.toLowerCase().replace(/_/g, ' ').includes(n)));
+            if (skipped.length) parsed = { dimensions: [], unread: skipped };
+          }
+        }
+        if (!complete(parsed)) {
+          const unread = parsed.unread || named.unread;
+          if (unread.length) return mdFillError(`Could not read: ${unread.map(u => `"${u}"`).join(', ')}. The table was not changed. ${example}`);
+          if (named.dimensions.length === 1) return mdFillError(`Only one variable was found (${named.dimensions[0].varName}). Add a second one, or use Single Domain. ${example}`);
+          return mdFillError(`${parsed.parseError || 'Could not read two or more variables from this text'}. The table was not changed. ${example}`);
         }
         mdLoad(parsed.dimensions, parsed.notes);
+        showToast(`Table filled: ${parsed.dimensions.map(d => d.varName).join(', ')}`);
       });
       ['mdBvaMode', 'mdDomMode'].forEach(id => document.getElementById(id).addEventListener('change', mdRun));
       document.getElementById('mdRule').addEventListener('change', mdClear);
