@@ -3,7 +3,7 @@
 (function (root) {
   'use strict';
   const FIXES = [
-    [/\bcrate(d|s)?\b/gi, 'create$1'], [/\bcraete\b/gi, 'create'], [/\bcreat\b/gi, 'create'], [/\bsumb?it+\b/gi, 'submit'], [/\bdelet\b/gi, 'delete'],
+    [/\bcrate(d|s)?\b/gi, 'create$1'], [/\b(?:whne|wehn)\b/gi, 'when'], [/\bcrashs\b/gi, 'crashes'], [/\bcraete\b/gi, 'create'], [/\bcreat\b/gi, 'create'], [/\bsumb?it+\b/gi, 'submit'], [/\bdelet\b/gi, 'delete'],
     [/\b(crach|crush|carsh)(es|ed|ing)?\b/gi, 'crash$2'], [/\beror\b|\berorr\b|\berrror\b/gi, 'error'], [/\bfreez\b/gi, 'freeze'], [/\bbuton\b|\bbotton\b/gi, 'button'],
     [/\bpasword\b|\bpassord\b/gi, 'password'], [/\bweb site\b/gi, 'website'], [/\b(log|sign)[ -]?in\b|\blogn\b/gi, 'login'], [/\blog[ -]out\b/gi, 'logout'], [/\bsign[ -]?up\b/gi, 'register'],
     [/\bdoesnt\b|\bdosent\b|\bdoes not\b/gi, "doesn't"], [/\bcant\b|\bcan not\b|\bcannot\b/gi, "can't"], [/\bwont\b|\bwill not\b/gi, "won't"], [/\bisnt\b|\bis not\b/gi, "isn't"]
@@ -45,7 +45,7 @@
     ['approve', 'approve|approves|approving|reject|rejecting|cancel|cancelling|canceling|book|booking', 'processing', ['Open {o}.', 'Choose the action and confirm.'], 'The action on {o} is completed and its status is updated.'],
     ['click', 'click|clicks|clicking|clicked|press|pressing', 'clicking', ['Click {o}.'], 'The system performs the action of {o} and shows the result.']
   ];
-  const STOP = /^(?:in|on|at|from|to|with|for|and|then|the|a|an|it|is|are|was|i|we|the|does|doesn't|not|nothing|can't|won't|when|while|after|but|so|page|screen|crash\w*|freez\w*|fail\w*|error|shows?|gives?|get|got|takes?|too|very|slow\w*|long|still|isn't|logs?|overlap\w*|twice|button)$/i;
+  const STOP = /^(?:in|on|at|from|to|with|for|and|then|the|a|an|it|is|are|was|i|we|the|does|doesn't|not|nothing|can't|won't|when|while|after|but|so|page|screen|crash\w*|freez\w*|fail\w*|error|shows?|gives?|get|got|takes?|too|very|slow\w*|long|still|isn't|logs?|overlap\w*|twice|button|urgent|asap|mobile|iphone|android)$/i;
   const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
   const title = s => s.replace(/\b[a-z]/g, c => c.toUpperCase());
   const clean = s => (s || '').replace(/^[\s,;:.\-]+|[\s,;:.\-]+$/g, '').replace(/^(?:and|then|but|so)\s+/i, '').trim();
@@ -56,6 +56,95 @@
     const fixed = [];
     FIXES.forEach(([re, to]) => { s = s.replace(re, (...m) => { const out = m[0].replace(new RegExp(re.source, 'i'), to); if (out.toLowerCase() !== m[0].toLowerCase()) fixed.push(m[0] + ' → ' + out); return out; }); });
     return { text: s, fixed };
+  }
+
+  // Egyptian and standard Arabic phrases testers use, turned into the English the rules read.
+  // "@" marks a noun: with "ال" in front it becomes "the ...".
+  const ARABIC = [
+    ['مفيش حاجه بتحصل|مافيش حاجه بتحصل|مش بيحصل حاجه|لا يحدث شيء', 'nothing happens'],
+    ['مش عارف ادخل|مش قادر ادخل|مش عارف اعمل login|مش عارف اعمل لوجين', "i can't login"],
+    ['مش عارف احفظ|مش قادر احفظ', "i can't save"], ['مش عارف افتح|مش قادر افتح', "i can't open"], ['مش عارف ارفع|مش قادر ارفع', "i can't upload"],
+    ['مش عارف|مش قادر|لا استطيع|لا يمكنني', "i can't"],
+    ['مش بيحفظ|مش بتحفظ|مبيحفظش|لا يحفظ|لا يتم الحفظ|مش بيتحفظ', "doesn't save"], ['مش بيفتح|مش بتفتح|مبيفتحش|مبتفتحش|لا يفتح|لا تفتح', "doesn't open"],
+    ['لسه ظاهر|لسه ظاهره|لسه موجود|لسه موجوده|مازال يظهر', ', it still shows'],
+    ['مش بيظهر|مش بتظهر|مش ظاهر|مش ظاهره|مبيظهرش|لا يظهر|لا تظهر|مختفي|مختفيه', "doesn't appear"], ['مش بيتبعت|مش بيبعت|لا يتم الارسال', "doesn't send"],
+    ['مش بيحمل|مش بتحمل|لا يحمل', "doesn't load"], ['مش شغال|مش شغاله|مش بيشتغل|مش بتشتغل|مبيشتغلش|لا يعمل|لا تعمل', "isn't working"],
+    ['بياخد وقت طويل|بياخد وقت|بتاخد وقت|تاخد وقت طويل|يستغرق وقت طويل', 'takes too long'], ['بطيء جدا|بطئ جدا|بطيء|بطئ|بطيئه|بطئه', 'is slow'],
+    ['بيقع|بتقع|وقع|وقعت|بيكراش|بتكراش|كراش|بيقفل لوحده|بتقفل لوحدها|يتعطل|تعطل', 'crash'], ['بيهنج|بتهنج|هنج|هنجت|معلق|معلقه|بيعلق|بتعلق', 'freeze'],
+    ['بيخرجني|بيطلعني بره|بيعمل logout', 'logs me out'], ['رساله خطا|ايرور|خطا', 'error'], ['غلط|غير صحيح|مش مظبوط|مش صح', 'is wrong'],
+    ['متكرر|مكرر|مكرره|مرتين', 'twice'], ['داخل في بعضه|داخله في بعضها|مش متظبط', 'overlap'],
+    ['من غير باسورد|بدون كلمه مرور|من غير صلاحيه|بدون صلاحيه', 'without permission'], ['البيانات اتمسحت|الداتا اتمسحت|البيانات ضاعت|الداتا ضاعت', 'the data is lost'],
+    ['لما|وانا|اثناء|عند|عندما', 'when'], ['بعد ما|بعد', 'after'], ['وبعدين|بعدين|ثم', 'then'],
+    ['بعمل|باعمل|اعمل|بنشئ|بانشئ|انشئ|انشاء', 'create'], ['بضيف|باضيف|اضيف|اضافه', 'add'], ['بحفظ|باحفظ|احفظ|بعمل save|حفظ', 'save'], ['بمسح|بامسح|امسح|بحذف|احذف|حذف', 'delete'],
+    ['بعدل|باعدل|اعدل|تعديل', 'edit'], ['برفع|بارفع|ارفع|رفع', 'upload'], ['بنزل|بانزل|انزل|بحمل|تنزيل', 'download'], ['بدخل|بادخل|ادخل|تسجيل الدخول|لوجين', 'login'],
+    ['بسجل|تسجيل', 'register'], ['بدور|بادور|بابحث|ابحث|البحث|بحث', 'search'], ['بدفع|بادفع|ادفع|الدفع', 'pay'], ['ببعت|بابعت|ابعت|ارسال', 'send'], ['بطبع|اطبع|طباعه', 'print'],
+    ['بفتح|بافتح|افتح', 'open'], ['بدوس علي|بدوس|بضغط علي|بضغط|اضغط', 'click'], ['بقدم|بعمل submit', 'submit'],
+    ['زرار الحفظ|زر الحفظ', 'the save button'], ['@زرار|@زر', 'button'], ['@موقع|@ويبسايت', 'website'], ['@سيستم|@نظام', 'system'], ['@ابلكيشن|@تطبيق|@برنامج', 'app'], ['@صفحه', 'page'], ['@شاشه', 'screen'],
+    ['@دوره تدريبيه|@جوله تدريبيه|@راوند تدريبي', 'training round'], ['@كورس|@دوره', 'course'], ['@متدرب|@طالب', 'trainee'], ['@مدرب', 'trainer'], ['@امتحان|@اختبار', 'exam'], ['@شهاده', 'certificate'],
+    ['@تقرير', 'report'], ['@فاتوره', 'invoice'], ['@ملف', 'file'], ['@صوره', 'photo'], ['@باسورد|@كلمه المرور|@كلمه السر', 'password'], ['@بيانات|@داتا', 'data'], ['@اجمالي|@مجموع|@توتال', 'total'], ['@سعر', 'price'], ['@قائمه|@ليست', 'list'],
+    ['دايما|كل مره', 'always'], ['احيانا|ساعات', 'sometimes'], ['ضروري|عاجل|مستعجل', ', urgent'], ['موبايل|الموبايل', 'mobile'], ['ايفون|الايفون', 'iPhone'], ['اندرويد', 'Android'], ['كروم', 'Chrome'],
+    ['في|فى', 'in'], ['علي|على', 'on'], ['من', 'from'], ['مع', 'with'], ['و', 'and'], ['يا|ده|دي|دى|كده|خالص|جدا|بقي|اللي|الي|انا|هو|هي', '']
+  ];
+  const plain = s => s.replace(/[\u064B-\u065F\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+  const END = '(?=$|[\\s,.!؟?])';
+
+  function fromArabic(input) {
+    if (!/[\u0600-\u06FF]/.test(input)) return { text: input, unknown: [] };
+    let s = ' ' + plain(input).replace(/،/g, ',').replace(/(\u0640|[\u0600-\u06FF])(?=[A-Za-z])|([A-Za-z])(?=[\u0600-\u06FF])/g, '$& ') + ' ';
+    ARABIC.forEach(([forms, english]) => forms.split('|').forEach(form => {
+      const noun = form.startsWith('@'), word = plain(noun ? form.slice(1) : form);
+      const lead = noun ? '(ال|لل|بال)?' : '()';
+      const body = noun ? word.replace(/ /g, ' (?:ال)?') : word;
+      s = s.replace(new RegExp('(\\s)و?' + lead + body + END, 'g'), (m, space, article) => space + (article === 'بال' ? 'with the ' : article ? 'the ' : '') + english);
+    }));
+    const unknown = s.match(/[\u0600-\u06FF]+/g) || [];
+    s = s.replace(/[\u0600-\u06FF؟]+/g, ' ').replace(/\s+/g, ' ').trim()
+      .replace(/\bcreate (login|logout|search|upload|download|save|delete|submit|register|edit)\b/gi, '$1')
+      .replace(/\b(website|system|app|page|screen) (is )?(slow|wrong)\b/gi, '$1 is $3')
+      // Arabic puts the page name after the word "page": "page the trainee" is "the trainee page".
+      .replace(/\b(page|screen) the (training round|[a-z]+)\b/gi, 'the $2 $1')
+      .replace(/^(doesn't|isn't)\b/i, 'the system $1').replace(/ ,/g, ',');
+    return { text: s, unknown };
+  }
+
+  // One mistyped, missing, extra or swapped letter in a longer word.
+  const WORDS = 'training create submit delete upload download register search crash crashes freeze freezes error website button password payment report missing wrong nothing happens working system application duplicate profile incorrect update loading'.split(' ');
+  function near(a, b) {
+    if (a === b || Math.abs(a.length - b.length) > 1 || a[0] !== b[0]) return false;
+    let i = 0;
+    while (i < a.length && a[i] === b[i]) i++;
+    return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+  }
+  function spell(text, extra, fixed) {
+    const words = WORDS.concat(extra);
+    return text.replace(/\b[a-z]{5,}\b/gi, w => {
+      const low = w.toLowerCase();
+      // Endings such as -s, -d and -ed are grammar, not spelling mistakes.
+      if (words.includes(low) || words.some(x => (low.startsWith(x) && /^(?:s|es|d|ed|r|rs|ly|ing)$/.test(low.slice(x.length))) || (x.startsWith(low) && /^(?:s|es)$/.test(x.slice(low.length))) || low === x.slice(0, -1) + 'd')) return w;
+      const hit = words.find(x => x.length >= 5 && near(low, x));
+      if (!hit) return w;
+      fixed.push(w + ' → ' + hit);
+      return hit;
+    });
+  }
+
+  // "Module name: other word, other word" - one module per line.
+  function readModules(value) {
+    return String(value || '').split(/\n/).map(line => {
+      const [name, ...rest] = line.split(':');
+      const terms = [name, ...rest.join(':').split(',')].map(t => t.trim()).filter(t => t.length > 1);
+      return name.trim() ? { name: name.trim(), terms } : null;
+    }).filter(Boolean);
+  }
+  function findModule(text, modules) {
+    let best = null;
+    modules.forEach(m => m.terms.forEach(term => {
+      const arabic = /[\u0600-\u06FF]/.test(term);
+      const safe = (arabic ? plain(term) : term).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const re = arabic ? new RegExp(safe) : new RegExp('\\b' + safe + '(?:s|es)?\\b', 'i');
+      if (re.test(arabic ? plain(text.original) : text.english) && (!best || term.length > best.length)) best = { name: m.name, length: term.length };
+    }));
+    return best && best.name;
   }
 
   function split(s) {
@@ -118,8 +207,12 @@
     return found.join(', ');
   }
 
-  function parse(input) {
-    const { text, fixed } = normalize(input);
+  function parse(input, options) {
+    const modules = readModules(options && options.modules);
+    const translated = fromArabic(String(input || ''));
+    const normal = normalize(translated.text);
+    const fixed = normal.fixed;
+    const text = spell(normal.text, modules.flatMap(m => m.terms).filter(t => /^[a-z]{5,}$/i.test(t)).map(t => t.toLowerCase()), fixed);
     if (text.length < 4) return null;
     const hit = SYMPTOMS.find(x => x[1].test(text));
     const [kind, , type, baseSeverity, label] = hit || ['unknown', null, 'Functional', 'Moderate', 'problem'];
@@ -136,14 +229,20 @@
 
     const named = text.match(/\b(?:in|on|at|from|under) (?:the )?([\w-]+(?: [\w-]+)?) (module|page|screen|section|tab|menu|form)\b/i);
     const special = { login: 'Login', register: 'Registration', search: 'Search', pay: 'Payment' };
-    let module = '', moduleGuess = true;
-    if (named) { module = title(named[1].replace(/^(?:the|a|an) /i, '')); moduleGuess = false; }
+    let module = '', moduleGuess = true, readFrom = '';
+    const listed = findModule({ english: text, original: String(input) }, modules);
+    if (listed) { module = listed; moduleGuess = false; }
+    else if (named) { module = title(named[1].replace(/^(?:the|a|an) /i, '')); moduleGuess = false; }
     else if (special[verb]) module = special[verb];
     else {
       const place = text.match(/\b(cart|basket|dashboard|home|profile|settings|checkout|inbox|calendar)\b/i);
       const noun = found && !found.button ? found.bare.replace(/^(?:\d+|one|two|three|four|five|some|many|several|all) /i, '') : '';
       if (place) module = title(place[1].toLowerCase());
-      else if (noun) module = title(noun);
+      else if (noun) { module = title(noun); readFrom = noun; }
+      else {
+        const thing = text.match(/\bthe (report|invoice|file|exam|certificate|course|trainee|trainer|payment)\b/i);
+        if (thing) { readFrom = thing[1].toLowerCase(); module = title(readFrom); }
+      }
     }
 
     const platform = /\bapp\b|\bapplication\b/i.test(text) ? 'application' : /\bsystem\b/i.test(text) ? 'system' : /\b(?:website|site|page|browser)\b/i.test(text) ? 'website' : 'application';
@@ -161,7 +260,7 @@
     steps.push({ text: 'Observe the result.', assumed: true });
 
     const frequencyWord = /^(?:some ?times|always|randomly|often)\s+/i;
-    const symptomText = speak(parts.symptom.replace(frequencyWord, '')).replace(/^there is /i, '');
+    const symptomText = speak(parts.symptom.replace(frequencyWord, '').replace(/,?\s*\b(?:urgent|asap)\b/gi, '')).replace(/^there is /i, '');
     const joint = /\bafter\b/i.test(text) ? 'after' : 'when';
     let phrase = '';
     if (fromContext && where) {
@@ -195,6 +294,7 @@
     if (kind === 'wrong') questions.push({ field: 'evidence', ask: 'What value did you see, and what should it be?', hint: 'e.g. Total shows 90, should be 100' });
     if (kind === 'slow') questions.push({ field: 'evidence', ask: 'How long did it take, and how long is acceptable?', hint: 'e.g. 20 seconds, should be under 3' });
     if (kind === 'unknown' || !found) questions.push({ field: 'evidence', ask: 'What were you doing, and what did you see?', hint: 'One sentence each' });
+    if (translated.unknown.length) questions.unshift({ field: 'evidence', ask: 'These words were not understood: ' + translated.unknown.join('، ') + '. What did you mean?', hint: 'A few words in English' });
     questions.push({ field: 'testData', ask: 'Which data or user did you use?', hint: 'e.g. admin user, round name "Test 1"' });
 
     return {
@@ -203,11 +303,14 @@
       environment: env, preconditions: verb === 'login' || verb === 'register' ? 'A test account is available.' : 'The user is logged in with access to ' + (module || 'the feature') + '.',
       steps: steps.map((x, i) => (i + 1) + '. ' + x.text).join('\n'), actual, expected, testData: '', evidence: code ? (code[2] || 'Error code ' + code[1]) : '',
       guessed: ['title', 'type', 'preconditions', 'steps', 'expected', 'severity', 'priority'].concat(moduleGuess ? ['module'] : []).concat(env ? [] : ['environment']),
-      corrections: fixed, questions, recognized: !!(hit && found)
+      corrections: fixed, questions, recognized: !!(hit && found),
+      // What the module was read from, so a correction can be remembered.
+      term: readFrom, suggestedModule: module,
+      translated: translated.text !== String(input || '') ? text : ''
     };
   }
 
-  const api = { parse };
+  const api = { parse, readModules };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.QUESTDefectParser = api;
 })(typeof window !== 'undefined' ? window : globalThis);

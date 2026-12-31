@@ -15,6 +15,7 @@ p.lead{margin:0 0 14px;color:var(--muted)}
 textarea,input,select{width:100%;min-width:0;border:1px solid #cbd5e1;border-radius:8px;padding:9px 11px;font:inherit;color:inherit;background:#fff}
 textarea{resize:vertical}
 #text{font-size:1.05rem}
+summary{cursor:pointer;font-weight:700;font-size:.85rem;margin-top:6px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
 button{border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:var(--navy2);font:600 13px/1.2 inherit;font-family:inherit;padding:9px 14px;cursor:pointer}
 button.primary{background:var(--orange);border-color:var(--orange);color:#fff}
@@ -43,14 +44,19 @@ td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top;overflow-w
 
 <section class="card">
   <label for="text">What happened?</label>
-  <textarea id="text" rows="3" placeholder="e.g. when I create a training round the website crashes"></textarea>
+  <textarea id="text" rows="3" dir="auto" placeholder="e.g. when I create a training round the website crashes"></textarea>
   <div class="row">
     <button type="button" class="primary" id="btnMake">Create report</button>
     <button type="button" class="chip" data-example="when create a training round the website crash">Crash example</button>
     <button type="button" class="chip" data-example="the total price is wrong when I add two items to the cart">Wrong result example</button>
     <button type="button" class="chip" data-example="uploading a photo takes too long on iPhone">Slow example</button>
   </div>
-  <p class="note">Write in English. For several problems, leave an empty line between them. The text stays in your browser.</p>
+  <p class="note">Write in English, Arabic or both. The report is written in English. For several problems, leave an empty line between them. The text stays in your browser.</p>
+  <details id="modBox">
+    <summary>Your application's modules (makes the module field more accurate)</summary>
+    <p class="note">One module per line, then the words testers use for it. When you change a module and add the report, the word is remembered here.</p>
+    <textarea id="modules" rows="5" placeholder="Training Rounds: training round, round, دورة تدريبية&#10;Trainees: trainee, student, متدرب&#10;Payments: payment, invoice, فاتورة"></textarea>
+  </details>
 </section>
 
 <section class="card" id="ask" hidden>
@@ -114,7 +120,7 @@ function show(){
   $('report').hidden=!on;$('ask').hidden=!on||!current.questions.length;
   if(on){
     KEYS.forEach(k=>{const i=$('f_'+k);i.value=current[k]||'';i.closest('.field').classList.toggle('guess',current.guessed.includes(k))});
-    $('why').textContent='Why this severity and priority: '+current.reason+(current.corrections.length?' Spelling read as: '+current.corrections.join(', ')+'.':'');
+    $('why').textContent='Why this severity and priority: '+current.reason+(current.corrections.length?' Spelling read as: '+current.corrections.join(', ')+'.':'')+(current.translated?' Arabic read as: "'+current.translated+'".':'');
     $('questions').replaceChildren(...current.questions.map((q,n)=>{
       const input=el('input',{type:'text',id:'q_'+n,placeholder:q.hint,value:q.answer||''});
       input.addEventListener('input',()=>{q.answer=input.value;answer(q.field,input.value)});
@@ -133,21 +139,37 @@ function answer(field,value){
 
 function make(){
   const blocks=$('text').value.split(/\n\s*\n/).map(t=>t.trim()).filter(Boolean);
-  const reports=blocks.map(t=>QUESTDefectParser.parse(t)).filter(Boolean);
+  const reports=blocks.map(t=>QUESTDefectParser.parse(t,{modules:$('modules').value})).filter(Boolean);
   if(!reports.length){current=null;show();return alert('Write at least a short sentence about the problem.')}
   queue=reports.slice(1);current=reports[0];show();
   if(queue.length)say(reports.length+' problems found. Add this one to the list to see the next.');
   $('report').scrollIntoView({behavior:'smooth',block:'start'});
 }
-const pick=r=>{const o={guessed:r.guessed,questions:r.questions,reason:r.reason,corrections:r.corrections,original:r.original||{}};KEYS.forEach(k=>o[k]=r[k]);return o};
+// A module the tester corrected is remembered for the word it was read from.
+function learn(){
+  const module=(current.module||'').trim(),term=(current.term||'').trim();
+  if(!term||!module||module==='To be confirmed'||module===current.suggestedModule||/[:,\n]/.test(module+term))return '';
+  const lines=$('modules').value.split('\n').filter(l=>l.trim()).map(l=>{
+    const [name,...rest]=l.split(':');
+    const terms=rest.join(':').split(',').map(t=>t.trim()).filter(t=>t&&t.toLowerCase()!==term.toLowerCase());
+    return{name:name.trim(),terms};
+  });
+  let line=lines.find(l=>l.name.toLowerCase()===module.toLowerCase());
+  if(!line)lines.push(line={name:module,terms:[]});
+  line.terms.push(term);
+  $('modules').value=lines.map(l=>l.terms.length?l.name+': '+l.terms.join(', '):l.name).join('\n');
+  current.suggestedModule=module;
+  return ' Remembered "'+term+'" as '+module+'.';
+}
 
 function add(){
+  const learned=learn();
   const i=list.findIndex(r=>r.id===current.id);
   const copy=JSON.parse(JSON.stringify(current));
   if(i>=0)list[i]=copy;else{copy.id=current.id=1+list.reduce((m,r)=>Math.max(m,r.id),0);list.push(copy)}
   const saved=i>=0?'Defect updated.':'Added as DEF-'+copy.id+'.';
   if(queue.length){current=queue.shift();$('text').value=current.reported}
-  show();say(saved);
+  show();say(saved+learned);
 }
 function showList(){
   $('listCard').hidden=!list.length;$('count').textContent=list.length?'('+list.length+')':'';
@@ -199,13 +221,13 @@ let pdProject=null,pdRevision=null,pdReady=false,pdDirty=false,pdTimer=null,pdGe
 const pdRepo=()=>window.QUESTTestAnalysisProjectRepository;
 const pdStatus=message=>window.dispatchEvent(new CustomEvent('quest:project-save-status',{detail:{message}}));
 function pdDetach(){pdDesignId=null}
-const pdSnapshot=()=>JSON.parse(JSON.stringify({format:'TestPRO-DEFECT',version:1,text:$('text').value,current,list}));
+const pdSnapshot=()=>JSON.parse(JSON.stringify({format:'TestPRO-DEFECT',version:1,text:$('text').value,modules:$('modules').value,current,list}));
 // Saved data can come from an imported project file, so it is checked.
 const okReport=r=>!!r&&typeof r==='object'&&KEYS.every(k=>r[k]===undefined||typeof r[k]==='string')&&Array.isArray(r.guessed)&&Array.isArray(r.questions)&&Array.isArray(r.corrections)&&(r.id===undefined||Number.isInteger(r.id));
 const pdValid=d=>!!d&&d.format==='TestPRO-DEFECT'&&Array.isArray(d.list)&&d.list.every(okReport)&&(d.current===null||okReport(d.current));
 function pdRestore(data){
   const copy=JSON.parse(JSON.stringify(data));
-  $('text').value=String(copy.text||'');current=copy.current;list=copy.list;queue=[];show();
+  $('text').value=String(copy.text||'');$('modules').value=String(copy.modules||'');current=copy.current;list=copy.list;queue=[];show();
   pdLast=JSON.stringify(pdSnapshot());
 }
 async function pdRefreshRevision(){const p=await pdRepo().getProject(pdProject);if(p)pdRevision=p.revision;return pdRevision}
