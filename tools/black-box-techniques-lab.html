@@ -1479,6 +1479,68 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
           .replace(/≥/g, '>=');
       }
 
+      // Rewrites negated limits as positive ones, so that "must not be less than 18" is read as
+      // "must be at least 18" and not as "less than 18".
+      function normalizeNegatedLimits(text) {
+        const number = '-?\\d[\\d,]*(?:\\.\\d+)?';
+        const low = '(?:less|fewer|lower|smaller|younger|lighter|slower|shorter)\\s+than|under|below';
+        const high = '(?:more|greater|higher|larger|bigger|older|heavier|faster|longer)\\s+than|over|above|exceed(?:s|ing)?';
+        const side = `(${low}|${high})(\\s+or\\s+equal\\s+to)?\\s*(${number})`;
+        const isLow = phrase => new RegExp(`^(?:${low})$`, 'i').test(phrase);
+        const positive = (phrase, orEqual, value) => (isLow(phrase) ? (orEqual ? 'more than ' : 'at least ') : (orEqual ? 'less than ' : 'at most ')) + value;
+        const negation = "(?:(must|should|shall|can|may|will|could|does|do)\\s*(?:not|never|n['’]t)|(can)['’]t|not|never)";
+        const pattern = new RegExp(`\\b${negation}\\s+(?:be\\s+|go\\s+)?${side}(?:(\\s*[A-Za-z%$€£°]+)?\\s*,?\\s*\\b(?:or|nor)\\s+(?:be\\s+)?${side})?(?![\\d,.]*\\d)`, 'gi');
+        return text.replace(pattern, (all, modal, cant, phrase1, equal1, value1, unit, phrase2, equal2, value2) => {
+          const verb = modal || cant ? (/^do/i.test(modal || '') ? 'is ' : 'must be ') : '';
+          return verb + positive(phrase1, equal1, value1) + (unit || '') + (phrase2 ? ' and ' + positive(phrase2, equal2, value2) : '');
+        });
+      }
+
+      // The limits in a condition, for example "at least 8 and at most 16" has one lower and one upper.
+      function statedLimits(text) {
+        const number = '(-?\\d[\\d,]*(?:\\.\\d+)?)', found = [];
+        const collect = (source, side, inclusive) => {
+          for (const m of text.matchAll(new RegExp(source, 'gi'))) found.push({ side, inclusive, value: parseFloat(m[1].replace(/,/g, '')), index: m.index, end: m.index + m[0].length });
+        };
+        const plain = '(?<!\\b(?:not|no)\\s)';
+        collect(`(?:>=|\\bat\\s+least|\\b(?:no|not)\\s+less\\s+than|\\b(?:greater|more)\\s+than\\s+or\\s+equal\\s+to)\\s*${number}`, 'lower', true);
+        collect(`(?:<=|\\bat\\s+most|\\bup\\s+to|\\b(?:no|not)\\s+more\\s+than|\\bless\\s+than\\s+or\\s+equal\\s+to)\\s*${number}`, 'upper', true);
+        collect(`(?:>(?!=)|${plain}\\b(?:(?:greater|more|higher|older|faster)\\s+than|over|above|exceed(?:s|ing)?))\\s*${number}`, 'lower', false);
+        collect(`(?:<(?![=])|${plain}\\b(?:(?:less|fewer|lower|younger|slower)\\s+than|under|below))\\s*${number}`, 'upper', false);
+        collect(`(?<![\\d.,-])${number}\\s*[A-Za-z%$€£/]*\\s*\\b(?:or|and)\\s+(?:more|above|greater|over)\\b(?!\\s+than)`, 'lower', true);
+        collect(`(?<![\\d.,-])${number}\\s*[A-Za-z%$€£/]*\\s*\\b(?:or|and)\\s+(?:less|fewer|below|under)\\b(?!\\s+than)`, 'upper', true);
+        return found.sort((a, b) => a.index - b.index);
+      }
+
+      function countStatedLimits(text) {
+        return /\b(?:from|between)\s*-?\d|\d\s*[<>]=?\s*[A-Za-z_]+\s*[<>]/i.test(text) ? 0 : statedLimits(text).length;
+      }
+
+      // A part such as "100 to 500 EGP 5% discount": its limits, and the text after them as the outcome.
+      const BAND_LIMIT = /(?:(?:from|between)\s+)?-?\d[\d,]*(?:\.\d+)?\s*[A-Za-z%$€£°]*\s*(?:to|through|and|-)\s*-?\d[\d,]*(?:\.\d+)?|(?:<=|>=|<|>|at\s+least|at\s+most|up\s+to|no\s+(?:more|less)\s+than|(?:less|fewer|lower|more|greater|higher)\s+than(?:\s+or\s+equal\s+to)?|under|below|over|above)\s*-?\d[\d,]*(?:\.\d+)?|-?\d[\d,]*(?:\.\d+)?\s*[A-Za-z%$€£°]*\s*(?:or|and)\s+(?:more|less|above|below|over|under)/i;
+
+      // Splits "less than 100 no discount, 100 to 500 5% discount, above 500 10% discount" into one
+      // segment per band. Limits of one range ("at least 8, at most 16") overlap, so they stay together.
+      function splitBandSegment(segment, step, nonNegativeDomain) {
+        const parts = segment.split(/\s*,(?!\d{3}(?!\d))\s*(?:(?:and|or)\s+)?/i).filter(Boolean);
+        if (parts.length < 2) return [segment];
+        const bands = [];
+        for (const part of parts) {
+          const hit = part.match(BAND_LIMIT);
+          if (!hit) return [segment];
+          const limit = /^-?\d.*(?:to|through|and|-)\s*-?\d[\d,.]*$/i.test(hit[0]) ? 'from ' + hit[0].replace(/\s*(?:through|and|-)\s*(?=-?\d[\d,.]*$)/i, ' to ') : hit[0];
+          const range = parseConditionRange(limit, step, nonNegativeDomain);
+          if (!range) return [segment];
+          const outcome = part.slice(hit.index + hit[0].length)
+            .replace(/^\s*(?:USD|EUR|GBP|EGP|SAR|AED|kg|km\/h|mph|cm|mm|yrs|years?|months?|days?|points?|marks?|questions|characters|°?C|%)(?![A-Za-z])/i, '')
+            .replace(/^[\s:=>-]+/, '').replace(/^(?:(?:is|are|gets?|receives?|then)\s+)+/i, '').replace(/[.\s]+$/, '');
+          bands.push({ ...range, text: outcome ? `${limit} -> ${outcome}` : limit });
+        }
+        const sorted = [...bands].sort((a, b) => (a.min ?? -Infinity) - (b.min ?? -Infinity));
+        const overlap = sorted.some((b, i) => i && (sorted[i - 1].max ?? Infinity) >= (b.min ?? -Infinity));
+        return overlap ? [segment] : bands.map(b => b.text);
+      }
+
       function escapeHtml(str) {
         return String(str === null || str === undefined ? '' : str)
           .replace(/&/g, '&amp;')
@@ -1564,7 +1626,10 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
       /* SMART MULTI-DIMENSIONAL & RELATIONAL SPECIFICATION PARSER             */
       /* ===================================================================== */
       function parseCaseStudyTextCore(rawText, currentStep) {
-        const cleanText = normalizeUnicodeMath(rawText);
+        const cleanText = normalizeNegatedLimits(normalizeUnicodeMath(rawText));
+        if (/\b(?:not|cannot|never|can['’]t|mustn['’]t|shouldn['’]t)\s+(?:be\s+)?(?:between|from|within|in\s+the\s+range)\b[^.\n]*\d/i.test(cleanText)) {
+          return { rules: [], dimensions: [], metaUpdates: {}, andRule: null, parseError: '"not between" describes the excluded values; write the accepted ranges instead' };
+        }
         const lower = cleanText.toLowerCase();
         const detectedStep = inferPrecisionStep(cleanText, currentStep);
         const metaUpdates = { step: detectedStep };
@@ -1729,7 +1794,9 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
         // Example: Monthly_Salary > 10,000 EGP AND Credit_Score >= 650.
         const expressionText = cleanText.replace(/(\bbetween\s+-?\d[\d,]*(?:\.\d+)?(?:\s*[A-Za-z%$€£]+)?\s+)and(?=\s+-?\d)/gi, '$1to').replace(/(?:assume\s+)?[A-Za-z][A-Za-z0-9_ ]*?\s+precision\s+(?:is|=)\s*\d+(?:\.\d+)?\s*[A-Za-z%$€£]*/gi, ' ');
         const andParts = expressionText.split(/\s+AND\s+(?!up\s+to\b|at\s+most\b|not\s+more\s+than\b|or\s+less\b)/i).map(x => x.trim().replace(/^\(+|\)+$/g, '').trim()).filter(Boolean);
-        if (andParts.length >= 2) {
+        // "Salary > 3000 and <= 10000" is one range of one variable: the second part has no name.
+        const oneVariable = andParts.length === 2 && /^(?:[<>]|at\s+least|(?:greater|more|higher|less|fewer|lower)\s+than|above|over|below|under)\s*=?\s*-?\d/i.test(andParts[1].replace(/\s+or\s+equal\s+to/i, ''));
+        if (andParts.length >= 2 && !oneVariable) {
           const precisionLines = [...cleanText.matchAll(/(?:assume\s+)?([A-Za-z][A-Za-z0-9_ ]*?)\s+precision\s+(?:is|=)\s*(\d+(?:\.\d+)?)\s*([A-Za-z%$€£]+)?/gi)];
           const dimensions = [];
           const conditions = [];
@@ -1935,6 +2002,7 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
         else if (/\bquestion\b|\bmark\b|\bscore\b/i.test(lower)) metaUpdates.varName = 'Score';
         else if (/\border\s+total\b/i.test(lower)) metaUpdates.varName = 'Order Total';
         else if (/\bticket\b|\bprice\b|\bamount\b/i.test(lower)) metaUpdates.varName = 'Amount';
+        else if (structuredDimensions.length === 1 && structuredDimensions[0].varName) metaUpdates.varName = structuredDimensions[0].varName;
 
         const unitMatch = cleanText.match(/\b(USD|EUR|GBP|EGP|kg|km\/h|mph|cm|mm|yrs|years|questions|marks|%)\b/i);
         if (unitMatch) metaUpdates.unit = unitMatch[1];
@@ -1979,12 +2047,13 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
         // Split into candidate lines/sentences
         const segments = cleanText
           .split(/\n+|;\s*|(?<=[.!?])\s+(?=[A-Z0-9"'])/)
-          .map(s => s.replace(/^[\s\-*•\d.)]+/, '').trim())
+          .map(s => s.replace(/^\s*(?:[*•]\s*|-(?!\d)\s*|\d+[.)]\s*(?!\d))+/, '').trim())
           .filter(Boolean);
 
         const nonNegativeDomain = /\b(speed|weight|salary|income|age|question|mark|score|ticket|price|km\/h|kg|usd|egp)\b/i.test(lower);
 
-        for (const seg of segments) {
+        const notes = [];
+        for (const seg of segments.flatMap(x => splitBandSegment(x, detectedStep, nonNegativeDomain))) {
           let condPart = seg;
           let outPart = '';
 
@@ -2039,6 +2108,9 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
           const parsedRange = parseConditionRange(condPart, detectedStep, nonNegativeDomain);
           if (parsedRange) {
             const rejected = isRejectedRange(seg, outPart);
+            const stated = countStatedLimits(condPart);
+            const read = (parsedRange.max === null ? 0 : 1) + (parsedRange.min === null || (parsedRange.min === 0 && stated === 1) ? 0 : 1);
+            if (stated > read) notes.push(`Only part of "${seg}" was read. Check the ranges, or write one range per line.`);
             rules.push({
               min: parsedRange.min,
               max: parsedRange.max,
@@ -2053,6 +2125,7 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
 
         return {
           rules,
+          notes,
           dimensions: rules.length > 0 ? [{ varName: finalVar, unit: finalUnit, step: detectedStep, rules }] : [],
           metaUpdates
         };
@@ -2070,7 +2143,7 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
       // Reads "Name (range, range, ...)" for one or more variables, for example
       // "Power (from 1 to 4 accepted, from 5 to 10 rejected)". Anything else is left to the other parsers.
       function parseListedRanges(rawText, currentStep) {
-        const text = normalizeUnicodeMath(rawText).trim();
+        const text = normalizeNegatedLimits(normalizeUnicodeMath(rawText)).trim();
         const group = /([A-Za-z][A-Za-z0-9_ ]{0,40}?)\s*:?\s*\(([^()]*)\)/g;
         const groups = [...text.matchAll(group)];
         if (!groups.length || /[^\s,;.&]/.test(text.replace(group, ' ').replace(/\band\b/gi, ' '))) return null;
@@ -2184,6 +2257,26 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
           };
         }
 
+        // 5b. One lower and one upper limit in the same condition: "at least 8 and at most 16".
+        const limits = statedLimits(s);
+        if (limits.length === 2 && limits[0].side !== limits[1].side && !/\bor\b/i.test(s.slice(limits[0].end, limits[1].index))) {
+          const lowerLimit = limits.find(l => l.side === 'lower'), upperLimit = limits.find(l => l.side === 'upper');
+          const min = lowerLimit.inclusive ? lowerLimit.value : addStep(lowerLimit.value, 1, step);
+          const max = upperLimit.inclusive ? upperLimit.value : addStep(upperLimit.value, -1, step);
+          if (min <= max) return { min, max };
+        }
+        if (limits.length === 1 && /or\s+equal\s+to/i.test(s)) {
+          const only = limits[0];
+          return only.side === 'lower' ? { min: only.value, max: null } : { min: nonNegativeDomain && only.value >= 0 ? 0 : null, max: only.value };
+        }
+
+        // 5c. A plain range after a name: "Age 18 to 60", "Age 18-60".
+        const plain = !limits.length && s.match(/(?:^|\s)(-?\d[\d,]*(?:\.\d+)?)\s*[A-Za-z%$€£°]*?(?:\s+(?:to|through)\s+|\s*-\s*)(-?\d[\d,]*(?:\.\d+)?)(?![\d-])/i);
+        if (plain) {
+          const min = parseFloat(plain[1].replace(/,/g, '')), max = parseFloat(plain[2].replace(/,/g, ''));
+          if (min <= max) return { min, max };
+        }
+
         // 6. Upper-bounded only: "<= 50", "50 or less", "at most 50", "not more than 50", "less than 50"
         const upperIncl = s.match(/(?:<=|≤|at most|not more than|no more than|up to)\s*(-?\d[\d,]*(?:\.\d+)?)|(-?\d[\d,]*(?:\.\d+)?)\s*(?:[a-zA-Z/%$€£]*)\s*(?:or less|or fewer|or below)/i);
         if (upperIncl) {
@@ -2233,7 +2326,7 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
 
         // Lower Invalid Partition
         const firstMin = sorted[0].min;
-        if (firstMin !== null && firstMin !== -Infinity && firstMin >= 0 && sorted[0].valid !== false) {
+        if (firstMin !== null && firstMin !== -Infinity && sorted[0].valid !== false) {
           const invMax = addStep(firstMin, -1, step);
           rawParts.push({
             type: 'Invalid',
@@ -3123,6 +3216,9 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
         renderRulesEditor();
         const dimensionValidation = validateParsedDimensions(state.dimensions);
         recomputeAndRenderAll();
+        if ((parsed.notes || []).length) {
+          renderValidationPanel({ errors: state.validation?.errors || [], warnings: [...parsed.notes, ...(state.validation?.warnings || [])] });
+        }
 
         if (dimensionValidation.errors.length) {
           showToast(`Found ${dimensionValidation.errors.length} range error(s). Generated points are blocked until corrected.`);

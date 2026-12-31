@@ -589,6 +589,8 @@
 
         const prevA = fA.value;
         const prevB = fB.value;
+        const prevChoiceA = cA.value;
+        const prevChoiceB = cB.value;
 
         fA.innerHTML = state.factors.map((f) => `<option value="${f.id}">${esc(f.name)}</option>`).join('');
         fB.innerHTML = state.factors.map((f) => `<option value="${f.id}">${esc(f.name)}</option>`).join('');
@@ -602,6 +604,9 @@
 
         cA.innerHTML = facObjA.choices.map((c) => `<option value="${c.id}">${esc(c.label)}</option>`).join('');
         cB.innerHTML = facObjB.choices.map((c) => `<option value="${c.id}">${esc(c.label)}</option>`).join('');
+        // Choosing one factor must not reset the choice already made for the other.
+        if (facObjA.choices.some((c) => c.id === prevChoiceA)) cA.value = prevChoiceA;
+        if (facObjB.choices.some((c) => c.id === prevChoiceB)) cB.value = prevChoiceB;
       }
 
       function renderRulesAndBaseVector() {
