@@ -45,3 +45,30 @@ jobs:
         uses: actions/deploy-pages@v4
         with:
           artifact_name: github-pages-${{ github.run_attempt }}
+
+  # Uploads the same tested files to Bluehost. Skipped until the three secrets exist.
+  bluehost:
+    needs: test
+    runs-on: ubuntu-latest
+    env:
+      FTP_SERVER: ${{ secrets.BLUEHOST_FTP_SERVER }}
+      FTP_USER: ${{ secrets.BLUEHOST_FTP_USER }}
+      LFTP_PASSWORD: ${{ secrets.BLUEHOST_FTP_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload to Bluehost over encrypted FTP
+        run: |
+          if [ -z "$FTP_SERVER" ] || [ -z "$FTP_USER" ] || [ -z "$LFTP_PASSWORD" ]; then
+            echo "Bluehost secrets are not set, so nothing was uploaded."
+            exit 0
+          fi
+          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+          # The password is read from the environment, so it never appears in a command line.
+          connect="set cmd:fail-exit yes; set ftp:ssl-force true; set ftp:ssl-protect-data true; set ssl:verify-certificate true; set net:max-retries 2; open --env-password --user \"$FTP_USER\" \"ftp://$FTP_SERVER\""
+          # Safety stop: never upload over a WordPress site such as the main website.
+          if lftp -c "$connect; cls -1" | grep -qE '^(wp-admin|wp-includes|wp-config\.php)/?$'; then
+            echo "This FTP folder contains a WordPress site. Point the FTP account at the QUEST folder only."
+            exit 1
+          fi
+          # Nothing on the server is deleted.
+          lftp -c "$connect; mirror --reverse --parallel=4 --exclude-glob .git* --exclude-glob .git*/ --exclude tests/ --exclude package.json --exclude-glob *.md . ."
