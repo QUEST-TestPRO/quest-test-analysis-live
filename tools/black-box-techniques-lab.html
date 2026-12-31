@@ -1042,12 +1042,12 @@ body.md-mode main > .tab-panel, body.md-mode #andRuleResults{display:none !impor
 <div class="card">
 <div class="card-header"><div>
 <h2 class="card-title">Domains (all inputs of one test)</h2>
-<p class="card-subtitle">One row per variable. Leave Min or Max empty for an open end. Repeat a name for a second valid range. Paste rows from Excel (Variable, Min, Max, Unit, Step, then the three "Only when" columns). For a limit that depends on another variable, add one row per band, for example Weight 60 to 80 only when Age is from 18 to 40.</p>
+<p class="card-subtitle">One row per variable. Leave Min or Max empty for an open end. Repeat a name for a second range, and set Result to Rejected for a range that the requirement rejects. Paste rows from Excel (Variable, Min, Max, Unit, Step, then the three "Only when" columns and Result). For a limit that depends on another variable, add one row per band, for example Weight 60 to 80 only when Age is from 18 to 40.</p>
 </div><button class="btn btn-outline" id="btnMdAdd" type="button">+ Add Variable</button></div>
 <textarea id="mdText" rows="2" aria-label="Requirement sentence" placeholder="Optional: Age must be between 18 and 60 and Weight between 60 and 80"></textarea>
 <div class="action-row"><span></span><button class="btn btn-outline" id="btnMdFill" type="button">Fill Table from Sentence</button></div>
 <div class="table-wrap"><table>
-<thead><tr><th>Variable</th><th>Min (inclusive)</th><th>Max (inclusive)</th><th>Unit</th><th>Step</th><th>Only when (variable)</th><th>is from</th><th>to</th><th>Action</th></tr></thead>
+<thead><tr><th>Variable</th><th>Min (inclusive)</th><th>Max (inclusive)</th><th>Unit</th><th>Step</th><th>Only when (variable)</th><th>is from</th><th>to</th><th>Result</th><th>Action</th></tr></thead>
 <tbody id="mdBody"></tbody></table></div>
 <div class="action-row"><label style="font-size:.82rem">The input is accepted when <select id="mdRule"><option value="and">all variables are valid (AND)</option><option value="or">at least one variable is valid (OR)</option></select></label><button class="btn btn-orange" id="btnMdRun" type="button">Generate Test Cases</button></div>
 <div id="mdError" role="alert" style="display:none;margin-top:8px;color:#991b1b;font-size:.82rem"></div>
@@ -1064,6 +1064,7 @@ body.md-mode main > .tab-panel, body.md-mode #andRuleResults{display:none !impor
 </span>
 <span><button class="btn btn-outline" id="btnMdCopy" type="button">Copy</button> <button class="btn btn-outline" id="btnMdCsv" type="button">Export CSV</button></span>
 </div>
+<div id="mdReview" role="status" style="display:none;margin:8px 0;padding:8px 10px;border:1px solid #fde68a;border-radius:6px;background:#fffbeb;color:#92400e;font-size:.82rem"></div>
 <div class="table-wrap"><table><thead id="mdTestHead"></thead><tbody id="mdTests"></tbody></table></div>
 <h3 style="margin-top:14px">Domains</h3>
 <div class="table-wrap"><table><thead><tr><th>Variable</th><th>Invalid values</th><th>Valid values</th></tr></thead><tbody id="mdSummary"></tbody></table></div>
@@ -2037,10 +2038,12 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
 
           const parsedRange = parseConditionRange(condPart, detectedStep, nonNegativeDomain);
           if (parsedRange) {
+            const rejected = isRejectedRange(seg, outPart);
             rules.push({
               min: parsedRange.min,
               max: parsedRange.max,
-              output: outPart || `Valid partition (${parsedRange.min === null ? '-∞' : parsedRange.min} to ${parsedRange.max === null ? '+∞' : parsedRange.max})`
+              ...(rejected ? { valid: false } : {}),
+              output: outPart || (rejected ? 'System rejects input' : '') || `Valid partition (${parsedRange.min === null ? '-∞' : parsedRange.min} to ${parsedRange.max === null ? '+∞' : parsedRange.max})`
             });
           }
         }
@@ -2055,8 +2058,50 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
         };
       }
 
+      // True when the sentence says that the range itself is rejected ("from 5 to 10 is rejected", "5 to 10: Reject").
+      // "Between 18 and 60, otherwise rejected" describes the values outside the range, so it stays valid.
+      function isRejectedRange(text, outcome) {
+        const word = '(?:reject(?:s|ed)?|refused?|denied|invalid|ineligible|not\\s+(?:accepted|allowed|eligible|valid|permitted))';
+        if (/\b(?:otherwise|else|outside|unless|others?)\b/i.test(text)) return false;
+        if (outcome) return new RegExp('\\b' + word + '\\b', 'i').test(outcome) && !/\bnot\s+(?:be\s+)?(?:rejected|refused|denied|invalid)\b/i.test(outcome);
+        return new RegExp('\\d\\s*[a-z%$€£°/]{0,10}\\s*[,-]?\\s*(?:(?:is|are|be|will\\s+be|must\\s+be|should\\s+be)\\s+)?' + word + '\\s*[.!]?$', 'i').test(text.trim());
+      }
+
+      // Reads "Name (range, range, ...)" for one or more variables, for example
+      // "Power (from 1 to 4 accepted, from 5 to 10 rejected)". Anything else is left to the other parsers.
+      function parseListedRanges(rawText, currentStep) {
+        const text = normalizeUnicodeMath(rawText).trim();
+        const group = /([A-Za-z][A-Za-z0-9_ ]{0,40}?)\s*:?\s*\(([^()]*)\)/g;
+        const groups = [...text.matchAll(group)];
+        if (!groups.length || /[^\s,;.&]/.test(text.replace(group, ' ').replace(/\band\b/gi, ' '))) return null;
+        const step = inferPrecisionStep(text, currentStep), dimensions = [], notes = [];
+        for (const g of groups) {
+          const varName = g[1].trim().replace(/^and\s+/i, '').replace(/_/g, ' ');
+          const rules = [];
+          for (const clause of g[2].split(/\s*[;\n]\s*|\s*,(?!\d{3}(?!\d))\s*/).map(c => c.trim()).filter(Boolean)) {
+            const range = parseConditionRange(clause, step, false);
+            if (!range) return null;
+            const rejected = isRejectedRange(clause);
+            rules.push({ ...range, ...(rejected ? { valid: false } : {}), output: `${rejected ? 'System rejects input' : 'System accepts input'}: ${clause}` });
+            if (/less than|below|under|greater than|more than|over|above|[<>](?!=)/i.test(clause)) {
+              notes.push(`${varName}: "${clause}" was read as ${mdRange(range, '')}, because the step is ${step}. If decimals are allowed, change the step and the limits.`);
+            }
+          }
+          if (!rules.length) return null;
+          if (!/accept|reject|valid|allow|eligible|refuse|denied|permit/i.test(g[2])) notes.push(`${varName}: the text does not say whether these ranges are accepted or rejected, so they were read as Accepted.`);
+          const same = dimensions.find(d => d.varName.toLowerCase() === varName.toLowerCase());
+          if (same) same.rules.push(...rules);
+          else dimensions.push({ varName, unit: '', step, rules });
+        }
+        return {
+          rules: dimensions[0].rules, dimensions, notes,
+          metaUpdates: { step, varName: dimensions[0].varName, unit: '' },
+          andRule: dimensions.length > 1 ? { conditions: [], expression: text } : null
+        };
+      }
+
       function parseCaseStudyText(rawText, currentStep) {
-        const parsed = parseCaseStudyTextCore(rawText, currentStep);
+        const parsed = parseListedRanges(rawText, currentStep) || parseCaseStudyTextCore(rawText, currentStep);
         if (window.QUEST_INTELLIGENCE && typeof window.QUEST_INTELLIGENCE.inspectBusinessRule === 'function') {
           parsed.intelligence = window.QUEST_INTELLIGENCE.inspectBusinessRule(rawText);
           renderSpecificationIntelligence(parsed.intelligence);
@@ -2079,7 +2124,7 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
       function parseConditionRange(cond, step, nonNegativeDomain) {
         const s = cond.trim();
         // 1. Compound "faster than / greater than / over X ... but not more than / or less / up to Y"
-        const compoundMatch = s.match(/(?:faster than|greater than|more than|over|above|>)\s*(-?\d[\d,]*(?:\.\d+)?)\s*(?:[a-zA-Z/%$€£]*)\s*(?:,?\s*(?:but|and)\s*)(?:not more than|or less|at most|up to|<=|≤)\s*(-?\d[\d,]*(?:\.\d+)?)/i);
+        const compoundMatch = s.match(/(?:faster than|greater than|more than|over|above|>)\s*(-?\d[\d,]*(?:\.\d+)?)\s*(?:[a-zA-Z/%$€£]*)\s*(?:,?\s*(?:but|and)\s*)(?:not more than|or less|at most|up to|max(?:imum)?(?:\s+(?:of|is))?|<=|≤)\s*(-?\d[\d,]*(?:\.\d+)?)/i);
         if (compoundMatch) {
           const low = parseFloat(compoundMatch[1].replace(/,/g, ''));
           const high = parseFloat(compoundMatch[2].replace(/,/g, ''));
@@ -2207,11 +2252,13 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
           } else if (curr.min !== null) {
             rec = addStep(curr.min, 10, step);
           } else if (curr.max !== null) {
-            rec = addStep(curr.max, -10, step);
+            // Do not pick a negative value silently: the range may simply have no stated minimum.
+            rec = curr.max >= 0 ? Math.max(0, addStep(curr.max, -10, step)) : addStep(curr.max, -10, step);
           }
 
           rawParts.push({
             type: curr.valid === false ? 'Invalid' : 'Valid',
+            stated: true,
             min: curr.min,
             max: curr.max,
             recValue: rec,
@@ -2272,7 +2319,8 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
       }
 
       function buildBvaCases(partitions, mode, dedupe, step) {
-        const validParts = partitions.filter(p => p.type === 'Valid');
+        // A range that the requirement rejects has boundaries to test too.
+        const validParts = partitions.filter(p => p.type === 'Valid' || p.stated);
         const rawPoints = [];
 
         validParts.forEach(vp => {
@@ -2327,7 +2375,7 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
         const rawPoints = [];
         partitions.forEach(p => {
           const isValid = p.type === 'Valid';
-          if (isValid) {
+          if (isValid || p.stated) {
             if (p.min !== null) {
               rawPoints.push({ val: addStep(p.min, -1, step), pointType: 'OFF', role: `Lower OFF (${p.id} min - Δ)`, isEdge: false });
               rawPoints.push({ val: p.min, pointType: 'ON', role: `Lower ON (${p.id} min)`, isEdge: true });
@@ -2335,7 +2383,7 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
                 rawPoints.push({ val: addStep(p.min, 1, step), pointType: 'IN', role: `Inner Guard (${p.id} min + Δ)`, isEdge: false });
               }
             }
-            rawPoints.push({ val: p.recValue, pointType: 'IN', role: `Interior IN (${p.id} center)`, isEdge: false });
+            rawPoints.push({ val: p.recValue, pointType: isValid ? 'IN' : 'OUT', role: isValid ? `Interior IN (${p.id} center)` : `Exterior OUT (${p.id} rejected)`, isEdge: false });
             if (p.max !== null) {
               if (mode === 'Nx1') {
                 rawPoints.push({ val: addStep(p.max, -1, step), pointType: 'IN', role: `Inner Guard (${p.id} max - Δ)`, isEdge: false });
@@ -2750,6 +2798,7 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
         state.step = Number(document.getElementById('inputStep').value) || 1;
 
         state.validation = validateRules(state.rules, state.step, state.varName);
+        if (!state.validation.errors.length) state.validation.warnings.push(...rangeNotes(state.rules, state.step, state.varName));
         renderValidationPanel(state.validation);
         state.partitions = state.validation.errors.length ? [] : buildPartitionsFromRules(state.rules, state.step, state.varName, state.unit);
         state.bvaCases = state.validation.errors.length ? [] : buildBvaCases(state.partitions, state.bvaMode, state.bvaDedupe, state.step);
@@ -2929,6 +2978,24 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
         return { errors: [...new Set(errors)], warnings: [...new Set(warnings)] };
       }
 
+      // What the requirement leaves open. The tool still generates cases, but says what it assumed.
+      function rangeNotes(rules, step, varName) {
+        const label = varName || 'Input', notes = [];
+        const sorted = (rules || []).filter(r => r.min !== null || r.max !== null)
+          .sort((a, b) => (a.min ?? -Infinity) - (b.min ?? -Infinity));
+        if (!sorted.length) return notes;
+        const assumed = range => `${label}: no rule is given for ${mdRange(range, '')}. Expected result Reject is an assumption; confirm it with the requirement owner.`;
+        const first = sorted[0], last = sorted[sorted.length - 1];
+        if (first.min === null && first.valid !== false && first.max >= 0) notes.push(`${label}: Min is empty, so negative values count as valid. Enter Min = 0 if negative values are not allowed.`);
+        if (first.min !== null && first.valid === false) notes.push(assumed({ min: null, max: addStep(first.min, -1, step) }));
+        sorted.slice(1).forEach((r, i) => {
+          const from = sorted[i].max === null ? null : addStep(sorted[i].max, 1, step);
+          if (from !== null && r.min !== null && r.min > from) notes.push(assumed({ min: from, max: addStep(r.min, -1, step) }));
+        });
+        if (last.max !== null && last.valid === false) notes.push(assumed({ min: addStep(last.max, 1, step), max: null }));
+        return notes;
+      }
+
       function validateParsedDimensions(dimensions) {
         const errors = [];
         const warnings = [];
@@ -3028,7 +3095,7 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
         const parsed = parseCaseStudyText(rawText, currentStep);
         if (!parsed.parseError && parsed.andRule && parsed.dimensions && parsed.dimensions.length > 1) {
           document.getElementById('mdText').value = rawText;
-          mdLoad(parsed.dimensions);
+          mdLoad(parsed.dimensions, parsed.notes);
           showToast('Several variables found: switched to Multiple Domains');
           return;
         }
@@ -3064,7 +3131,7 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
         } else if (state.dimensions.length > 1) {
           showToast(`Extracted ${state.dimensions.length} dimensions (${state.dimensions.map(d => d.varName).join(', ')})`);
         } else {
-          showToast(`Extracted ${state.rules.length} valid range(s) & ${state.partitions.length} partitions`);
+          showToast(`Extracted ${state.rules.length} range(s) & ${state.partitions.length} partitions`);
         }
       }
 
@@ -3075,11 +3142,13 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
         tabBva: { name: 'Boundary Value Analysis', pill: 'pillBvaCount' },
         tabDomain: { name: 'Domain Testing', pill: 'pillDomainCount' }
       };
+      let mdParseNotes = [];
       let mdSets = null, mdTab = 'tabEp', mdPills = null;
       function mdRow(v = []) {
         const tr = document.createElement('tr');
         const names = ['Variable', 'Min', 'Max', 'Unit', 'Step', 'Only when variable', 'When from', 'When to'];
-        tr.innerHTML = names.map((n, i) => `<td><input type="text" aria-label="${n}" value="${escapeHtml(v[i] ?? (i === 4 ? '1' : ''))}"/></td>`).join('') +
+        tr.innerHTML = names.map((n, i) => `<td><input type="text"${i ? '' : ' style="min-width:110px"'} aria-label="${n}" value="${escapeHtml(v[i] ?? (i === 4 ? '1' : ''))}"/></td>`).join('') +
+          `<td><select aria-label="Result" style="min-width:112px"><option>Accepted</option><option${/^(?:reject|invalid)/i.test(v[8] ?? '') ? ' selected' : ''}>Rejected</option></select></td>` +
           '<td><button type="button" class="btn btn-outline" aria-label="Remove row">✕</button></td>';
         tr.querySelector('button').addEventListener('click', () => { tr.remove(); mdClear(); });
         mdBody.appendChild(tr);
@@ -3095,6 +3164,7 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
       // Any edit makes the shown test cases stale, so remove them.
       function mdClear() {
         mdSets = null;
+        mdParseNotes = [];
         mdError('');
         document.getElementById('mdResult').style.display = 'none';
         if (document.body.classList.contains('md-mode')) Object.values(mdTechniques).forEach(t => { document.getElementById(t.pill).textContent = '0 Tests'; });
@@ -3105,7 +3175,7 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
       function mdRead() {
         const map = new Map(), errors = [];
         [...mdBody.rows].forEach((tr, r) => {
-          const [name, lo, hi, unit, stepText, on, from, to] = [...tr.querySelectorAll('input')].map(e => e.value.trim());
+          const [name, lo, hi, unit, stepText, on, from, to, result] = [...tr.querySelectorAll('input,select')].map(e => e.value.trim());
           if (!name && !lo && !hi) return;
           const min = mdNumber(lo), max = mdNumber(hi), step = Number(stepText || 1), cMin = mdNumber(from), cMax = mdNumber(to);
           if (!name) errors.push(`Row ${r + 1}: enter a variable name`);
@@ -3115,7 +3185,7 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
           else if (!on && (cMin !== null || cMax !== null)) errors.push(`Row ${r + 1}: enter which variable "from" and "to" refer to`);
           const key = name.toLowerCase();
           if (!map.has(key)) map.set(key, { varName: name, unit, step, rows: [] });
-          map.get(key).rows.push({ min, max, output: 'Accepted', on, cMin, cMax });
+          map.get(key).rows.push({ min, max, valid: result !== 'Rejected', output: result, on, cMin, cMax });
         });
         const dimensions = [...map.values()];
         if (!errors.length && dimensions.length < 2) errors.push('Enter at least two variables (use Single Domain for one)');
@@ -3141,10 +3211,13 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
           d.rows.forEach(r => {
             const key = JSON.stringify([r.cMin, r.cMax]);
             if (!bands.has(key)) bands.set(key, { on: d.dependsOn === undefined ? '' : dimensions[d.dependsOn].varName, min: r.cMin, max: r.cMax, rules: [] });
-            bands.get(key).rules.push({ min: r.min, max: r.max, output: r.output });
+            bands.get(key).rules.push({ min: r.min, max: r.max, valid: r.valid, output: r.output });
           });
           d.bands = [...bands.values()].sort((a, b) => (a.min ?? -Infinity) - (b.min ?? -Infinity));
-          d.bands.forEach(b => errors.push(...validateRules(b.rules, d.step, d.varName).errors));
+          d.bands.forEach(b => {
+            errors.push(...validateRules(b.rules, d.step, d.varName).errors);
+            if (!b.rules.some(r => r.valid)) errors.push(`${d.varName}: enter at least one accepted range${b.on ? ` for ${mdBandText(b)}` : ''}`);
+          });
         });
         if (errors.length) return;
         dimensions.filter(d => d.dependsOn !== undefined).forEach(d => {
@@ -3155,7 +3228,7 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
             if (prev && (prev.max === null || b.min === null || b.min <= prev.max)) errors.push(`${d.varName}: the ${c.varName} bands overlap`);
           });
           // Every valid value of the other variable needs a limit.
-          c.bands[0].rules.forEach(valid => {
+          c.bands[0].rules.filter(r => r.valid).forEach(valid => {
             let next = valid.min ?? -Infinity;
             const end = valid.max ?? Infinity;
             d.bands.forEach(b => {
@@ -3173,7 +3246,7 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
         return p.min === p.max ? `${p.min}${u}` : `${p.min} to ${p.max}${u}`;
       }
       function mdTypical(range, step) {
-        if (range.min === null) return addStep(range.max, -1, step);
+        if (range.min === null) return range.max >= 0 ? Math.max(0, addStep(range.max, -1, step)) : addStep(range.max, -1, step);
         if (range.max === null) return addStep(range.min, 1, step);
         return addStep(range.min, Math.floor((range.max - range.min) / step / 2), step);
       }
@@ -3181,7 +3254,7 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
       function mdAccepts(dimensions, values, rule) {
         const results = dimensions.map((d, i) => {
           const band = d.dependsOn === undefined ? d.bands[0] : d.bands.find(b => mdContains(b, values[d.dependsOn]));
-          return !!band && band.rules.some(r => mdContains(r, values[i]));
+          return !!band && band.rules.some(r => r.valid && mdContains(r, values[i]));
         });
         return rule === 'or' ? results.some(Boolean) : results.every(Boolean);
       }
@@ -3190,7 +3263,7 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
         dimensions.forEach((d, i) => {
           let rules = d.bands[0].rules;
           dimensions.filter(x => x.dependsOn === i).forEach(x => {
-            rules = rules.flatMap(r => x.bands.map(b => ({
+            rules = rules.flatMap(r => !r.valid ? [r] : x.bands.map(b => ({
               ...r,
               min: r.min === null ? b.min : (b.min === null ? r.min : Math.max(r.min, b.min)),
               max: r.max === null ? b.max : (b.max === null ? r.max : Math.min(r.max, b.max))
@@ -3206,12 +3279,18 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
       }
       // One variable changes per test. AND: the others stay valid. OR: the others stay invalid.
       function mdBuild(dimensions, rule, pointsOf) {
-        const tests = [], seen = new Set();
+        const tests = [], seen = new Map();
         const add = (values, note) => {
           const key = JSON.stringify(values);
-          if (seen.has(key)) return;
-          seen.add(key);
-          tests.push({ values, note, ok: mdAccepts(dimensions, values, rule) });
+          const same = seen.get(key);
+          if (same) {
+            // The typical case can also be a boundary; keep that visible.
+            if (same === tests[0] && /boundary|edge| ON /i.test(note)) same.note += `; ${note}`;
+            return;
+          }
+          const test = { values, note, ok: mdAccepts(dimensions, values, rule) };
+          seen.set(key, test);
+          tests.push(test);
         };
         // Fill the dependent variables to match the value chosen for the one they depend on.
         const settle = (values, fixed) => values.map((v, i) => {
@@ -3229,7 +3308,7 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
             values[i] = pt.val;
             if (d.dependsOn !== undefined) {
               const c = dimensions[d.dependsOn];
-              values[d.dependsOn] = mdTypical(c.bands[0].rules.map(r => ({
+              values[d.dependsOn] = mdTypical(c.bands[0].rules.filter(r => r.valid).map(r => ({
                 min: band.min === null ? r.min : (r.min === null ? band.min : Math.max(r.min, band.min)),
                 max: band.max === null ? r.max : (r.max === null ? band.max : Math.min(r.max, band.max))
               })).find(r => r.min === null || r.max === null || r.min <= r.max) || band, c.step);
@@ -3243,10 +3322,16 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
       }
       function mdRun() {
         const { dimensions, errors } = mdRead();
+        const parseNotes = mdParseNotes;
         const rule = document.getElementById('mdRule').value;
         if (!errors.length && rule === 'or' && dimensions.some(d => d.dependsOn !== undefined)) errors.push('Dependent limits work with the AND rule only');
         mdClear();
         if (errors.length) return mdError([...new Set(errors)].join('. '));
+        mdParseNotes = parseNotes;
+        const notes = [...new Set([...parseNotes, ...dimensions.flatMap(d => d.bands.flatMap(b => rangeNotes(b.rules, d.step, b.on ? `${d.varName} (when ${mdBandText(b)})` : d.varName)))])];
+        const review = document.getElementById('mdReview');
+        review.style.display = notes.length ? 'block' : 'none';
+        review.innerHTML = notes.length ? `<strong>Review before you use these cases:</strong><ul style="margin:6px 0 0 20px">${notes.map(n => `<li>${escapeHtml(n)}</li>`).join('')}</ul>` : '';
         mdPrepare(dimensions);
         if (rule === 'or' && dimensions.some(d => d.bands[0].invalid === undefined)) return mdError('OR needs an invalid value for every variable');
         const bvaMode = Number(document.getElementById('mdBvaMode').value);
@@ -3310,11 +3395,12 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
         }
       }
       // A sentence or case study with several AND-ed variables belongs to Multiple Domains.
-      function mdLoad(dimensions) {
+      function mdLoad(dimensions, notes = []) {
         mdBody.innerHTML = '';
         document.getElementById('mdRule').value = 'and';
-        dimensions.forEach(d => d.rules.forEach(r => mdRow([d.varName, r.min ?? '', r.max ?? '', d.unit || '', d.step || 1])));
+        dimensions.forEach(d => d.rules.forEach(r => mdRow([d.varName, r.min ?? '', r.max ?? '', d.unit || '', d.step || 1, '', '', '', r.valid === false ? 'Rejected' : 'Accepted'])));
         mdSetMode(true);
+        mdParseNotes = notes;
         mdRun();
       }
       mdRow(); mdRow();
@@ -3333,7 +3419,7 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
         if (parsed.parseError || !parsed.andRule || !parsed.dimensions || parsed.dimensions.length < 2) {
           return mdError('Could not read two or more AND-ed variables from this sentence. Enter them in the table.');
         }
-        mdLoad(parsed.dimensions);
+        mdLoad(parsed.dimensions, parsed.notes);
       });
       ['mdBvaMode', 'mdDomMode'].forEach(id => document.getElementById(id).addEventListener('change', mdRun));
       document.getElementById('mdRule').addEventListener('change', mdClear);
@@ -3391,7 +3477,7 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
             bvaMode: state.bvaMode, bvaDedupe: state.bvaDedupe, domMode: state.domMode, domDedupe: state.domDedupe
           },
           multi: {
-            rows: [...mdBody.rows].map(tr => [...tr.querySelectorAll('input')].map(i => i.value)),
+            rows: [...mdBody.rows].map(tr => [...tr.querySelectorAll('input,select')].map(i => i.value)),
             rule: pdValue('mdRule'), bvaMode: pdValue('mdBvaMode'), domMode: pdValue('mdDomMode'), text: pdValue('mdText'), generated: !!mdSets
           }
         }));
