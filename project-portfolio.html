@@ -32,12 +32,13 @@ footer{text-align:center;color:#94a3b8;font-size:12px;padding:22px}
 <section class="intro"><div><h2>Your projects</h2><p>Create, open, back up and manage your local Test Analysis projects.</p></div><button class="primary" id="newProjectBtn">＋ New Project</button></section>
 <div id="notice" class="notice" role="status" aria-live="polite"></div>
 <section class="stats"><div class="stat"><strong id="totalCount">0</strong><span>Saved projects</span></div><div class="stat"><strong id="activeName">—</strong><span>Active project</span></div><div class="stat"><strong>Local</strong><span>Storage location</span></div></section>
-<div class="toolbar"><input id="search" type="search" placeholder="Search projects by name or code…" aria-label="Search projects"><button class="secondary" id="importBtn">Import .quest</button><input id="fileInput" type="file" accept=".quest,application/json" hidden></div>
+<div class="toolbar"><input id="search" type="search" placeholder="Search projects by name or code…" aria-label="Search projects"><button class="navy" id="backupAllBtn">Back up all projects</button><button class="secondary" id="importBtn">Import .quest</button><input id="fileInput" type="file" accept=".quest,application/json" hidden></div>
 <section id="projects" class="grid" aria-live="polite"></section>
 </main>
 <footer>QUEST - TestPRO · Test Analysis Suite · Project data stays in this browser.</footer>
 <dialog id="projectDialog"><form class="modal" id="projectForm"><h3>Create a project</h3><div class="field"><label for="projectName">Project name *</label><input id="projectName" required maxlength="120" placeholder="e.g. Mobile Banking Revamp"></div><div class="field"><label for="projectCode">Project code</label><input id="projectCode" maxlength="40" placeholder="e.g. MB-2027"></div><div class="field"><label for="projectDescription">Description</label><textarea id="projectDescription" rows="3" maxlength="500" placeholder="Optional project context"></textarea></div><div class="modal-actions"><button type="button" class="secondary" id="cancelBtn">Cancel</button><button class="primary" type="submit">Create Project</button></div></form></dialog>
 <script src="shared/project-repository.js"></script>
+<script src="shared/backup.js"></script>
 <script>
 (function(){
 "use strict";
@@ -79,8 +80,9 @@ el("newProjectBtn").addEventListener("click",()=>{el("projectForm").reset();el("
 el("cancelBtn").addEventListener("click",()=>el("projectDialog").close());
 el("projectForm").addEventListener("submit",async e=>{e.preventDefault();const button=e.submitter;button.disabled=true;try{const p=await repo.createProject({name:el("projectName").value,code:el("projectCode").value,description:el("projectDescription").value,data:{tools:{}}});await repo.setActiveProjectId(p.id);el("projectDialog").close();await refresh();notice("Project created and set as active.","ok")}catch(err){notice("Could not create project: "+err.message,"error")}finally{button.disabled=false}});
 el("search").addEventListener("input",render);
+el("backupAllBtn").addEventListener("click",async()=>{try{const n=await window.QUESTBackup.backupAll();notice(n+" project(s) saved to one backup file. Keep it somewhere safe.","ok")}catch(e){notice(e.message,"error")}});
 el("importBtn").addEventListener("click",()=>el("fileInput").click());
-el("fileInput").addEventListener("change",async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;try{if(file.size>25*1024*1024)throw new Error("Backup exceeds the 25 MB limit.");const payload=JSON.parse(await file.text());const imported=await repo.importProject(payload);await repo.setActiveProjectId(imported.id);await refresh();notice("Project imported and set as active.","ok")}catch(err){notice("Import failed: "+err.message,"error")}finally{e.target.value=""}});
+el("fileInput").addEventListener("change",async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;try{if(file.size>200*1024*1024)throw new Error("Backup exceeds the 200 MB limit.");const payload=JSON.parse(await file.text());if(payload&&payload.format==="QUEST-BACKUP-ALL"){const r=await window.QUESTBackup.restoreAll(payload);await refresh();notice("Restored "+r.restored+" project(s). Already here: "+r.skipped+"."+(r.failed?" Could not restore: "+r.failed+".":""),r.failed?"error":"ok");return}const imported=await repo.importProject(payload);await repo.setActiveProjectId(imported.id);await refresh();notice("Project imported and set as active.","ok")}catch(err){notice("Import failed: "+err.message,"error")}finally{e.target.value=""}});
 refresh().catch(err=>{notice("Project storage is unavailable: "+err.message,"error");el("projects").textContent="Unable to load projects. Your existing data has not been changed."});
 })();
 </script>
