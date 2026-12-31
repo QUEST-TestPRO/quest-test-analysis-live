@@ -903,6 +903,7 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
       }
 
       function loadLoanPreset() {
+        pdDetach();
         nextUid = 1;
         entryMode = 'limited';
         var c1 = { id: uid('c'), name: 'Credit Score ≥ 700', values: ['T', 'F'] };
@@ -945,6 +946,7 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
       }
 
       function loadEcommercePreset() {
+        pdDetach();
         nextUid = 1;
         entryMode = 'extended';
         var c1 = { id: uid('c'), name: 'Customer Tier', values: ['VIP', 'Regular'] };
@@ -1069,6 +1071,7 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
           showToast('No safe decision-table import was generated; no rules were invented.');
           return;
         }
+        pdDetach();
         entryMode = 'extended';
         conditions = [{ id: uid('c'), name: candidate.condition.name, values: candidate.condition.values.slice() }];
         actions = candidate.actions.map(function (name) { return { id: uid('a'), name: name }; });
@@ -1771,6 +1774,7 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
       document.getElementById('btnSampleDiscount').addEventListener('click', loadEcommercePreset);
       document.getElementById('btnResetEmpty').addEventListener('click', function () {
         if (!confirm('Reset the Decision Table and clear all conditions, actions, rules and execution marks?')) return;
+        pdDetach();
         resetAllEmpty();
         showToast('Reset Decision Table to empty state.');
       });
@@ -1867,6 +1871,127 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
         URL.revokeObjectURL(url);
         showToast('Saved TestPRO_Decision_Table_Tool_v1.0.html!');
       });
+
+      // Project persistence: Saved Designs, Save Now and autosave.
+      var PD_KEY = 'decision-table';
+      var pdProject = null, pdRevision = null, pdReady = false, pdDirty = false, pdTimer = null, pdGeneration = 0, pdDesignId = null, pdQueue = Promise.resolve();
+      function pdRepo() { return window.QUESTTestAnalysisProjectRepository; }
+      function pdStatus(message) { window.dispatchEvent(new CustomEvent('quest:project-save-status', { detail: { message: message } })); }
+      // Replacing the whole table (reset, preset, import) must not overwrite the open design.
+      function pdDetach() { pdDesignId = null; }
+
+      function pdSnapshot() {
+        return JSON.parse(JSON.stringify({
+          format: 'TestPRO-DT', version: 1,
+          requirement: document.getElementById('semanticRequirementInput').value,
+          entryMode: entryMode, conditions: conditions, actions: actions, rules: rules, executedMap: executedMap
+        }));
+      }
+
+      // Saved data can come from an imported project file, so ids and shapes are checked.
+      function pdValid(d) {
+        var id = function (x) { return x && typeof x.id === 'string' && /^[a-z]_\d+$/.test(x.id); };
+        return !!(d && d.format === 'TestPRO-DT' && Array.isArray(d.conditions) && Array.isArray(d.actions) && Array.isArray(d.rules) &&
+          d.conditions.every(function (c) { return id(c) && typeof c.name === 'string' && Array.isArray(c.values) && c.values.length && c.values.every(function (v) { return typeof v === 'string'; }); }) &&
+          d.actions.every(function (a) { return id(a) && typeof a.name === 'string'; }) &&
+          d.rules.every(function (r) { return id(r) && r.condValues && typeof r.condValues === 'object' && r.actionStates && typeof r.actionStates === 'object'; }));
+      }
+
+      function pdRestore(data) {
+        var copy = JSON.parse(JSON.stringify(data));
+        entryMode = copy.entryMode === 'extended' ? 'extended' : 'limited';
+        conditions = copy.conditions;
+        actions = copy.actions;
+        rules = copy.rules;
+        executedMap = copy.executedMap && typeof copy.executedMap === 'object' ? copy.executedMap : {};
+        nextUid = 1 + conditions.concat(actions, rules).reduce(function (max, x) { return Math.max(max, Number(x.id.split('_')[1])); }, 0);
+        document.getElementById('semanticRequirementInput').value = String(copy.requirement || '');
+        document.getElementById('semanticImportStatus').textContent = '';
+        renderAll();
+      }
+
+      async function pdRefreshRevision() {
+        var project = await pdRepo().getProject(pdProject);
+        if (project) pdRevision = project.revision;
+        return pdRevision;
+      }
+
+      function pdSaveNow() {
+        if (!pdReady || !pdProject) return Promise.reject(new Error('Open a project before saving this design.'));
+        clearTimeout(pdTimer);
+        var generation = ++pdGeneration, snapshot = pdSnapshot(), designId = pdDesignId;
+        pdDirty = true;
+        // A failed write must not block the next attempt.
+        pdQueue = pdQueue.catch(function () {}).then(async function () {
+          pdStatus('Saving…');
+          try {
+            var saved = await pdRepo().saveToolData(pdProject, PD_KEY, snapshot, { expectedRevision: pdRevision });
+            pdRevision = saved.revision;
+            var design = designId && await pdRepo().getDesign(pdProject, designId);
+            if (design) {
+              await pdRepo().saveDesign(pdProject, { id: designId, toolKey: PD_KEY, name: design.name, data: snapshot }, { updateOnly: true });
+              await pdRefreshRevision();
+            }
+            if (generation === pdGeneration) pdDirty = false;
+            pdStatus(pdDirty ? 'Unsaved changes' : 'Saved');
+          } catch (error) {
+            pdStatus(error && error.code === 'QUEST_PROJECT_CONFLICT' ? 'Save conflict — reload project' : 'Save failed: ' + error.message);
+            throw error;
+          }
+        });
+        return pdQueue.then(function () { return true; });
+      }
+
+      function pdSchedule() {
+        if (!pdReady || !pdProject) return;
+        clearTimeout(pdTimer);
+        pdGeneration++;
+        pdDirty = true;
+        pdStatus('Unsaved changes');
+        pdTimer = setTimeout(function () { pdSaveNow().catch(function () {}); }, 500);
+      }
+
+      window.QUESTToolPersistence = {
+        toolKey: PD_KEY,
+        initialize: async function (repo) {
+          pdProject = await repo.getActiveProjectId();
+          if (!pdProject) return;
+          var project = await repo.getProject(pdProject);
+          if (!project) { pdProject = null; return; }
+          pdRevision = Number.isInteger(project.revision) ? project.revision : 0;
+          var saved = await repo.getToolData(pdProject, PD_KEY);
+          if (pdValid(saved)) pdRestore(saved);
+          pdReady = true;
+        },
+        snapshot: pdSnapshot,
+        listDesigns: async function () { return pdRepo().listDesigns(pdProject, PD_KEY); },
+        currentDesignId: function () { return pdDesignId; },
+        refreshRevision: pdRefreshRevision,
+        saveNow: pdSaveNow,
+        saveDesign: async function (name, existingId) {
+          await pdSaveNow();
+          var saved = await pdRepo().saveDesign(pdProject, { id: existingId || undefined, toolKey: PD_KEY, name: name, data: pdSnapshot() }, existingId ? { updateOnly: true } : undefined);
+          await pdRefreshRevision();
+          pdDesignId = saved.id;
+          return saved;
+        },
+        loadDesign: async function (design) {
+          if (!design || design.toolKey !== PD_KEY || !pdValid(design.data)) throw new Error('This is not a valid Decision Table design.');
+          if (pdDirty) await pdSaveNow();
+          await pdRefreshRevision();
+          pdRestore(design.data);
+          pdDesignId = design.id;
+          pdSchedule();
+        }
+      };
+      var pdMain = document.querySelector('main');
+      pdMain.addEventListener('input', pdSchedule);
+      pdMain.addEventListener('change', pdSchedule);
+      document.addEventListener('click', function (e) {
+        var b = e.target.closest && e.target.closest('button');
+        if (b && pdMain.contains(b)) setTimeout(pdSchedule, 0);
+      }, true);
+      window.addEventListener('beforeunload', function (e) { if (pdDirty) { e.preventDefault(); e.returnValue = ''; } });
 
       resetAllEmpty();
     })();

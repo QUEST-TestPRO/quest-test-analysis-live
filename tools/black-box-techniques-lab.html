@@ -3661,6 +3661,7 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
       // Reset & Offline Save
       document.getElementById('btnResetLab').addEventListener('click', () => {
         if (!confirm('Reset the lab and clear the current dimensions, rules and inputs?')) return;
+        pdDesignId = null; // Reset must not empty the open saved design.
         document.getElementById('mdText').value = '';
         mdBody.innerHTML = ''; mdRow(); mdRow(); document.getElementById('mdRule').value = 'and'; mdClear();
         document.getElementById('caseText').value = '';
