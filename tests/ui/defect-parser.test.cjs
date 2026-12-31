@@ -33,7 +33,7 @@ test('a button without a name is not given one, and the reporter is asked', () =
 });
 
 const EXPECTED = [
-  ['the total price is wrong when I add two items to the cart', 'The total price is correct after adding two items. (State the correct value.)'],
+  ['the total price is wrong when I add two items to the cart', 'The total price is correct after adding two items to the cart. (State the correct value.)'],
   ['لما بضيف منتجين الاجمالي غلط', 'The total is correct after adding two items. (State the correct value.)'],
   ['سعر الكورس غلط في الفاتورة', 'The course price is correct in the invoice. (State the correct value.)'],
   ['the total shows 90 instead of 100 when I add two items', 'The total shows 100 after adding two items.'],
@@ -53,3 +53,30 @@ const EXPECTED = [
   ['uploading a photo takes too long on iPhone', 'The photo is uploaded and shown with its name. This happens within an acceptable time (state the target).']
 ];
 for (const [text, expected] of EXPECTED) test('expected result fits: ' + text, () => assert.equal(parse(text).expected, expected));
+
+// Arabic: any person, tense, passive or negative form of a known verb, not only listed sentences.
+const ARABIC = [
+  ['لما بيضف حد لل crm الداتا مش بتظهر', "The data doesn't appear when adding a person to the CRM", 'CRM'],
+  ['لما المستخدم بيضيف عميل السيستم بيقع', 'System crashes when adding a customer', 'Customer'],
+  ['لما حد بيمسح فاتورة الموقع بيهنج', 'Website freezes when deleting an invoice', 'Invoice'],
+  ['عندما يقوم المستخدم بإضافة عميل لا تظهر البيانات', "The data doesn't appear when adding a customer", 'Customer'],
+  ['ضفت عميل ومظهرش في القايمة', "It doesn't appear in the list when adding a customer", 'Customer'],
+  ['بعد ما ضغطت على زرار الحفظ البيانات متحفظتش', "The data isn't saved after clicking the Save button", 'To be confirmed'],
+  ['الداتا مش راضية تتحفظ', "The data isn't saved", 'To be confirmed'],
+  ['لما بمسح عميل بيفضل ظاهر في القايمة', 'It still shows in the list when deleting a customer', 'Customer'],
+  ['لما بشيل منتج من السلة الاجمالي مبيتغيرش', "The total doesn't change when deleting an item from the cart", 'Cart'],
+  ['لما برفع ملف اكسل بيديني ايرور', 'An error appears when uploading an Excel file', 'Excel File'],
+  ['اليوزر مش قادر يفتح التقرير', "The user can't open the report", 'Report']
+];
+for (const [text, title, module] of ARABIC) test('reads Arabic: ' + text, () => {
+  const r = parse(text);
+  assert.equal(r.title, title);
+  assert.equal(r.module, module);
+  assert.ok(!r.questions.some(q => q.ask.includes('not understood')));
+});
+
+test('Arabic words that are not known are asked about, not guessed', () => {
+  const r = parse('الحملة مش بتظهر في القايمة');
+  assert.equal(r.title, "It doesn't appear in the list");
+  assert.ok(r.questions[0].ask.includes('الحمله'));
+});

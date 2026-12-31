@@ -47,6 +47,7 @@ td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top;overflow-w
   <textarea id="text" rows="3" dir="auto" placeholder="e.g. when I create a training round the website crashes"></textarea>
   <div class="row">
     <button type="button" class="primary" id="btnMake">Create report</button>
+    <button type="button" id="btnClearText">Clear</button>
     <button type="button" class="chip" data-example="when create a training round the website crash">Crash example</button>
     <button type="button" class="chip" data-example="the total price is wrong when I add two items to the cart">Wrong result example</button>
     <button type="button" class="chip" data-example="uploading a photo takes too long on iPhone">Slow example</button>
@@ -211,7 +212,10 @@ document.querySelectorAll('[data-example]').forEach(b=>b.addEventListener('click
 $('btnAdd').addEventListener('click',add);
 $('btnCopy').addEventListener('click',()=>copy(asText(current,false)));
 $('btnJira').addEventListener('click',()=>copy(asText(current,true)));
-$('btnNew').addEventListener('click',()=>{current=null;$('text').value='';show();$('text').focus()});
+// Empties the text and the draft report. The defect list and the modules stay.
+const startAgain=()=>{current=null;queue=[];$('text').value='';show();$('text').focus()};
+$('btnNew').addEventListener('click',startAgain);
+$('btnClearText').addEventListener('click',startAgain);
 $('btnCsv').addEventListener('click',csv);
 $('btnClear').addEventListener('click',()=>{if(!confirm('Delete all defects in this list?'))return;pdDetach();list=[];if(current)delete current.id;show()});
 
