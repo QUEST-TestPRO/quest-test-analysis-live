@@ -1989,7 +1989,8 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
       pdMain.addEventListener('change', pdSchedule);
       document.addEventListener('click', function (e) {
         var b = e.target.closest && e.target.closest('button');
-        if (b && pdMain.contains(b)) setTimeout(pdSchedule, 0);
+        // The preset and reset buttons sit in the page header, outside <main>.
+        if (b && (pdMain.contains(b) || /^btn(SampleLoan|SampleDiscount|ResetEmpty)$/.test(b.id))) setTimeout(pdSchedule, 0);
       }, true);
       window.addEventListener('beforeunload', function (e) { if (pdDirty) { e.preventDefault(); e.returnValue = ''; } });
 

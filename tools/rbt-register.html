@@ -2379,6 +2379,7 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
       });
 
       document.getElementById('btnLoadSampleSet').addEventListener('click', () => {
+        pdDetach();
         risks = JSON.parse(JSON.stringify(SAMPLE_WORKSHOP_RISKS));
         activeFilter = null;
         exitEditMode();
@@ -2388,6 +2389,7 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
 
       document.getElementById('btnResetRegister').addEventListener('click', () => {
         if (!confirm('Reset the risk register to its original default risks? Current edits will be lost.')) return;
+        pdDetach();
         risks = JSON.parse(JSON.stringify(DEFAULT_RISKS));
         activeFilter = null;
         exitEditMode();
@@ -2517,6 +2519,122 @@ header .header-actions { display:flex; flex-wrap:wrap; align-items:center; justi
           showToast('Use Ctrl+S in your browser to save this tool locally.');
         }
       });
+
+      // Project persistence: Saved Designs, Save Now and autosave.
+      var PD_KEY = 'rbt-register';
+      var pdProject = null, pdRevision = null, pdReady = false, pdDirty = false, pdTimer = null, pdGeneration = 0, pdDesignId = null, pdLast = '', pdQueue = Promise.resolve();
+      function pdRepo() { return window.QUESTTestAnalysisProjectRepository; }
+      function pdStatus(message) { window.dispatchEvent(new CustomEvent('quest:project-save-status', { detail: { message: message } })); }
+      // Replacing the whole table (reset, sample set) must not overwrite the open design.
+      function pdDetach() { pdDesignId = null; }
+
+      function pdSnapshot() {
+        return JSON.parse(JSON.stringify({ format: 'TestPRO-RBT', version: 1, risks: risks }));
+      }
+
+      // Saved data can come from an imported project file, so every field is checked.
+      function pdValid(d) {
+        var level = function (x) { return x === 1 || x === 2 || x === 3; };
+        return !!(d && d.format === 'TestPRO-RBT' && Array.isArray(d.risks) && d.risks.every(function (r) {
+          return r && Number.isInteger(r.id) && r.id > 0 && Object.prototype.hasOwnProperty.call(ISO_CATEGORIES, r.category) && level(r.prob) && level(r.impact) &&
+            ['subChar', 'item', 'rma', 'status'].every(function (k) { return typeof r[k] === 'string'; });
+        }));
+      }
+
+      function pdRestore(data) {
+        risks = JSON.parse(JSON.stringify(data.risks));
+        activeFilter = null;
+        exitEditMode();
+        renderAll();
+        pdLast = JSON.stringify(pdSnapshot());
+      }
+
+      async function pdRefreshRevision() {
+        var project = await pdRepo().getProject(pdProject);
+        if (project) pdRevision = project.revision;
+        return pdRevision;
+      }
+
+      function pdSaveNow() {
+        if (!pdReady || !pdProject) return Promise.reject(new Error('Open a project before saving this design.'));
+        clearTimeout(pdTimer);
+        var generation = ++pdGeneration, snapshot = pdSnapshot(), designId = pdDesignId;
+        pdDirty = true;
+        // A failed write must not block the next attempt.
+        pdQueue = pdQueue.catch(function () {}).then(async function () {
+          pdStatus('Saving…');
+          try {
+            var saved = await pdRepo().saveToolData(pdProject, PD_KEY, snapshot, { expectedRevision: pdRevision });
+            pdRevision = saved.revision;
+            var design = designId && await pdRepo().getDesign(pdProject, designId);
+            if (design) {
+              await pdRepo().saveDesign(pdProject, { id: designId, toolKey: PD_KEY, name: design.name, data: snapshot }, { updateOnly: true });
+              await pdRefreshRevision();
+            }
+            pdLast = JSON.stringify(snapshot);
+            if (generation === pdGeneration) pdDirty = false;
+            pdStatus(pdDirty ? 'Unsaved changes' : 'Saved');
+          } catch (error) {
+            pdStatus(error && error.code === 'QUEST_PROJECT_CONFLICT' ? 'Save conflict — reload project' : 'Save failed: ' + error.message);
+            throw error;
+          }
+        });
+        return pdQueue.then(function () { return true; });
+      }
+
+      function pdSchedule() {
+        if (!pdReady || !pdProject) return;
+        if (!pdDirty && JSON.stringify(pdSnapshot()) === pdLast) return;
+        clearTimeout(pdTimer);
+        pdGeneration++;
+        pdDirty = true;
+        pdStatus('Unsaved changes');
+        pdTimer = setTimeout(function () { pdSaveNow().catch(function () {}); }, 500);
+      }
+
+      window.QUESTToolPersistence = {
+        toolKey: PD_KEY,
+        initialize: async function (repo) {
+          pdProject = await repo.getActiveProjectId();
+          if (!pdProject) return;
+          var project = await repo.getProject(pdProject);
+          if (!project) { pdProject = null; return; }
+          pdRevision = Number.isInteger(project.revision) ? project.revision : 0;
+          var saved = await repo.getToolData(pdProject, PD_KEY);
+          if (pdValid(saved)) pdRestore(saved);
+          pdLast = JSON.stringify(pdSnapshot());
+          pdReady = true;
+        },
+        snapshot: pdSnapshot,
+        listDesigns: async function () { return pdRepo().listDesigns(pdProject, PD_KEY); },
+        currentDesignId: function () { return pdDesignId; },
+        refreshRevision: pdRefreshRevision,
+        saveNow: pdSaveNow,
+        saveDesign: async function (name, existingId) {
+          await pdSaveNow();
+          var saved = await pdRepo().saveDesign(pdProject, { id: existingId || undefined, toolKey: PD_KEY, name: name, data: pdSnapshot() }, existingId ? { updateOnly: true } : undefined);
+          await pdRefreshRevision();
+          pdDesignId = saved.id;
+          return saved;
+        },
+        loadDesign: async function (design) {
+          if (!design || design.toolKey !== PD_KEY || !pdValid(design.data)) throw new Error('This is not a valid risk register design.');
+          if (pdDirty) await pdSaveNow();
+          await pdRefreshRevision();
+          pdRestore(design.data);
+          pdDesignId = design.id;
+          pdSchedule();
+        }
+      };
+      var pdMain = document.querySelector('main');
+      // Unchanged data is not written again, so searching or filtering does not save.
+      pdMain.addEventListener('input', pdSchedule);
+      pdMain.addEventListener('change', pdSchedule);
+      document.addEventListener('click', function (e) {
+        // The sample-set button sits in the page header, outside <main>.
+        if (pdMain.contains(e.target) || (e.target.closest && e.target.closest('#btnLoadSampleSet'))) setTimeout(pdSchedule, 0);
+      }, true);
+      window.addEventListener('beforeunload', function (e) { if (pdDirty) { e.preventDefault(); e.returnValue = ''; } });
 
       /* Initial Boot */
       populateSubCharacteristics('F', 'Correctness');
