@@ -20,10 +20,10 @@
     ['slow', /\bslow\w*|takes? (?:too )?(?:long|much time|\d+ ?(?:s\b|sec\w*|min\w*))|\bdelay\w*|\blag\w*|time[ds]? ?out/i, 'Performance', 'Moderate', 'slow response'],
     ['duplicate', /\bduplicat\w+|\btwice\b|two times|double[d]?\b/i, 'Data', 'Moderate', 'duplicate result'],
     ['nothing', /nothing happens|does nothing|not working|doesn't work|isn't working|no response|not clickable/i, 'Functional', 'Major', 'no response'],
-    ['cannot', /\bcan't\b|unable to|\bwon't\b|not able to|doesn't (?:save|open|load|show|send|upload|download|print|submit|create|delete|update|appear)|(?:isn't|not) (?:saved|saving|created|sent|opening|loading|showing|updated|deleted|received)/i, 'Functional', 'Major', 'action blocked'],
+    ['cannot', /\bcan't\b|unable to|\bwon't\b|not able to|(?:doesn't|don't|didn't) (?:save|open|load|show|send|upload|download|print|submit|create|delete|update|appear|change)|(?:isn't|aren't|wasn't|weren't|not) (?:saved|saving|created|added|sent|opening|loading|showing|updated|deleted|received)/i, 'Functional', 'Major', 'action blocked'],
     ['error', /\berror\b|\bexception\b|\b(?:400|401|403|404|500|502|503)\b|\bfail(?:s|ed|ure)?\b/i, 'Functional', 'Major', 'error'],
-    ['wrong', /\bwrong\b|incorrect\w*|not correct|mismatch|instead of|not as expected|still (?:shows?|showing|appears?|there|listed|visible|exists?)/i, 'Functional', 'Major', 'wrong result'],
-    ['missing', /\bmissing\b|disappear\w*|not displayed|not visible|not found|empty (?:list|page|table)/i, 'Functional', 'Moderate', 'missing content']
+    ['wrong', /\bwrong\b|incorrect\w*|inaccurate|(?:not|isn't|aren't|wasn't) (?:\w+ )?(?:correct|correctly|properly|accurate|right)\b|(?:doesn't|don't) \w+ (?:correctly|properly)|(?:doesn't|don't) match|mismatch|instead of|not as expected|should (?:be|show)\b|still (?:shows?|showing|appears?|there|listed|visible|exists?|pending|the same|active|open|empty)/i, 'Functional', 'Major', 'wrong result'],
+    ['missing', /\bmissing\b|disappear\w*|(?:not|isn't|aren't) (?:displayed|visible|found|shown)|empty (?:list|page|table)/i, 'Functional', 'Moderate', 'missing content']
   ];
   // [verb, forms, gerund, steps, expected]  {o} = object with article
   const ACTIONS = [
@@ -43,7 +43,7 @@
     ['print', 'print|prints|printing', 'printing', ['Open {o}.', 'Click Print.'], '{O} prints completely and correctly.'],
     ['open', 'open|opens|opening|view|views|viewing|load|loading', 'opening', ['Open {o}.'], '{O} opens and shows its content.'],
     ['approve', 'approve|approves|approving|reject|rejecting|cancel|cancelling|canceling|book|booking', 'processing', ['Open {o}.', 'Choose the action and confirm.'], 'The action on {o} is completed and its status is updated.'],
-    ['click', 'click|clicks|clicking|clicked|press|pressing', 'clicking', ['Click {o}.'], 'The system performs the action of {o} and shows the result.']
+    ['click', 'click|clicks|clicking|clicked|press|presses|pressing|pressed|tap|taps|tapping|tapped', 'clicking', ['Click {o}.'], 'The system performs the action of {o} and shows the result.']
   ];
   const STOP = /^(?:in|on|at|from|to|with|for|and|then|the|a|an|it|is|are|was|i|we|the|does|doesn't|not|nothing|can't|won't|when|while|after|but|so|page|screen|crash\w*|freez\w*|fail\w*|error|shows?|gives?|get|got|takes?|too|very|slow\w*|long|still|isn't|logs?|overlap\w*|twice|button|urgent|asap|mobile|iphone|android)$/i;
   const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
@@ -60,37 +60,67 @@
 
   // Egyptian and standard Arabic phrases testers use, turned into the English the rules read.
   // "@" marks a noun: with "ال" in front it becomes "the ...".
+  const CLICK = ['بدوس', 'بادوس', 'ادوس', 'بندوس', 'دوست', 'دست', 'بضغط', 'باضغط', 'اضغط', 'بنضغط', 'نضغط', 'ضغطت', 'الضغط', 'ضغط'].flatMap(v => [v + ' علي', v]).join('|');
   const ARABIC = [
     ['مفيش حاجه بتحصل|مافيش حاجه بتحصل|مش بيحصل حاجه|لا يحدث شيء', 'nothing happens'],
     ['مش عارف ادخل|مش قادر ادخل|مش عارف اعمل login|مش عارف اعمل لوجين', "i can't login"],
     ['مش عارف احفظ|مش قادر احفظ', "i can't save"], ['مش عارف افتح|مش قادر افتح', "i can't open"], ['مش عارف ارفع|مش قادر ارفع', "i can't upload"],
     ['مش عارف|مش قادر|لا استطيع|لا يمكنني', "i can't"],
     ['مش بيحفظ|مش بتحفظ|مبيحفظش|لا يحفظ|لا يتم الحفظ|مش بيتحفظ', "doesn't save"], ['مش بيفتح|مش بتفتح|مبيفتحش|مبتفتحش|لا يفتح|لا تفتح', "doesn't open"],
-    ['لسه ظاهر|لسه ظاهره|لسه موجود|لسه موجوده|مازال يظهر', ', it still shows'],
+    ['بيفضل موجود|بتفضل موجوده|بيفضل ظاهر|بتفضل ظاهره|لسه ظاهر|لسه ظاهره|لسه موجود|لسه موجوده|مازال يظهر', ', it still shows'],
     ['مش بيظهر|مش بتظهر|مش ظاهر|مش ظاهره|مبيظهرش|لا يظهر|لا تظهر|مختفي|مختفيه', "doesn't appear"], ['مش بيتبعت|مش بيبعت|لا يتم الارسال', "doesn't send"],
     ['مش بيحمل|مش بتحمل|لا يحمل', "doesn't load"], ['مش شغال|مش شغاله|مش بيشتغل|مش بتشتغل|مبيشتغلش|لا يعمل|لا تعمل', "isn't working"],
     ['بياخد وقت طويل|بياخد وقت|بتاخد وقت|تاخد وقت طويل|يستغرق وقت طويل', 'takes too long'], ['بطيء جدا|بطئ جدا|بطيء|بطئ|بطيئه|بطئه', 'is slow'],
     ['بيقع|بتقع|وقع|وقعت|بيكراش|بتكراش|كراش|بيقفل لوحده|بتقفل لوحدها|يتعطل|تعطل', 'crash'], ['بيهنج|بتهنج|هنج|هنجت|معلق|معلقه|بيعلق|بتعلق', 'freeze'],
-    ['بيخرجني|بيطلعني بره|بيعمل logout', 'logs me out'], ['رساله خطا|ايرور|خطا', 'error'], ['غلط|غير صحيح|مش مظبوط|مش صح', 'is wrong'],
-    ['متكرر|مكرر|مكرره|مرتين', 'twice'], ['داخل في بعضه|داخله في بعضها|مش متظبط', 'overlap'],
+    ...['ايرور', 'رساله خطا', 'خطا', 'error'].map(e => [['بيظهر', 'بتظهر', 'يظهر', 'تظهر', 'بيطلع', 'بتطلع', 'بيجيلي', 'بيديني', 'ظهر', 'ظهرت', 'طلع'].flatMap(v => [v + ' ' + e, v + ' لي ' + e]).join('|'), 'an error appears']),
+    ['بيخرجني|بيطلعني بره|بيعمل logout', 'logs me out'], ['رساله خطا|ايرور|خطا', 'error'], ['بيتحسب غلط|بتتحسب غلط|محسوب غلط|محسوبه غلط|بيطلع غلط|بتطلع غلط|بيظهر غلط|بتظهر غلط|غلط|غير صحيح|غير صحيحه|مش مظبوط|مش مظبوطه|مش صح', 'is wrong'],
+    ['بيتسجل مرتين|بتتسجل مرتين|بيتحفظ مرتين|بتتحفظ مرتين|اتسجل مرتين|بيتكرر|بتتكرر', 'it is saved twice'], ['متكرر|مكرر|مكرره|مرتين', 'twice'], ['داخل في بعضه|داخله في بعضها|مش متظبط', 'overlap'],
     ['من غير باسورد|بدون كلمه مرور|من غير صلاحيه|بدون صلاحيه', 'without permission'], ['البيانات اتمسحت|الداتا اتمسحت|البيانات ضاعت|الداتا ضاعت', 'the data is lost'],
     ['لما|وانا|اثناء|عند|عندما', 'when'], ['بعد ما|بعد', 'after'], ['وبعدين|بعدين|ثم', 'then'],
     ['بعمل|باعمل|اعمل|بنشئ|بانشئ|انشئ|انشاء', 'create'], ['بضيف|باضيف|اضيف|اضافه', 'add'], ['بحفظ|باحفظ|احفظ|بعمل save|حفظ', 'save'], ['بمسح|بامسح|امسح|بحذف|احذف|حذف', 'delete'],
     ['بعدل|باعدل|اعدل|تعديل', 'edit'], ['برفع|بارفع|ارفع|رفع', 'upload'], ['بنزل|بانزل|انزل|بحمل|تنزيل', 'download'], ['بدخل|بادخل|ادخل|تسجيل الدخول|لوجين', 'login'],
     ['بسجل|تسجيل', 'register'], ['بدور|بادور|بابحث|ابحث|البحث|بحث', 'search'], ['بدفع|بادفع|ادفع|الدفع', 'pay'], ['ببعت|بابعت|ابعت|ارسال', 'send'], ['بطبع|اطبع|طباعه', 'print'],
-    ['بفتح|بافتح|افتح', 'open'], ['بدوس علي|بدوس|بضغط علي|بضغط|اضغط', 'click'], ['بقدم|بعمل submit', 'submit'],
-    ['زرار الحفظ|زر الحفظ', 'the save button'], ['@زرار|@زر', 'button'], ['@موقع|@ويبسايت', 'website'], ['@سيستم|@نظام', 'system'], ['@ابلكيشن|@تطبيق|@برنامج', 'app'], ['@صفحه', 'page'], ['@شاشه', 'screen'],
+    ['بفتح|بافتح|افتح', 'open'], [CLICK, 'click'], ['بقدم|بعمل submit', 'submit'],
+    ['@زرار|@زر', 'button'], ['@موقع|@ويبسايت', 'website'], ['@سيستم|@نظام', 'system'], ['@ابلكيشن|@تطبيق|@برنامج', 'app'], ['@صفحه', 'page'], ['@شاشه', 'screen'],
     ['@دوره تدريبيه|@جوله تدريبيه|@راوند تدريبي', 'training round'], ['@كورس|@دوره', 'course'], ['@متدرب|@طالب', 'trainee'], ['@مدرب', 'trainer'], ['@امتحان|@اختبار', 'exam'], ['@شهاده', 'certificate'],
-    ['@تقرير', 'report'], ['@فاتوره', 'invoice'], ['@ملف', 'file'], ['@صوره', 'photo'], ['@باسورد|@كلمه المرور|@كلمه السر', 'password'], ['@بيانات|@داتا', 'data'], ['@اجمالي|@مجموع|@توتال', 'total'], ['@سعر', 'price'], ['@قائمه|@ليست', 'list'],
+    ['@تقرير', 'report'], ['@فاتوره', 'invoice'], ['@ملف', 'file'], ['@صوره', 'photo'], ['@باسورد|@كلمه المرور|@كلمه السر', 'password'], ['@بيانات|@داتا', 'data'], ['اجمالي السعر|اجمالي المبلغ', 'the total price'], ['@سعر الاجمالي|@سعر الكلي|@مبلغ الاجمالي', 'total price'],
+    ['@اجمالي|@مجموع|@توتال', 'total'], ['@سعر', 'price'], ['@مبلغ', 'amount'], ['@خصم', 'discount'], ['@ضريبه', 'tax'], ['@رصيد', 'balance'], ['@كميه', 'quantity'], ['@تاريخ', 'date'], ['@اسم', 'name'], ['@رقم', 'number'], ['@حاله', 'status'],
+    ['منتجين', 'two items'], ['@منتجات', 'items'], ['@منتج', 'item'], ['@كوبون', 'coupon'], ['@سله|@عربه', 'cart'], ['@حساب', 'account'], ['@طلب|@اوردر', 'order'], ['@رساله', 'message'], ['@نتايج|@نتائج', 'results'], ['@نتيجه', 'result'], ['@قائمه|@ليست', 'list'],
     ['دايما|كل مره', 'always'], ['احيانا|ساعات', 'sometimes'], ['ضروري|عاجل|مستعجل', ', urgent'], ['موبايل|الموبايل', 'mobile'], ['ايفون|الايفون', 'iPhone'], ['اندرويد', 'Android'], ['كروم', 'Chrome'],
     ['في|فى', 'in'], ['علي|على', 'on'], ['من', 'from'], ['مع', 'with'], ['و', 'and'], ['يا|ده|دي|دى|كده|خالص|جدا|بقي|اللي|الي|انا|هو|هي', '']
   ];
   const plain = s => s.replace(/[\u064B-\u065F\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+  // Button names, with or without "ال". A noun can follow: "زرار اضافة متدرب" is "the add trainee button".
+  const BUTTONS = [
+    ['تسجيل الدخول|تسجيل دخول|دخول|لوجين', 'login'], ['تسجيل الخروج|تسجيل خروج|خروج', 'logout'], ['انشاء حساب', 'create account'], ['نسيت كلمه المرور|نسيت كلمه السر|نسيت الباسورد', 'forgot password'],
+    ['اضافه الي السله|اضافه للسله|اضف للسله|اضف الي السله', 'add to cart'], ['تسجيل', 'register'], ['حفظ|سيف', 'save'], ['بحث|سيرش', 'search'], ['دفع', 'pay'], ['ارسال', 'send'], ['اضافه', 'add'], ['انشاء', 'create'],
+    ['تعديل', 'edit'], ['تحديث', 'update'], ['حذف|مسح', 'delete'], ['رفع', 'upload'], ['تحميل|تنزيل', 'download'], ['طباعه', 'print'], ['تصدير', 'export'], ['الغاء', 'cancel'], ['تاكيد', 'confirm'], ['موافقه', 'approve'], ['رفض', 'reject'],
+    ['شراء', 'buy'], ['حجز', 'book'], ['تقديم', 'submit'], ['التالي|تالي', 'next'], ['رجوع|السابق', 'back'], ['اغلاق|قفل', 'close'], ['متابعه', 'continue'], ['فلتر|تصفيه', 'filter']
+  ];
   const END = '(?=$|[\\s,.!؟?])';
+
+  function arabicButtons(s) {
+    const nouns = {};
+    ARABIC.filter(([f, e]) => f.startsWith('@') && !/^(?:button|website|system|app|page|screen)$/.test(e)).forEach(([f, e]) => f.split('|').forEach(w => { nouns[plain(w.replace('@', ''))] = e; }));
+    const either = list => list.sort((a, b) => b.length - a.length).join('|');
+    const names = {};
+    BUTTONS.forEach(([f, e]) => f.split('|').forEach(w => { names[w] = e; }));
+    const button = '(?:ال|لل|بال|ب)?(?:زرار|زر|بوتون)';
+    const click = '(?:' + either(CLICK.split('|')) + ')';
+    // The noun belongs to the name only after a name without "ال", and not when it is what the tester calls wrong.
+    s = s.replace(new RegExp('(\\s)(?:' + button + '|(و?' + click + ')(?: ' + button + ')?) (ال)?(' + either(Object.keys(names)) + ')(?: (?:ال)?(' + either(Object.keys(nouns)) + ')(?! (?:غلط|غير|بيتحسب|مش (?:مظبوط|صح)))' + END + ')?' + END, 'g'),
+      (m, space, clicked, article, name, noun) => {
+        const tail = noun && article ? m.slice(m.lastIndexOf(name) + name.length) : '';
+        return space + (clicked ? clicked + ' ' : '') + 'the ' + names[name] + (noun && !article ? ' ' + nouns[noun] : '') + ' button' + tail;
+      });
+    // A name typed in English: "زرار Add to cart".
+    return s.replace(new RegExp('(\\s)' + button + ' ["“]?([A-Za-z][A-Za-z ]*[A-Za-z])["”]?' + END, 'g'), '$1the $2 button');
+  }
 
   function fromArabic(input) {
     if (!/[\u0600-\u06FF]/.test(input)) return { text: input, unknown: [] };
     let s = ' ' + plain(input).replace(/،/g, ',').replace(/(\u0640|[\u0600-\u06FF])(?=[A-Za-z])|([A-Za-z])(?=[\u0600-\u06FF])/g, '$& ') + ' ';
+    s = arabicButtons(s);
     ARABIC.forEach(([forms, english]) => forms.split('|').forEach(form => {
       const noun = form.startsWith('@'), word = plain(noun ? form.slice(1) : form);
       const lead = noun ? '(ال|لل|بال)?' : '()';
@@ -103,6 +133,9 @@
       .replace(/\b(website|system|app|page|screen) (is )?(slow|wrong)\b/gi, '$1 is $3')
       // Arabic puts the page name after the word "page": "page the trainee" is "the trainee page".
       .replace(/\b(page|screen) the (training round|[a-z]+)\b/gi, 'the $2 $1')
+      // "price the course" is "the course price"; "crash the website" is "the website crash".
+      .replace(/(^|[^e] |[^h]e |[^t]he )(price|name|date|number|status|quantity|total) the (?!website|system|app|page|screen|total|price)([a-z]+)\b/gi, '$1the $3 $2')
+      .replace(/\b(crash|freeze) the (website|system|app|page|screen)\b/gi, 'the $2 $1')
       .replace(/^(doesn't|isn't)\b/i, 'the system $1').replace(/ ,/g, ',');
     return { text: s, unknown };
   }
@@ -126,6 +159,28 @@
       fixed.push(w + ' → ' + hit);
       return hit;
     });
+  }
+
+  // The name of a button is kept as one word ("add_to_cart button") so that no rule reads its parts as an action or a page.
+  const PUSH = '(?:click|press|tap)(?:s|es|ed|ing|ped|ping)?';
+  const NAMES = 'save|submit|send|delete|add|create|export|print|search|login|logout|register|upload|download|cancel|approve|pay|ok|next|update|edit|confirm|close|continue|back|filter|buy|book|reject';
+  function nameButtons(text) {
+    const names = {};
+    const join = name => { const key = name.trim().replace(/[^\w]+/g, '_').replace(/^_|_$/g, ''); names[key] = name.trim(); return key; };
+    const stop = new RegExp('^(?:the|a|an|this|that|my|our|on|in|at|i|we|when|while|if|after|and|then|is|are|see|use|using|' + PUSH + ')$', 'i');
+    const out = text
+      .replace(/(?:\bthe )?["“]([^"”]{2,40})["”] button\b|(?:\bthe )?\bbutton (?:called |named |labell?ed )?["“]([^"”]{2,40})["”]/gi, (m, a, b) => 'the ' + join(a || b) + ' button')
+      .replace(new RegExp('\\b(' + PUSH + ')( on)? ["“]([^"”]{2,40})["”]', 'gi'), (m, verb, on, name) => verb + (on || '') + ' the ' + join(name) + ' button')
+      .replace(new RegExp('(?:\\bthe )?\\bbutton (?:called |named |labell?ed )?(' + NAMES + ')\\b', 'gi'), 'the $1 button')
+      .replace(/((?:[\w'-]+ )+)button\b/gi, (m, before) => {
+        const words = before.trim().split(' ');
+        let i = words.length;
+        while (i > 0 && words.length - i < 4 && !stop.test(words[i - 1])) i--;
+        if (words.length - i < 2) return m;
+        return words.slice(0, i).concat(join(words.slice(i).join(' '))).join(' ') + ' button';
+      });
+    const restore = s => Object.keys(names).sort((a, b) => b.length - a.length).reduce((t, key) => t.replace(new RegExp('\\b' + key + '\\b', 'gi'), k => k[0] === key[0] ? names[key] : cap(names[key])), s);
+    return { text: out, restore };
   }
 
   // "Module name: other word, other word" - one module per line.
@@ -158,14 +213,83 @@
       return comma > 0 ? { context: clean(body.slice(0, comma)), symptom: clean(body.slice(comma)) } : { context: body, symptom: body };
     }
     // The symptom starts at its subject: "the website", "the save button", "it", "I".
-    const subject = /\b(?:(?:the|a|an|my) (?:[\w-]+ )?(?:website|site|app|application|system|page|screen|browser|button|list|table|form|report|file|image|total|price|amount|message|menu|link|field|data|date|name)|website|app|system|it|i|we|nothing|everything|there)\b/gi;
+    const subject = /\b(?:(?:the|a|an|my) (?:[\w-]+ )?(?:website|site|app|application|system|page|screen|browser|button|list|table|form|report|file|image|photo|invoice|order|total|price|amount|discount|tax|balance|quantity|number|status|result|results|text|message|menu|link|field|data|date|name)|website|app|system|it|i|we|nothing|everything|there)\b/gi;
     let start = 0, m;
-    while ((m = subject.exec(body)) && m.index <= at) start = m.index;
+    let pushed = 0;
+    while ((m = subject.exec(body)) && m.index <= at) {
+      // "the report shows the wrong date": the report is the subject, not the date.
+      if (/\b(?:shows?|displays?|prints?|gives?|has|have)\s*$/i.test(body.slice(0, m.index))) continue;
+      // "click the save button": the button is what was clicked, not what went wrong.
+      if (/button$/i.test(m[0]) && new RegExp('\\b' + PUSH + '(?: on)?\\s*$', 'i').test(body.slice(0, m.index))) pushed = m.index + m[0].length;
+      else start = m.index;
+    }
+    if (start < pushed) start = pushed < at && body.slice(0, pushed).search(/\S/) === 0 && !/^\s*(?:does|gives?|causes?|shows?|makes?|takes?|is|isn't|doesn't)\b/i.test(body.slice(pushed)) ? pushed : 0;
+    // "uploading a photo takes too long": the action itself is the subject.
+    if (/^\s*[a-z]+ing\s*$/i.test(body.slice(0, start))) return { context: '', symptom: clean(body) };
     if (!start) {
       const cut = Math.max(body.lastIndexOf(',', at), body.toLowerCase().lastIndexOf(' then ', at));
       start = cut > 0 ? cut : 0;
     }
     return { context: clean(body.slice(0, start)), symptom: clean(body.slice(start)) };
+  }
+
+  const CLICKING = ACTIONS[ACTIONS.length - 1];
+  function pressing(name) {
+    const low = name.toLowerCase(), looks = /^(?:red|green|blue|orange|grey|gray|black|white|new|same|first|second|last|big|small|main)$/.test(low);
+    const label = looks ? low : cap(low), object = 'the ' + label + ' button';
+    // Login, Register, Search and Pay have one clear result, so their own steps are used.
+    const own = ACTIONS.find(a => a[0] === low && ['login', 'register', 'search', 'pay'].includes(low));
+    const action = own ? [own[0], own[1], 'clicking', own[3].slice(0, -1).concat('Click {o}.'), own[4]] : CLICKING;
+    return { action, object, bare: label, button: true };
+  }
+
+  // The expected result answers the reported problem: the sentence is turned into what should have happened.
+  const BE = '(is|are|was|were)', now = b => (/^(?:are|were)$/i.test(b) ? 'are' : 'is');
+  const NOT = "(isn't|aren't|wasn't|weren't|is not|are not|was not|were not)", positive = n => (/^(?:are|were)/i.test(n) ? 'are' : 'is');
+  const third = v => (/(?:s|sh|ch|x|o)$/i.test(v) ? v + 'es' : /[^aeiou]y$/i.test(v) ? v.slice(0, -1) + 'ies' : v + 's');
+  const the = x => (/^(?:the|a|an|their|this|that|all|only)\s/i.test(x) ? x : 'the ' + x);
+  const NOUN = "([\\w'-]+(?: (?!is\\b|are\\b|was\\b|in\\b|on\\b|for\\b|at\\b|of\\b|from\\b|to\\b|with\\b|appears?\\b|displayed\\b|shown\\b)[\\w'-]+)?)";
+  const RIGHT = {
+    wrong: [
+      [/^(.*?)\s*,?\s*(?:but |and )?(?:it )?should (be|show) (.+)$/i, (m, x, v, value) => { const who = x.match(/^(.*?) (is|are|was|were|shows?|equals?)\b/i); return (who ? who[1] : x) + (v === 'be' ? ' is ' : ' shows ') + value; }],
+      [/^(.*?)\b(shows?|displays?|gives?|is|are) (.+?) instead of (.+)$/i, '$1$2 $4'],
+      [/\b(is|are) still\b/i, '$1 no longer'], [/\bstill (?:showing|there|listed|visible|exists?)\b/i, 'is no longer shown'], [/\bstill\b/i, 'no longer'],
+      [new RegExp('\\b' + BE + ' (\\w+ )?(?:wrong|wrongly|incorrect|incorrectly|inaccurate)\\b', 'i'), (m, b, v) => now(b) + ' ' + (v ? v + 'correctly' : 'correct')],
+      [new RegExp('\\b' + NOT + ' ((?:\\w+ )?(?:correct|correctly|properly|accurate|right|as expected))\\b', 'i'), (m, n, v) => positive(n) + ' ' + v],
+      [/\b(?:doesn't|don't) match\b/i, 'matches'], [/\bdoesn't (\w+) ((?:\w+ ){0,3})(correctly|properly)/i, (m, v, o, how) => third(v) + ' ' + o + how], [/\bdon't (\w+) (correctly|properly)/i, '$1 $2'],
+      [new RegExp('^(?:an? |the )?(?:wrong|incorrect) ' + NOUN + '(?=$| (?:in|on|for|at|of|from|to|with)\\b)', 'i'), (m, x) => 'the ' + x + (/[^s]s$/i.test(x) ? ' are' : ' is') + ' correct'],
+      [/\b(?:an? |the )?(?:wrong|incorrect)\b/i, 'the correct']
+    ],
+    missing: [
+      [new RegExp('\\b' + BE + ' (?:missing|empty)\\b', 'i'), (m, b) => now(b) + ' shown'], [new RegExp('\\b' + NOT + ' (displayed|visible|found|shown)\\b', 'i'), (m, n, v) => positive(n) + ' ' + v],
+      [/\b(?:not|is not) (displayed|visible|found|shown)\b/i, 'is $1'], [/\b(?:disappears|disappeared|disappear)\b/i, 'stays visible'],
+      [new RegExp('^(?:an? |the )?missing ' + NOUN, 'i'), (m, x) => 'the ' + x + (/[^s]s$/i.test(x) ? ' are' : ' is') + ' shown'], [/\b(?:an? |the )?empty (list|page|table)\b/i, 'the $1 with its content']
+    ],
+    cannot: [
+      [new RegExp('\\b' + NOT + ' ', 'i'), (m, n) => positive(n) + ' '], [/\bnot (saved|created|sent|updated|deleted|received)\b/i, 'is $1'],
+      [/\b(?:doesn't|won't|didn't) (\w+)/i, (m, v) => third(v)], [/\bdon't (\w+)/i, '$1'], [/\bcan't\b/i, 'can'], [/\bunable to\b/i, 'able to']
+    ],
+    duplicate: [
+      [/\b(?:twice|two times)\b/i, 'only once'], [new RegExp('\\b' + BE + ' (?:duplicated?|doubled?)\\b', 'i'), (m, b) => now(b) + ' recorded only once'],
+      [/^(?:an? |the )?(?:duplicated?|double) ([\w-]+)\b.*$/i, (m, x) => 'only one ' + x.replace(/([^s])s$/i, '$1') + ' is recorded']
+    ]
+  };
+  const VALUE = /\b(?:total|price|amount|sum|discount|tax|balance|fee|cost|number|count|quantity|percentage|score|rate|date|time)s?\b/i;
+  function correct(kind, symptom, when) {
+    const s = clean(symptom);
+    if (kind === 'security') return 'The user sees and does only what their permission allows.';
+    if (kind === 'dataloss') return 'All data stays saved' + when + '.';
+    if (kind === 'session') return 'The user stays logged in' + when + '.';
+    if (kind === 'ui' || kind === 'text') return 'The screen is shown correctly' + when + ', as in the approved ' + (kind === 'ui' ? 'design.' : 'wording and language.');
+    // "save the course twice" has no subject to put right.
+    if (kind === 'duplicate' && new RegExp('^(?:' + ACTIONS.map(a => a[0]).join('|') + ')\\b(?! (?:is|was|button)\\b)', 'i').test(s)) return 'The action is done only once.';
+    for (const [re, to] of RIGHT[kind] || []) {
+      if (!re.test(s)) continue;
+      const out = s.replace(re, to);
+      const given = /\binstead of\b|\bshould\b/i.test(s);
+      return cap(/^(?:it|there|only|search shows)\b/i.test(out) ? out : the(out)) + when + '.' + (kind === 'wrong' && !given && !/no longer/.test(out) && VALUE.test(out) ? ' (State the correct value.)' : '');
+    }
+    return '';
   }
 
   function findAction(s) {
@@ -174,14 +298,13 @@
       const m = s.match(new RegExp('\\b(?:' + a[1] + ')\\b', 'i'));
       if (m && (!best || m.index < best.index)) best = { action: a, index: m.index, word: m[0] };
     });
-    if (!best) return null;
     // "the save button": the verb is the name of a button.
     const button = s.match(/\b([\w-]+) button\b/i);
-    if (button && !/^(?:the|a|an|this|that|my|on)$/i.test(button[1])) {
-      return { action: ACTIONS[ACTIONS.length - 1], object: 'the ' + cap(button[1].toLowerCase()) + ' button', bare: cap(button[1].toLowerCase()), button: true };
-    }
-    const pressed = best.action[0] === 'click' && s.slice(best.index + best.word.length).match(/^\s*(?:on )?(?:the )?(save|submit|send|delete|add|create|export|print|search|login|register|upload|download|cancel|approve|pay|ok|next|update|edit)\b/i);
-    if (pressed) return { action: best.action, object: 'the ' + cap(pressed[1].toLowerCase()) + ' button', bare: cap(pressed[1].toLowerCase()), button: true };
+    if (button && !/^(?:the|a|an|this|that|my|on|clicks?|clicking|press|pressing|tap|tapping)$/i.test(button[1])) return pressing(button[1]);
+    const pressed = best && best.action[0] === 'click' && s.slice(best.index + best.word.length).match(new RegExp('^\\s*(?:on )?(?:the )?(' + NAMES + ')\\b', 'i'));
+    if (pressed) return pressing(pressed[1]);
+    if (/\bbutton\b/i.test(s) && (!best || best.action[0] === 'click')) return { action: CLICKING, object: 'the button', bare: 'button', button: true, unnamed: true };
+    if (!best) return null;
     const rest = s.slice(best.index + best.word.length).replace(/^\s*(?:on|to)\s+/i, ' ').trim().split(/\s+/);
     while (rest.length && /^(?:a|an|the|my|new|this|some)$/i.test(rest[0])) rest.shift();
     const words = [];
@@ -194,7 +317,7 @@
     return { action: best.action, object: words.length ? article(words.join(' ')) : '', bare: words.join(' ') };
   }
 
-  const speak = s => s.replace(/\bi am\b/gi, 'the user is').replace(/\bi (get|see|receive|click|press|try|have|find)\b/gi, (m, v) => 'the user ' + (v.toLowerCase() === 'try' ? 'tries' : v.toLowerCase() === 'have' ? 'has' : v + 's'))
+  const speak = s => s.replace(/\bi am\b/gi, 'the user is').replace(/\bi (get|see|receive|click|press|try|have|find|apply|enter|choose|select|use|go|change|add|remove)\b/gi, (m, v) => 'the user ' + (v.toLowerCase() === 'have' ? 'has' : third(v)))
     .replace(/\bi\b/gi, 'the user').replace(/\bmy\b/gi, 'their').replace(/\bme\b/gi, 'the user').replace(/\b(website|site|app|application|system|page|screen|it|browser) (crash|freeze|hang|fail|show|give|close|load|stop)\b/gi, (m, a, v) => a + ' ' + v + (/sh$/.test(v) ? 'es' : 's'));
 
   function environment(s) {
@@ -212,8 +335,10 @@
     const translated = fromArabic(String(input || ''));
     const normal = normalize(translated.text);
     const fixed = normal.fixed;
-    const text = spell(normal.text, modules.flatMap(m => m.terms).filter(t => /^[a-z]{5,}$/i.test(t)).map(t => t.toLowerCase()), fixed);
-    if (text.length < 4) return null;
+    const typed = spell(normal.text, modules.flatMap(m => m.terms).filter(t => /^[a-z]{5,}$/i.test(t)).map(t => t.toLowerCase()), fixed);
+    if (typed.length < 4) return null;
+    const { text, restore } = nameButtons(typed);
+    const readable = restore(text);
     const hit = SYMPTOMS.find(x => x[1].test(text));
     const [kind, , type, baseSeverity, label] = hit || ['unknown', null, 'Functional', 'Moderate', 'problem'];
     const parts = split(text);
@@ -230,12 +355,12 @@
     const named = text.match(/\b(?:in|on|at|from|under) (?:the )?([\w-]+(?: [\w-]+)?) (module|page|screen|section|tab|menu|form)\b/i);
     const special = { login: 'Login', register: 'Registration', search: 'Search', pay: 'Payment' };
     let module = '', moduleGuess = true, readFrom = '';
-    const listed = findModule({ english: text, original: String(input) }, modules);
+    const listed = findModule({ english: readable, original: String(input) }, modules);
     if (listed) { module = listed; moduleGuess = false; }
     else if (named) { module = title(named[1].replace(/^(?:the|a|an) /i, '')); moduleGuess = false; }
     else if (special[verb]) module = special[verb];
     else {
-      const place = text.match(/\b(cart|basket|dashboard|home|profile|settings|checkout|inbox|calendar)\b/i);
+      const place = readable.match(/\b(cart|basket|dashboard|home|profile|settings|checkout|inbox|calendar)\b/i);
       const noun = found && !found.button ? found.bare.replace(/^(?:\d+|one|two|three|four|five|some|many|several|all) /i, '') : '';
       if (place) module = title(place[1].toLowerCase());
       else if (noun) { module = title(noun); readFrom = noun; }
@@ -246,7 +371,7 @@
     }
 
     const platform = /\bapp\b|\bapplication\b/i.test(text) ? 'application' : /\bsystem\b/i.test(text) ? 'system' : /\b(?:website|site|page|browser)\b/i.test(text) ? 'website' : 'application';
-    const env = environment(text);
+    const env = environment(readable);
     // Urgency and environment words are not part of what the user did.
     const where = parts.context && parts.context !== parts.symptom ? clean(parts.context.replace(/,?\s*\b(?:urgent|asap)\b/gi, '').replace(/\s*\b(?:in|on) (?:production|prod|uat|staging|live)\b/gi, '')) : '';
 
@@ -255,6 +380,7 @@
     const steps = [{ text: 'Open the ' + platform + '.', assumed: true }];
     if (module && !special[verb]) steps.push({ text: 'Go to the ' + module + ' section.', assumed: true });
     if (written.length > 1) written.forEach(x => steps.push({ text: cap(speak(x.replace(/^(?:i|we) /i, ''))) + '.', assumed: false }));
+    else if (found && found.button && (/^(?:missing|ui|text)$/.test(kind) || /button (?:doesn't|won't|didn't) (?:appear|show)/i.test(text))) steps.push({ text: 'Go to the screen that has ' + object + '.', assumed: true });
     else if (found) found.action[3].forEach(x => steps.push({ text: fill(x), assumed: true }));
     else if (where) steps.push({ text: cap(speak(where)) + '.', assumed: false });
     steps.push({ text: 'Observe the result.', assumed: true });
@@ -273,8 +399,12 @@
     if (head.length > 110) head = head.slice(0, 107).replace(/\s\S*$/, '') + '…';
 
     const actual = cap(clean(symptomText)) + (phrase ? ' ' + (joint === 'after' ? 'after ' : 'while ') + phrase : where ? ' (' + speak(where) + ')' : '') + '.';
-    const expected = found ? fill(found.action[4]) + (/crash|freeze/.test(kind) ? ' The ' + platform + ' keeps working.' : kind === 'slow' ? ' This happens within an acceptable time (state the target).' : '')
-      : kind === 'ui' || kind === 'text' ? 'The screen is shown correctly, as in the approved design and wording.' : 'The ' + platform + ' completes the action without this problem.';
+    // When the reporter's own action failed, its normal result is expected; otherwise the reported fault is put right.
+    const own = kind === 'cannot' && found && (/^(?:the user|it|they|(?:the )?(?:website|site|app|application|system|browser)|(?:the )?[\w-]* ?button)\b/i.test(clean(symptomText))) && !/button (?:doesn't|won't|didn't) (?:appear|show)/i.test(symptomText);
+    const during = ['open', 'print', 'download', 'search'].includes(verb) && joint === 'when' ? ' when ' : ' after ';
+    const righted = own ? '' : correct(kind, symptomText, phrase ? during + phrase : where ? ' ' + joint + ' ' + speak(where) : '');
+    const expected = righted ? righted : found ? fill(found.action[4]) + (/crash|freeze/.test(kind) ? ' The ' + platform + ' keeps working.' : kind === 'slow' ? ' This happens within an acceptable time (state the target).' : '')
+      : 'The ' + platform + ' completes the action without this problem.';
 
     const frequency = /\balways\b|every ?time|each time|100%/i.test(text) ? 'Always' : /some ?times|randomly|not always|intermittent/i.test(text) ? 'Sometimes' : /\bonce\b(?! i| the)|one time/i.test(text) ? 'Once' : '';
     const reasons = ['"' + label + '" points to ' + baseSeverity + ' severity'];
@@ -290,6 +420,7 @@
     if (!env) questions.push({ field: 'environment', ask: 'Which device and browser or app version?', hint: 'e.g. Windows 11, Chrome, UAT' });
     if (moduleGuess) questions.push({ field: 'module', ask: module ? 'Is "' + module + '" the right module or screen?' : 'Which module or screen?', hint: 'e.g. Training Rounds' });
     if (!frequency) questions.push({ field: 'frequency', ask: 'Does it happen every time, sometimes, or once?', hint: 'Always / Sometimes / Once' });
+    if (found && found.unnamed) questions.push({ field: 'evidence', ask: 'Which button did you click?', hint: 'The name written on the button' });
     if (kind === 'error' && !code) questions.push({ field: 'evidence', ask: 'What is the exact error message?', hint: 'Copy the message text' });
     if (kind === 'wrong') questions.push({ field: 'evidence', ask: 'What value did you see, and what should it be?', hint: 'e.g. Total shows 90, should be 100' });
     if (kind === 'slow') questions.push({ field: 'evidence', ask: 'How long did it take, and how long is acceptable?', hint: 'e.g. 20 seconds, should be under 3' });
@@ -298,15 +429,15 @@
     questions.push({ field: 'testData', ask: 'Which data or user did you use?', hint: 'e.g. admin user, round name "Test 1"' });
 
     return {
-      reported: String(input).trim(), title: head, module: module || 'To be confirmed', type, severity: levels[severity],
+      reported: String(input).trim(), title: restore(head), module: module || 'To be confirmed', type, severity: levels[severity],
       priority: ['Low', 'Medium', 'High', 'Urgent'][priority], reason: reasons.join('; ') + '.', frequency: frequency || 'Not stated',
       environment: env, preconditions: verb === 'login' || verb === 'register' ? 'A test account is available.' : 'The user is logged in with access to ' + (module || 'the feature') + '.',
-      steps: steps.map((x, i) => (i + 1) + '. ' + x.text).join('\n'), actual, expected, testData: '', evidence: code ? (code[2] || 'Error code ' + code[1]) : '',
+      steps: steps.map((x, i) => (i + 1) + '. ' + restore(x.text)).join('\n'), actual: restore(actual), expected: restore(expected), testData: '', evidence: code ? (code[2] || 'Error code ' + code[1]) : '',
       guessed: ['title', 'type', 'preconditions', 'steps', 'expected', 'severity', 'priority'].concat(moduleGuess ? ['module'] : []).concat(env ? [] : ['environment']),
       corrections: fixed, questions, recognized: !!(hit && found),
       // What the module was read from, so a correction can be remembered.
       term: readFrom, suggestedModule: module,
-      translated: translated.text !== String(input || '') ? text : ''
+      translated: translated.text !== String(input || '') ? readable : ''
     };
   }
 
