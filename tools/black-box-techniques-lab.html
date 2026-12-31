@@ -3362,6 +3362,175 @@ From 20.1 kg to 50.0 kg -> Freight Delivery ($35)`
         if (b.id === 'btnExport' + { tabEp: 'Ep', tabBva: 'Bva', tabDomain: 'Dom' }[mdTab] + 'Csv') mdExportCsv();
       }, true);
 
+      // Project persistence: Saved Designs, Save Now and autosave for both modes.
+      const PD_KEY = 'ep-bva';
+      let pdProject = null, pdRevision = null, pdReady = false, pdDirty = false, pdTimer = null, pdGeneration = 0, pdDesignId = null, pdDesignMode = null, pdQueue = Promise.resolve();
+      const pdRepo = () => window.QUESTTestAnalysisProjectRepository;
+      const pdStatus = message => window.dispatchEvent(new CustomEvent('quest:project-save-status', { detail: { message } }));
+      const pdValue = id => document.getElementById(id).value;
+
+      // A named design belongs to the mode it was saved in, so work in the other mode never changes it.
+      const pdMode = () => document.body.classList.contains('md-mode') ? 'multi' : 'single';
+      const pdCurrentDesign = () => pdDesignMode === pdMode() ? pdDesignId : null;
+
+      function pdSnapshot() {
+        const dimensions = JSON.parse(JSON.stringify(state.dimensions || []));
+        const active = dimensions[state.activeDimIndex];
+        if (active) {
+          active.rules = state.rules.map(r => ({ ...r }));
+          active.varName = pdValue('inputVarName').trim() || active.varName;
+          active.unit = pdValue('inputUnit').trim();
+          active.step = Number(pdValue('inputStep')) || 1;
+        }
+        return JSON.parse(JSON.stringify({
+          format: 'TestPRO-EPBVA', version: 1,
+          mode: pdMode(),
+          single: {
+            caseText: pdValue('caseText'), varName: pdValue('inputVarName'), unit: pdValue('inputUnit'), step: Number(pdValue('inputStep')) || 1,
+            dimensions, activeDimIndex: state.activeDimIndex, rules: state.rules,
+            bvaMode: state.bvaMode, bvaDedupe: state.bvaDedupe, domMode: state.domMode, domDedupe: state.domDedupe
+          },
+          multi: {
+            rows: [...mdBody.rows].map(tr => [...tr.querySelectorAll('input')].map(i => i.value)),
+            rule: pdValue('mdRule'), bvaMode: pdValue('mdBvaMode'), domMode: pdValue('mdDomMode'), text: pdValue('mdText'), generated: !!mdSets
+          }
+        }));
+      }
+
+      const pdValid = d => !!(d && d.format === 'TestPRO-EPBVA' && d.single && d.multi && Array.isArray(d.single.rules) && Array.isArray(d.single.dimensions) && Array.isArray(d.multi.rows) && d.multi.rows.every(Array.isArray));
+
+      function pdRestore(data, only) {
+        const single = data.single, multi = data.multi;
+        const limit = v => v === null || v === undefined || v === '' || !Number.isFinite(Number(v)) ? null : Number(v);
+        const rule = r => ({ ...r, min: limit(r.min), max: limit(r.max), output: String(r.output ?? '') });
+        const select = (id, value) => {
+          const el = document.getElementById(id);
+          if ([...el.options].some(o => o.value === String(value))) el.value = String(value);
+        };
+        if (only !== 'multi') {
+          mdSetMode(false);
+          document.getElementById('caseText').value = single.caseText || '';
+          document.getElementById('inputVarName').value = single.varName || '';
+          document.getElementById('inputUnit').value = single.unit || '';
+          syncStepDropdown(Number(single.step) || 1);
+          state.dimensions = single.dimensions.map(d => ({ ...d, rules: (d.rules || []).map(rule) }));
+          state.activeDimIndex = state.dimensions[single.activeDimIndex] ? single.activeDimIndex : 0;
+          state.rules = single.rules.map(rule);
+          state.bvaMode = Number(single.bvaMode) === 3 ? 3 : 2;
+          state.bvaDedupe = single.bvaDedupe !== false;
+          state.domMode = String(single.domMode || '1x1');
+          state.domDedupe = single.domDedupe !== false;
+          document.getElementById('chkBvaDedupe').checked = state.bvaDedupe;
+          document.getElementById('chkDomDedupe').checked = state.domDedupe;
+          document.querySelectorAll('[data-bva-mode]').forEach(b => b.classList.toggle('active', Number(b.dataset.bvaMode) === state.bvaMode));
+          document.querySelectorAll('[data-dom-mode]').forEach(b => b.classList.toggle('active', b.dataset.domMode === state.domMode));
+          renderAndRuleCases(null);
+          renderClassificationAssumptions(null);
+          renderDimensionSwitcher();
+          renderRulesEditor();
+          recomputeAndRenderAll();
+        }
+        if (only !== 'single') {
+          mdBody.innerHTML = '';
+          multi.rows.forEach(row => mdRow(row.map(v => String(v ?? ''))));
+          if (!multi.rows.length) { mdRow(); mdRow(); }
+          document.getElementById('mdText').value = multi.text || '';
+          select('mdRule', multi.rule);
+          select('mdBvaMode', multi.bvaMode);
+          select('mdDomMode', multi.domMode);
+          mdClear();
+          if (multi.generated) { mdSetMode(true); mdRun(); }
+        }
+        mdSetMode((only || data.mode) === 'multi');
+      }
+
+      async function pdRefreshRevision() {
+        const project = await pdRepo().getProject(pdProject);
+        if (project) pdRevision = project.revision;
+        return pdRevision;
+      }
+
+      function pdSaveNow() {
+        if (!pdReady || !pdProject) return Promise.reject(new Error('Open a project before saving this design.'));
+        clearTimeout(pdTimer);
+        const generation = ++pdGeneration, snapshot = pdSnapshot(), designId = pdCurrentDesign();
+        pdDirty = true;
+        // A failed write must not block the next attempt.
+        pdQueue = pdQueue.catch(() => {}).then(async () => {
+          pdStatus('Saving…');
+          try {
+            const saved = await pdRepo().saveToolData(pdProject, PD_KEY, snapshot, { expectedRevision: pdRevision });
+            pdRevision = saved.revision;
+            const design = designId && await pdRepo().getDesign(pdProject, designId);
+            if (design) {
+              await pdRepo().saveDesign(pdProject, { id: designId, toolKey: PD_KEY, name: design.name, data: snapshot }, { updateOnly: true });
+              await pdRefreshRevision();
+            }
+            if (generation === pdGeneration) pdDirty = false;
+            pdStatus(pdDirty ? 'Unsaved changes' : 'Saved');
+          } catch (error) {
+            pdStatus(error && error.code === 'QUEST_PROJECT_CONFLICT' ? 'Save conflict — reload project' : 'Save failed: ' + error.message);
+            throw error;
+          }
+        });
+        return pdQueue.then(() => true);
+      }
+
+      function pdSchedule() {
+        if (!pdReady || !pdProject) return;
+        clearTimeout(pdTimer);
+        pdGeneration++;
+        pdDirty = true;
+        pdStatus('Unsaved changes');
+        pdTimer = setTimeout(() => pdSaveNow().catch(() => {}), 500);
+      }
+
+      window.QUESTToolPersistence = {
+        toolKey: PD_KEY,
+        initialize: async repo => {
+          pdProject = await repo.getActiveProjectId();
+          if (!pdProject) return;
+          const project = await repo.getProject(pdProject);
+          if (!project) { pdProject = null; return; }
+          pdRevision = Number.isInteger(project.revision) ? project.revision : 0;
+          const saved = await repo.getToolData(pdProject, PD_KEY);
+          if (pdValid(saved)) pdRestore(saved);
+          pdReady = true;
+        },
+        snapshot: pdSnapshot,
+        listDesigns: async () => pdRepo().listDesigns(pdProject, PD_KEY),
+        currentDesignId: pdCurrentDesign,
+        refreshRevision: pdRefreshRevision,
+        saveNow: pdSaveNow,
+        saveDesign: async (name, existingId) => {
+          await pdSaveNow();
+          const saved = await pdRepo().saveDesign(pdProject, { id: existingId || undefined, toolKey: PD_KEY, name, data: pdSnapshot() }, existingId ? { updateOnly: true } : undefined);
+          await pdRefreshRevision();
+          pdDesignId = saved.id;
+          pdDesignMode = pdMode();
+          return saved;
+        },
+        loadDesign: async design => {
+          if (!design || design.toolKey !== PD_KEY || !pdValid(design.data)) throw new Error('This is not a valid EP and BVA design.');
+          if (pdDirty) await pdSaveNow();
+          await pdRefreshRevision();
+          pdDesignId = null;
+          pdRestore(design.data, design.data.mode === 'multi' ? 'multi' : 'single');
+          pdDesignId = design.id;
+          pdDesignMode = pdMode();
+          pdSchedule();
+        }
+      };
+      const pdMain = document.querySelector('main');
+      pdMain.addEventListener('input', pdSchedule);
+      pdMain.addEventListener('change', pdSchedule);
+      pdMain.addEventListener('paste', () => setTimeout(pdSchedule, 0));
+      document.addEventListener('click', e => {
+        const b = e.target.closest && e.target.closest('button');
+        if (b && (pdMain.contains(b) || b.id === 'btnResetLab')) setTimeout(pdSchedule, 0);
+      }, true);
+      window.addEventListener('beforeunload', e => { if (pdDirty) { e.preventDefault(); e.returnValue = ''; } });
+
       /* ===================================================================== */
       /* EVENT LISTENERS                                                       */
       /* ===================================================================== */
