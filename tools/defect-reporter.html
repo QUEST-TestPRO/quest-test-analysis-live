@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QUEST - TestPRO | Defect Reporter</title>
+<style>
+:root{--navy:#0b192c;--navy2:#17365d;--orange:#f97316;--muted:#64748b;--line:#dbe3ee;--bg:#f4f7fb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--navy);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1100px;margin:0 auto;padding:18px 16px 48px}
+h1{margin:0 0 2px;font-size:1.5rem}h2{margin:0 0 10px;font-size:1.1rem}
+p.lead{margin:0 0 14px;color:var(--muted)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+textarea,input,select{width:100%;min-width:0;border:1px solid #cbd5e1;border-radius:8px;padding:9px 11px;font:inherit;color:inherit;background:#fff}
+textarea{resize:vertical}
+#text{font-size:1.05rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+button{border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:var(--navy2);font:600 13px/1.2 inherit;font-family:inherit;padding:9px 14px;cursor:pointer}
+button.primary{background:var(--orange);border-color:var(--orange);color:#fff}
+button.navy{background:var(--navy2);border-color:var(--navy2);color:#fff}
+button.chip{border-radius:999px;font-weight:500;background:#f8fafc}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+label{display:block;font-weight:700;font-size:.8rem;margin-bottom:4px}
+.field{margin-bottom:12px;min-width:0}
+.tag{display:none;margin-left:6px;font-weight:600;font-size:.68rem;color:#9a3412;background:#fff7ed;border:1px solid #fdba74;border-radius:999px;padding:1px 7px}
+.field.guess .tag{display:inline-block}
+.note{color:var(--muted);font-size:.82rem}
+#questions .q{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th{background:var(--navy);color:#fff;text-align:left;padding:8px}
+td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top;overflow-wrap:anywhere}
+#msg{min-height:20px;color:#047857;font-weight:600;font-size:.85rem}
+[hidden]{display:none!important}
+@media(max-width:600px){#questions .q{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<h1>Defect Reporter</h1>
+<p class="lead">Describe the problem in your own words. You get a draft report to check, complete and copy.</p>
+
+<section class="card">
+  <label for="text">What happened?</label>
+  <textarea id="text" rows="3" placeholder="e.g. when I create a training round the website crashes"></textarea>
+  <div class="row">
+    <button type="button" class="primary" id="btnMake">Create report</button>
+    <button type="button" class="chip" data-example="when create a training round the website crash">Crash example</button>
+    <button type="button" class="chip" data-example="the total price is wrong when I add two items to the cart">Wrong result example</button>
+    <button type="button" class="chip" data-example="uploading a photo takes too long on iPhone">Slow example</button>
+  </div>
+  <p class="note">Write in English. For several problems, leave an empty line between them. The text stays in your browser.</p>
+</section>
+
+<section class="card" id="ask" hidden>
+  <h2>Make the report better</h2>
+  <p class="note">Optional. Each answer goes straight into the report.</p>
+  <div id="questions"></div>
+</section>
+
+<section class="card" id="report" hidden>
+  <h2>Defect report</h2>
+  <p class="note">Fields marked <b>suggested</b> were filled in for you. Check them before you send the report.</p>
+  <div id="fields"></div>
+  <p class="note" id="why"></p>
+  <div class="row">
+    <button type="button" class="navy" id="btnAdd">Add to defect list</button>
+    <button type="button" id="btnCopy">Copy report</button>
+    <button type="button" id="btnJira">Copy for Jira</button>
+    <button type="button" id="btnNew">New defect</button>
+  </div>
+  <div id="msg" role="status"></div>
+</section>
+
+<section class="card" id="listCard" hidden>
+  <h2>Defect list <span class="note" id="count"></span></h2>
+  <div class="tablewrap"><table><thead><tr><th>#</th><th>Title</th><th>Module</th><th>Severity</th><th>Priority</th><th>Actions</th></tr></thead><tbody id="list"></tbody></table></div>
+  <div class="row"><button type="button" id="btnCsv">Export CSV (Excel / Jira import)</button><button type="button" id="btnClear">Clear list</button></div>
+</section>
+</main>
+<script src="../shared/defect-parser.js"></script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const SEVERITY=['Critical','Major','Moderate','Minor'],PRIORITY=['Urgent','High','Medium','Low'];
+const TYPES=['Functional','Crash / Stability','Performance','UI / Layout','Data','Security / Access','Text / Translation','Compatibility','Usability','Integration'];
+// [key, label, kind, options]
+const FIELDS=[['title','Title','input'],['module','Module / screen','input'],['type','Defect type','select',TYPES],['severity','Severity','select',SEVERITY],['priority','Priority','select',PRIORITY],
+ ['frequency','How often','select',['Not stated','Always','Sometimes','Once']],['environment','Environment','input'],['preconditions','Preconditions','input'],['steps','Steps to reproduce','area'],
+ ['actual','Actual result','area'],['expected','Expected result','area'],['testData','Test data / user','input'],['evidence','Error message / evidence','input'],['reported','Reported text','area']];
+const SMALL=['type','severity','priority','frequency'];
+const KEYS=FIELDS.map(f=>f[0]);
+let current=null,list=[],queue=[];
+
+const el=(tag,props,...kids)=>{const e=Object.assign(document.createElement(tag),props||{});e.append(...kids);return e};
+function say(t){$('msg').textContent=t;clearTimeout(say.t);say.t=setTimeout(()=>$('msg').textContent='',3000)}
+
+let grid=null;
+FIELDS.forEach(([key,label,kind,options])=>{
+  const input=kind==='select'?el('select',{},...options.map(o=>el('option',{value:o,textContent:o}))):kind==='area'?el('textarea',{rows:key==='steps'?7:2}):el('input',{type:'text'});
+  input.id='f_'+key;
+  const tag=el('span',{className:'tag',textContent:'suggested'});
+  const box=el('div',{className:'field'},el('label',{htmlFor:input.id},label,tag),input);
+  input.addEventListener('input',()=>{current[key]=input.value;unguess(key,box)});
+  input.addEventListener('change',()=>{current[key]=input.value;unguess(key,box)});
+  if(SMALL.includes(key)){if(!grid){grid=el('div',{className:'grid'});$('fields').append(grid)}grid.append(box)}else $('fields').append(box);
+});
+function unguess(key,box){current.guessed=current.guessed.filter(k=>k!==key);box.classList.remove('guess')}
+
+function show(){
+  const on=!!current;
+  $('report').hidden=!on;$('ask').hidden=!on||!current.questions.length;
+  if(on){
+    KEYS.forEach(k=>{const i=$('f_'+k);i.value=current[k]||'';i.closest('.field').classList.toggle('guess',current.guessed.includes(k))});
+    $('why').textContent='Why this severity and priority: '+current.reason+(current.corrections.length?' Spelling read as: '+current.corrections.join(', ')+'.':'');
+    $('questions').replaceChildren(...current.questions.map((q,n)=>{
+      const input=el('input',{type:'text',id:'q_'+n,placeholder:q.hint,value:q.answer||''});
+      input.addEventListener('input',()=>{q.answer=input.value;answer(q.field,input.value)});
+      return el('div',{className:'q'},el('label',{htmlFor:input.id,textContent:q.ask}),input);
+    }));
+  }
+  showList();
+}
+function answer(field,value){
+  if(field==='frequency'){const v=['Always','Sometimes','Once'].find(o=>o.toLowerCase()===value.trim().toLowerCase());if(!v)return;value=v}
+  if(!current.original)current.original={};
+  if(!(field in current.original))current.original[field]=current[field];
+  current[field]=value.trim()?value:current.original[field];
+  const i=$('f_'+field);i.value=current[field];unguess(field,i.closest('.field'));
+}
+
+function make(){
+  const blocks=$('text').value.split(/\n\s*\n/).map(t=>t.trim()).filter(Boolean);
+  const reports=blocks.map(t=>QUESTDefectParser.parse(t)).filter(Boolean);
+  if(!reports.length){current=null;show();return alert('Write at least a short sentence about the problem.')}
+  queue=reports.slice(1);current=reports[0];show();
+  if(queue.length)say(reports.length+' problems found. Add this one to the list to see the next.');
+  $('report').scrollIntoView({behavior:'smooth',block:'start'});
+}
+const pick=r=>{const o={guessed:r.guessed,questions:r.questions,reason:r.reason,corrections:r.corrections,original:r.original||{}};KEYS.forEach(k=>o[k]=r[k]);return o};
+
+function add(){
+  const i=list.findIndex(r=>r.id===current.id);
+  const copy=JSON.parse(JSON.stringify(current));
+  if(i>=0)list[i]=copy;else{copy.id=current.id=1+list.reduce((m,r)=>Math.max(m,r.id),0);list.push(copy)}
+  const saved=i>=0?'Defect updated.':'Added as DEF-'+copy.id+'.';
+  if(queue.length){current=queue.shift();$('text').value=current.reported}
+  show();say(saved);
+}
+function showList(){
+  $('listCard').hidden=!list.length;$('count').textContent=list.length?'('+list.length+')':'';
+  $('list').replaceChildren(...list.map(r=>{
+    const open=el('button',{type:'button',textContent:'Open'}),del=el('button',{type:'button',textContent:'Delete'});
+    open.addEventListener('click',()=>{current=JSON.parse(JSON.stringify(r));$('text').value=r.reported;show();$('report').scrollIntoView({behavior:'smooth'})});
+    del.addEventListener('click',()=>{if(!confirm('Delete DEF-'+r.id+'?'))return;list=list.filter(x=>x.id!==r.id);if(current&&current.id===r.id)delete current.id;show()});
+    return el('tr',{},...['DEF-'+r.id,r.title,r.module,r.severity,r.priority].map(t=>el('td',{textContent:t})),el('td',{},open,' ',del));
+  }));
+}
+
+const LAYOUT=['title','module','type','severity','priority','frequency','environment','preconditions','steps','actual','expected','testData','evidence','reported'];
+const labelOf=k=>FIELDS.find(f=>f[0]===k)[1];
+function asText(r,jira){
+  return LAYOUT.filter(k=>r[k]).map(k=>{
+    let v=r[k];
+    if(jira&&k==='steps')v=v.replace(/^\s*\d+[.)]\s*/gm,'# ');
+    const head=jira?'h4. '+labelOf(k):labelOf(k)+':';
+    return head+(v.includes('\n')||jira?'\n':' ')+v;
+  }).join(jira?'\n\n':'\n');
+}
+function copy(text){
+  const done=()=>say('Copied.');
+  const fallback=()=>{const t=el('textarea',{value:text});document.body.append(t);t.select();try{document.execCommand('copy');done()}catch(e){say('Could not copy.')}t.remove()};
+  if(navigator.clipboard)navigator.clipboard.writeText(text).then(done,fallback);else fallback();
+}
+function csv(){
+  // Text that could run as a spreadsheet formula is neutralised.
+  const cell=v=>{let s=String(v??'');if(/^\s*[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+  const head=['ID','Issue Type','Summary','Component','Defect Type','Severity','Priority','Environment','Description'];
+  const rows=list.map(r=>['DEF-'+r.id,'Bug',r.title,r.module,r.type,r.severity,r.priority,r.environment,asText(r,false)]);
+  const blob=new Blob(['\ufeff'+[head,...rows].map(x=>x.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob),a=el('a',{href:url,download:'QUEST_defects.csv'});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),800);
+}
+
+$('btnMake').addEventListener('click',make);
+$('text').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();make()}});
+document.querySelectorAll('[data-example]').forEach(b=>b.addEventListener('click',()=>{if(current&&!current.id&&!confirm('Replace the report that is not in the list yet?'))return;$('text').value=b.dataset.example;make()}));
+$('btnAdd').addEventListener('click',add);
+$('btnCopy').addEventListener('click',()=>copy(asText(current,false)));
+$('btnJira').addEventListener('click',()=>copy(asText(current,true)));
+$('btnNew').addEventListener('click',()=>{current=null;$('text').value='';show();$('text').focus()});
+$('btnCsv').addEventListener('click',csv);
+$('btnClear').addEventListener('click',()=>{if(!confirm('Delete all defects in this list?'))return;pdDetach();list=[];if(current)delete current.id;show()});
+
+/* ---- Saving: in the active project when there is one, otherwise in this browser ---- */
+const PD_KEY='defect-reporter',DRAFT='quest-defect-reporter';
+let pdProject=null,pdRevision=null,pdReady=false,pdDirty=false,pdTimer=null,pdGeneration=0,pdDesignId=null,pdLast='',pdQueue=Promise.resolve();
+const pdRepo=()=>window.QUESTTestAnalysisProjectRepository;
+const pdStatus=message=>window.dispatchEvent(new CustomEvent('quest:project-save-status',{detail:{message}}));
+function pdDetach(){pdDesignId=null}
+const pdSnapshot=()=>JSON.parse(JSON.stringify({format:'TestPRO-DEFECT',version:1,text:$('text').value,current,list}));
+// Saved data can come from an imported project file, so it is checked.
+const okReport=r=>!!r&&typeof r==='object'&&KEYS.every(k=>r[k]===undefined||typeof r[k]==='string')&&Array.isArray(r.guessed)&&Array.isArray(r.questions)&&Array.isArray(r.corrections)&&(r.id===undefined||Number.isInteger(r.id));
+const pdValid=d=>!!d&&d.format==='TestPRO-DEFECT'&&Array.isArray(d.list)&&d.list.every(okReport)&&(d.current===null||okReport(d.current));
+function pdRestore(data){
+  const copy=JSON.parse(JSON.stringify(data));
+  $('text').value=String(copy.text||'');current=copy.current;list=copy.list;queue=[];show();
+  pdLast=JSON.stringify(pdSnapshot());
+}
+async function pdRefreshRevision(){const p=await pdRepo().getProject(pdProject);if(p)pdRevision=p.revision;return pdRevision}
+function pdSaveNow(){
+  if(!pdReady||!pdProject)return Promise.reject(new Error('Open a project before saving this design.'));
+  clearTimeout(pdTimer);
+  const generation=++pdGeneration,snapshot=pdSnapshot(),designId=pdDesignId;
+  pdDirty=true;
+  pdQueue=pdQueue.catch(()=>{}).then(async()=>{
+    pdStatus('Saving…');
+    try{
+      const saved=await pdRepo().saveToolData(pdProject,PD_KEY,snapshot,{expectedRevision:pdRevision});
+      pdRevision=saved.revision;
+      const design=designId&&await pdRepo().getDesign(pdProject,designId);
+      if(design){await pdRepo().saveDesign(pdProject,{id:designId,toolKey:PD_KEY,name:design.name,data:snapshot},{updateOnly:true});await pdRefreshRevision()}
+      pdLast=JSON.stringify(snapshot);
+      if(generation===pdGeneration)pdDirty=false;
+      pdStatus(pdDirty?'Unsaved changes':'Saved');
+    }catch(error){
+      pdStatus(error&&error.code==='QUEST_PROJECT_CONFLICT'?'Save conflict — reload project':'Save failed: '+error.message);
+      throw error;
+    }
+  });
+  return pdQueue.then(()=>true);
+}
+function pdSchedule(){
+  if(!pdProject){try{localStorage.setItem(DRAFT,JSON.stringify(pdSnapshot()))}catch(e){}return}
+  if(!pdReady||(!pdDirty&&JSON.stringify(pdSnapshot())===pdLast))return;
+  clearTimeout(pdTimer);pdGeneration++;pdDirty=true;pdStatus('Unsaved changes');
+  pdTimer=setTimeout(()=>pdSaveNow().catch(()=>{}),500);
+}
+function loadDraft(){try{const d=JSON.parse(localStorage.getItem(DRAFT));if(pdValid(d))pdRestore(d)}catch(e){}}
+window.QUESTToolPersistence={
+  toolKey:PD_KEY,
+  initialize:async repo=>{
+    pdProject=await repo.getActiveProjectId();
+    const project=pdProject&&await repo.getProject(pdProject);
+    if(!project){pdProject=null;loadDraft();return}
+    pdRevision=Number.isInteger(project.revision)?project.revision:0;
+    const saved=await repo.getToolData(pdProject,PD_KEY);
+    if(pdValid(saved))pdRestore(saved);
+    pdLast=JSON.stringify(pdSnapshot());pdReady=true;
+  },
+  snapshot:pdSnapshot,
+  listDesigns:async()=>pdRepo().listDesigns(pdProject,PD_KEY),
+  currentDesignId:()=>pdDesignId,
+  refreshRevision:pdRefreshRevision,
+  saveNow:pdSaveNow,
+  saveDesign:async(name,existingId)=>{
+    await pdSaveNow();
+    const saved=await pdRepo().saveDesign(pdProject,{id:existingId||undefined,toolKey:PD_KEY,name,data:pdSnapshot()},existingId?{updateOnly:true}:undefined);
+    await pdRefreshRevision();pdDesignId=saved.id;return saved;
+  },
+  loadDesign:async design=>{
+    if(!design||design.toolKey!==PD_KEY||!pdValid(design.data))throw new Error('This is not a valid defect list.');
+    if(pdDirty)await pdSaveNow();
+    await pdRefreshRevision();pdRestore(design.data);pdDesignId=design.id;pdSchedule();
+  }
+};
+const main=document.querySelector('main');
+main.addEventListener('input',pdSchedule);
+main.addEventListener('change',pdSchedule);
+document.addEventListener('click',e=>{if(main.contains(e.target))setTimeout(pdSchedule,0)},true);
+window.addEventListener('beforeunload',e=>{if(pdDirty){e.preventDefault();e.returnValue=''}});
+})();
+</script>
+<script src="../shared/global-header.js"></script>
+<script src="../shared/quest-field-labels.js"></script>
+</body>
+</html>
