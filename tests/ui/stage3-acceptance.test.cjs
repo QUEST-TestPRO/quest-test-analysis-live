@@ -15,9 +15,10 @@ test("Stage 3 Home header matches the production layout", () => {
   assert.ok(html.includes("@media(max-width:1024px)"));
 });
 
-test("Stage 3 shared header exposes work-product identity and named Save Now flow", () => {
+test("Stage 3 shared header exposes one tool name and named Save Now flow", () => {
   const js = fs.readFileSync(path.join(root, "shared", "global-header.js"), "utf8");
-  assert.match(js, /qsg-work-product/);
+  assert.doesNotMatch(js, /qsg-work-product/);
+  assert.match(js, /quest-heading-away/);
   assert.match(js, /currentDesignId/);
   assert.match(js, /Name this design in Saved Designs/);
 });

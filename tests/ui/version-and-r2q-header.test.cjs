@@ -88,9 +88,9 @@ test("Home places the build label with the TestPRO identity and exposes Projects
   assert.match(home, /@media\(max-width:1024px\)/);
 });
 
-test("shared header identifies the active work product and Save Now requests a name for unnamed work", () => {
+test("shared header does not repeat the tool name and Save Now requests a name for unnamed work", () => {
   const header = fs.readFileSync(path.join(root, "shared/global-header.js"), "utf8");
-  assert.match(header, /qsg-work-product/);
+  assert.doesNotMatch(header, /qsg-work-product/);
   assert.match(header, /currentDesignId/);
   assert.match(header, /Name this design in Saved Designs/);
   assert.match(header, /Enter a name, then choose Save Design/);

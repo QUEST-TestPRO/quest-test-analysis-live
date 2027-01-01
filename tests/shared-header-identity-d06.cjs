@@ -30,31 +30,19 @@ const pages = [
         await page.setViewportSize({width:viewport.width,height:viewport.height});
         await page.goto('http://127.0.0.1:4173/' + path, {waitUntil:'networkidle'});
         const result = await page.evaluate(() => {
-          const header = document.getElementById('quest-suite-global-header');
-          const inner = header?.querySelector('.qsg-inner');
-          const identity = header?.querySelector('.qsg-work-product');
-          const expected = (document.title.split('|')[1] || document.querySelector('h1')?.textContent || 'Test Analysis Workspace').trim();
-          const rect = el => {
-            const r = el.getBoundingClientRect();
-            return {top:r.top,bottom:r.bottom,left:r.left,right:r.right,width:r.width,height:r.height};
-          };
+          const seen = el => !!el && el.checkVisibility({visibilityProperty:true});
+          const heading = [...document.querySelectorAll('h1')].find(seen);
+          const name = heading?.textContent.trim() || '';
+          const repeats = [...document.querySelectorAll('.qsg-work-product,.tp-toolbar-title,.charter-toolbar-title')].filter(seen).map(el => el.textContent.trim());
           return {
-            exists: !!header && !!inner && !!identity,
-            insideHeader: !!header && !!identity && header.contains(identity),
-            afterNavigationRow: !!inner && !!identity && identity.compareDocumentPosition(inner) & Node.DOCUMENT_POSITION_PRECEDING,
-            text: identity?.textContent.trim() || '',
-            expected,
-            header: header ? rect(header) : null,
-            inner: inner ? rect(inner) : null,
-            identity: identity ? rect(identity) : null,
+            exists: !!document.querySelector('#quest-suite-global-header .qsg-inner'),
+            name, repeats,
             viewport: innerWidth,
-            documentWidth: document.documentElement.scrollWidth,
-            identityStyle: identity ? {display:getComputedStyle(identity).display,position:getComputedStyle(identity).position,whiteSpace:getComputedStyle(identity).whiteSpace,overflow:getComputedStyle(identity).overflow,textOverflow:getComputedStyle(identity).textOverflow} : null
+            documentWidth: document.documentElement.scrollWidth
           };
         });
-        check(path + ' ' + viewport.label + ': identity row exists within shared header', result.exists && result.insideHeader, JSON.stringify(result));
-        check(path + ' ' + viewport.label + ': identity row follows main navigation row', result.afterNavigationRow && result.identity.top >= result.inner.bottom - 1, JSON.stringify({inner:result.inner,identity:result.identity}));
-        check(path + ' ' + viewport.label + ': identity matches current tool title', result.text === result.expected, JSON.stringify({actual:result.text,expected:result.expected}));
+        check(path + ' ' + viewport.label + ': shared header and page name are shown', result.exists && !!result.name, JSON.stringify(result));
+        check(path + ' ' + viewport.label + ': page name is not repeated under or above it', result.repeats.length === 0, JSON.stringify(result));
         check(path + ' ' + viewport.label + ': no horizontal page overflow', result.documentWidth <= result.viewport + 1, JSON.stringify({documentWidth:result.documentWidth,viewport:result.viewport}));
         if (viewport.label === 'desktop' && ['tools/base-choice.html','tools/exploratory-testing-workbench.html','tools/black-box-techniques-lab.html'].includes(path)) {
           await page.screenshot({path:'artifacts/d06-' + path.split('/').pop().replace('.html','') + '-desktop.png',fullPage:false});
@@ -70,7 +58,16 @@ const pages = [
     await page.evaluate(()=>window.scrollTo(0,700));
     await page.waitForTimeout(150);
     const after = await page.locator('#quest-suite-global-header').evaluate(e=>e.getBoundingClientRect().top);
-    check('Base Choice shared header (including identity row) remains sticky during page scroll',Math.abs(before-after)<=1,JSON.stringify({before,after}));
+    check('Base Choice shared header remains sticky during page scroll',Math.abs(before-after)<=1,JSON.stringify({before,after}));
+    for (const [path,title] of [['tools/base-choice.html','.tp-toolbar-title'],['tools/exploratory-testing-workbench.html','.charter-toolbar-title']]) {
+      await page.goto('http://127.0.0.1:4173/' + path, {waitUntil:'networkidle'});
+      await page.evaluate(()=>window.scrollTo(0,400));
+      await page.waitForTimeout(150);
+      check(path + ': toolbar names the tool once its heading has scrolled away', await page.locator(title).isVisible());
+      await page.evaluate(()=>window.scrollTo(0,0));
+      await page.waitForTimeout(150);
+      check(path + ': toolbar name hides again at the top', !(await page.locator(title).isVisible()));
+    }
     const sticky = await page.locator('#quest-suite-global-header').evaluate(e=>getComputedStyle(e).position);
     check('Shared header sticky positioning is active',sticky==='sticky',sticky);
   } catch (error) {
